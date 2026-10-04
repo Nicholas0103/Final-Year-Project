@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "931152935113",
+    "firebase_url": "https://fyp-testing-4cd57-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "fyp-testing-4cd57",
+    "storage_bucket": "fyp-testing-4cd57.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:931152935113:android:8f4d1da193ec64d9fe7518",
+        "android_client_info": {
+          "package_name": "com.example.fyp_testing"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCunOBet-LxAoNO9RRGHw5VW0vADmkkKp0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
