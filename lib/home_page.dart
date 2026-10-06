@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
-import 'threat_details.dart';
+import 'testing.dart';
+import 'analytics_page.dart';
+import 'threat_logs.dart';
+import 'dart:ui';
 
 class SecurityDashboardApp extends StatelessWidget {
   const SecurityDashboardApp({super.key});
@@ -30,6 +33,13 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   final DatabaseReference _alertsRef = FirebaseDatabase.instance.ref('alerts');
+  int _selectedIndex = 0;
+
+  void _onBottomNavTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +50,98 @@ class _DashboardScreenState extends State<DashboardScreen> {
         backgroundColor: const Color(0xFF1F1F1F),
         elevation: 2,
       ),
-      body: StreamBuilder<DatabaseEvent>(
+
+      extendBody: true,
+      body: _getBody(),
+
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Stack(
+            alignment: Alignment.topCenter,
+            clipBehavior: Clip.none,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
+                  margin: EdgeInsets.only(bottom: 15),
+                  height: 90,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(25),
+                    child: Stack(
+                      children: [
+                        BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: const Color(
+                                0xFF1E1E24,
+                              ).withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(25),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.06),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned.fill(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              CustomNavButton(
+                                icon: Icons.home_rounded,
+                                label: 'Home',
+                                index: 0,
+                                isSelected: _selectedIndex == 0,
+                                onTap: () => _onBottomNavTapped(0),
+                              ),
+                              CustomNavButton(
+                                icon: Icons.featured_play_list_rounded,
+                                label: 'Logs',
+                                index: 1,
+                                isSelected: _selectedIndex == 1,
+                                onTap: () => _onBottomNavTapped(1),
+                              ),
+                              CustomNavButton(
+                                icon: Icons.insert_chart_rounded,
+                                label: 'Analytics',
+                                index: 2,
+                                isSelected: _selectedIndex == 2,
+                                onTap: () => _onBottomNavTapped(2),
+                              ),
+                              CustomNavButton(
+                                icon: Icons.school_rounded,
+                                label: 'Learn',
+                                index: 3,
+                                isSelected: _selectedIndex == 3,
+                                onTap: () => _onBottomNavTapped(3),
+                              ),
+                              CustomNavButton(
+                                icon: Icons.local_play_rounded,
+                                label: 'Badge',
+                                index: 4,
+                                isSelected: _selectedIndex == 4,
+                                onTap: () => _onBottomNavTapped(4),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _homeCard() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 18),
+      child: StreamBuilder<DatabaseEvent>(
         stream: _alertsRef.onValue,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
@@ -55,7 +156,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           int blockedCount = 0;
 
           if (data != null && data is Map) {
-            data.forEach((key, value) {
+            data.forEach((_, value) {
               if (value is Map) {
                 final item = Map<String, dynamic>.from(value);
                 alertList.add(item);
@@ -64,9 +165,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 }
               }
             });
-            alertList.sort(
-              (a, b) => (b['created_at'] ?? 0).compareTo(a['created_at'] ?? 0),
-            );
           }
 
           final bool hasRecentThreat = alertList.isNotEmpty;
@@ -76,34 +174,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const Text(
+                  'Network overview',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Current threat activity from your alert feed',
+                  style: TextStyle(color: Colors.white60, fontSize: 13),
+                ),
+                const SizedBox(height: 18),
                 _buildThreatStatusCard(hasRecentThreat, alertList.length),
                 const SizedBox(height: 16),
                 _buildMetricsRow(alertList.length, blockedCount),
-                const SizedBox(height: 20),
-                const Text(
-                  "Live attack and alert log (tap a card for anti-scam education)",
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white70,
+                const SizedBox(height: 16),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1E1E24),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                ),
-                const SizedBox(height: 10),
-                Expanded(
-                  child: alertList.isEmpty
-                      ? const Center(
-                          child: Text(
-                            "No alerts yet; the system is running safely",
-                            style: TextStyle(color: Colors.grey),
-                          ),
-                        )
-                      : ListView.builder(
-                          itemCount: alertList.length,
-                          itemBuilder: (context, index) {
-                            final alert = alertList[index];
-                            return _buildAlertTile(context, alert);
-                          },
-                        ),
+                  child: const Text(
+                    'Open Logs to review individual alerts, or Analytics to '
+                    'explore severity, threat distribution, and hourly trends.',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      height: 1.5,
+                      fontSize: 13,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -127,37 +227,40 @@ class _DashboardScreenState extends State<DashboardScreen> {
           width: 1.5,
         ),
       ),
-      child: Row(
-        children: [
-          Icon(
-            hasThreat ? Icons.warning_amber_rounded : Icons.shield_rounded,
-            size: 48,
-            color: hasThreat ? Colors.redAccent : Colors.greenAccent,
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  hasThreat ? "THREAT DETECTED" : "SYSTEM SECURE",
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: hasThreat ? Colors.redAccent : Colors.greenAccent,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  hasThreat
-                      ? "Snort NIDS is actively detecting and blocking network intrusions"
-                      : "The system is currently not receiving high-risk attack traffic",
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
-                ),
-              ],
+      child: Expanded(
+        child: Column(
+          children: [
+            const SizedBox(height: 200),
+            Icon(
+              hasThreat ? Icons.warning_amber_rounded : Icons.shield_rounded,
+              size: 48,
+              color: hasThreat ? Colors.redAccent : Colors.greenAccent,
             ),
-          ),
-        ],
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    hasThreat ? "THREAT DETECTED" : "SYSTEM SECURE",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: hasThreat ? Colors.redAccent : Colors.greenAccent,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    hasThreat
+                        ? "Snort NIDS is actively detecting and blocking network intrusions"
+                        : "The system is currently not receiving high-risk attack traffic",
+                    style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -209,75 +312,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildAlertTile(BuildContext context, Map<String, dynamic> alert) {
-    final bool isBlocked = alert['blocked'] == true;
-    final String srcIp = alert['src_ip'] ?? alert['srcIp'] ?? 'Unknown';
-    final String msg = alert['message'] ?? alert['title'] ?? 'No Description';
-    final String timestamp = alert['timestamp'] ?? '';
-    final String proto = alert['protocol'] ?? 'IP';
-
-    int rawTier = 1;
-    if (alert['tier'] != null) {
-      rawTier = int.tryParse(alert['tier'].toString()) ?? 1;
+  Widget _getBody() {
+    switch (_selectedIndex) {
+      case 0:
+        return _homeCard();
+      case 1:
+        return const ThreatLogsPage();
+      case 2:
+        return AnalyticsPage();
+      case 3:
+        return const TestingPage();
+      case 4:
+        return const TestingPage();
+      default:
+        return _homeCard();
     }
-
-    String attackType =
-        alert['attack_type'] ?? alert['category'] ?? 'Text-Based Scam Detected';
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: ListTile(
-        onTap: () {
-          ThreatDetailsSheet.show(
-            context,
-            attackType: attackType,
-            title: msg,
-            srcIp: srcIp,
-            protocol: proto,
-            tier: rawTier,
-            timestamp: timestamp,
-          );
-          // Open the anti-scam/security education card in a modal
-          //_showTrainingCard(context, alert);
-        },
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: CircleAvatar(
-          backgroundColor: isBlocked
-              ? Colors.red.shade900
-              : Colors.orange.shade900,
-          child: Icon(
-            isBlocked ? Icons.block : Icons.notifications_active,
-            color: Colors.white,
-          ),
-        ),
-        title: Text(
-          msg,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 6.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "Source IP: $srcIp | Protocol: $proto",
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                "Time: $timestamp | 💡 Tap to view security analysis",
-                style: const TextStyle(color: Colors.grey, fontSize: 11),
-              ),
-            ],
-          ),
-        ),
-        trailing: const Icon(Icons.chevron_right, color: Colors.grey),
-      ),
-    );
   }
 
-  // Display the Interactive Scam Training Card in a modal
   void _showTrainingCard(BuildContext context, Map<String, dynamic> alert) {
     showModalBottomSheet(
       context: context,
@@ -565,6 +616,52 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
             ),
             const SizedBox(width: 10),
             Expanded(child: Text(text, style: const TextStyle(fontSize: 12))),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class CustomNavButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final int index;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const CustomNavButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.index,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final activeColor = Colors.white;
+    final defaultColor = Colors.white54;
+    final color = isSelected ? activeColor : defaultColor;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(15),
+      child: Container(
+        width: 65,
+        height: 65,
+        padding: const EdgeInsets.only(top: 5),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(15),
+          color: isSelected ? Colors.transparent : Colors.transparent,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color, size: 28),
+            const SizedBox(height: 4),
+            Text(label, style: TextStyle(fontSize: 11, color: color)),
           ],
         ),
       ),
