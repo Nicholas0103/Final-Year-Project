@@ -45,7 +45,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('🛡️ FYP NIDS/IPS Dashboard'),
+        title: const Text('NetAware'),
         centerTitle: true,
         backgroundColor: const Color(0xFF1F1F1F),
         elevation: 2,
@@ -219,48 +219,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: hasThreat
-            ? Colors.red.shade900.withOpacity(0.4)
-            : Colors.green.shade900.withOpacity(0.4),
+            ? Colors.red.shade900.withValues(alpha: 0.4)
+            : Colors.green.shade900.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: hasThreat ? Colors.redAccent : Colors.greenAccent,
           width: 1.5,
         ),
       ),
-      child: Expanded(
-        child: Column(
-          children: [
-            const SizedBox(height: 200),
-            Icon(
-              hasThreat ? Icons.warning_amber_rounded : Icons.shield_rounded,
-              size: 48,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          const SizedBox(height: 200),
+          Icon(
+            hasThreat ? Icons.warning_amber_rounded : Icons.shield_rounded,
+            size: 48,
+            color: hasThreat ? Colors.redAccent : Colors.greenAccent,
+          ),
+          Text(
+            hasThreat ? "THREAT DETECTED" : "SYSTEM SECURE",
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
               color: hasThreat ? Colors.redAccent : Colors.greenAccent,
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    hasThreat ? "THREAT DETECTED" : "SYSTEM SECURE",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: hasThreat ? Colors.redAccent : Colors.greenAccent,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    hasThreat
-                        ? "Snort NIDS is actively detecting and blocking network intrusions"
-                        : "The system is currently not receiving high-risk attack traffic",
-                    style: const TextStyle(color: Colors.white70, fontSize: 13),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            hasThreat
+                ? "Snort NIDS is actively detecting and blocking network intrusions"
+                : "The system is currently not receiving high-risk attack traffic",
+            style: const TextStyle(color: Colors.white70, fontSize: 13),
+          ),
+        ],
       ),
     );
   }

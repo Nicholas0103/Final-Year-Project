@@ -44,31 +44,41 @@ class ThreatLogsPage extends StatelessWidget {
           );
         }
 
-        return ListView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 18, 16, 112),
-          itemCount: alerts.length,
-          itemBuilder: (context, index) => _ThreatLogTile(alert: alerts[index]),
+        return RefreshIndicator(
+          color: Colors.white,
+          backgroundColor: const Color(0xFF1E1E2C),
+          onRefresh: () async {
+            await alertsRef.get();
+          },
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 112),
+            physics:
+                const AlwaysScrollableScrollPhysics(), // Ensures pull-to-refresh works even with few items
+            itemCount: alerts.length,
+            itemBuilder: (context, index) =>
+                _ThreatLogTile(alert: alerts[index]),
+          ),
         );
       },
     );
   }
 
   static List<Map<String, dynamic>> _readAlerts(Object? value) {
-    final entries = switch (value) {
-      Map() => value.values,
-      List() => value,
-      _ => const <Object?>[],
-    };
+    if (value is! Map) return const <Map<String, dynamic>>[];
 
-    return entries
-        .whereType<Map>()
-        .map(
-          (alert) => <String, dynamic>{
-            for (final entry in alert.entries)
-              entry.key.toString(): entry.value,
-          },
-        )
-        .toList();
+    final List<Map<String, dynamic>> list = [];
+
+    value.forEach((key, val) {
+      if (val is Map) {
+        final Map<String, dynamic> alertMap = {'key': key.toString()};
+        val.forEach((k, v) {
+          alertMap[k.toString()] = v;
+        });
+        list.add(alertMap);
+      }
+    });
+
+    return list;
   }
 
   static int _compareAlertsNewestFirst(
@@ -116,23 +126,63 @@ class _ThreatLogTile extends StatelessWidget {
     if (raw == 'Unknown time') return raw;
 
     try {
-      // Matches "MM/DD-HH:mm:ss.microseconds"
-      final regex = RegExp(r'^(\d{2})/(\d{2})-(\d{2}):(\d{2}):(\d{2})\.(\d+)');
-      final match = regex.firstMatch(raw);
+      DateTime? date;
 
-      if (match != null) {
+      // Format 1: "DD/MM/YYYY HH:mm:ss" (e.g., "07/10/2026 14:55:44")
+      final regexFormatted = RegExp(
+        r'^(\d{2})/(\d{2})/(\d{4})\s+(\d{2}):(\d{2}):(\d{2})',
+      );
+      final matchFormatted = regexFormatted.firstMatch(raw);
+
+      // Format 2: "MM/DD-HH:mm:ss.microseconds" (e.g., "10/07-14:55:44.356395")
+      final regexSnort = RegExp(
+        r'^(\d{2})/(\d{2})-(\d{2}):(\d{2}):(\d{2})\.(\d+)',
+      );
+      final matchSnort = regexSnort.firstMatch(raw);
+
+      if (matchFormatted != null) {
+        final day = int.parse(matchFormatted.group(1)!);
+        final month = int.parse(matchFormatted.group(2)!);
+        final year = int.parse(matchFormatted.group(3)!);
+        final hour = int.parse(matchFormatted.group(4)!);
+        final minute = int.parse(matchFormatted.group(5)!);
+        final second = int.parse(matchFormatted.group(6)!);
+
+        date = DateTime(
+          year,
+          month,
+          hour > 23 ? 0 : month,
+          day,
+          hour,
+          minute,
+          second,
+        );
+        date = DateTime(year, month, day, hour, minute, second);
+      } else if (matchSnort != null) {
         final now = DateTime.now();
-        final month = int.parse(match.group(1)!);
-        final day = int.parse(match.group(2)!);
-        final hour = int.parse(match.group(3)!);
-        final minute = int.parse(match.group(4)!);
-        final second = int.parse(match.group(5)!);
+        final month = int.parse(matchSnort.group(1)!);
+        final day = int.parse(matchSnort.group(2)!);
+        final hour = int.parse(matchSnort.group(3)!);
+        final minute = int.parse(matchSnort.group(4)!);
+        final second = int.parse(matchSnort.group(5)!);
 
-        // Assume current year
-        final date = DateTime(now.year, month, day, hour, minute, second);
+        date = DateTime(now.year, month, day, hour, minute, second);
+      } else {
+        // Fallback: try standard ISO / Epoch parse
+        final epoch = int.tryParse(raw);
+        if (epoch != null) {
+          date = DateTime.fromMillisecondsSinceEpoch(
+            epoch.abs() < 100000000000 ? epoch * 1000 : epoch,
+          );
+        } else {
+          date = DateTime.tryParse(raw);
+        }
+      }
+
+      if (date != null) {
+        final now = DateTime.now();
         final diff = now.difference(date);
 
-        // Relative time calculation
         String relativeTime;
         if (diff.inDays > 0) {
           final hoursLeft = diff.inHours % 24;
@@ -142,19 +192,21 @@ class _ThreatLogTile extends StatelessWidget {
         } else if (diff.inHours > 0) {
           relativeTime = '${diff.inHours}h ago';
         } else if (diff.inMinutes > 0) {
-          relativeTime = '${diff.inMinutes} mins ago';
+          relativeTime = '${diff.inMinutes}m ago';
+        } else if (diff.inSeconds >= 0) {
+          relativeTime = 'Just now';
         } else {
           relativeTime = 'Just now';
         }
 
         final formattedDate =
-            "${day.toString().padLeft(2, '0')}/${month.toString().padLeft(2, '0')}/${now.year} - "
-            "${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}:${second.toString().padLeft(2, '0')}";
+            "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year} - "
+            "${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}:${date.second.toString().padLeft(2, '0')}";
 
         return "$formattedDate ($relativeTime)";
       }
     } catch (_) {
-      // Fallback to original string if regex fails
+      // Fallback if formatting fails
     }
     return raw;
   }
@@ -162,12 +214,21 @@ class _ThreatLogTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isBlocked = alert['blocked'] == true;
-    final sourceIp = _alertText(alert, ['src_ip', 'srcIp'], 'Unknown');
-    final message = _alertText(alert, ['message', 'title'], 'No description');
+    final sourceIp = _alertText(alert, [
+      'src_ip',
+      'srcIp',
+      'source_ip',
+    ], 'Unknown');
+    final message = _alertText(alert, [
+      'message',
+      'title',
+      'threat_name',
+    ], 'No description');
     final protocol = _alertText(alert, ['protocol'], 'IP');
     final attackType = _alertText(alert, [
       'attack_type',
       'category',
+      'alert_type',
     ], 'Text-Based Scam Detected');
     final timestamp = _alertText(alert, [
       'timestamp',
@@ -176,6 +237,9 @@ class _ThreatLogTile extends StatelessWidget {
     final formattedTime = _formatTimestamp(timestamp);
     final parsedTier = int.tryParse(alert['tier']?.toString() ?? '') ?? 1;
     final tier = parsedTier.clamp(1, 3).toInt();
+
+    final String alertKey =
+        alert['key']?.toString() ?? alert['id']?.toString() ?? '';
 
     return Card(
       color: AppColors.tierSecondaryColors[tier - 1],
@@ -191,12 +255,14 @@ class _ThreatLogTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         onTap: () => ThreatDetailsSheet.show(
           context,
+          alertKey: alertKey,
           attackType: attackType,
           title: message,
           srcIp: sourceIp,
           protocol: protocol,
           tier: tier,
-          timestamp: timestamp,
+          timestamp: formattedTime,
+          initialBlocked: isBlocked,
         ),
         /* contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: CircleAvatar(

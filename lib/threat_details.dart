@@ -1,45 +1,235 @@
 import 'package:flutter/material.dart';
 import 'threat_questions.dart';
+import 'package:firebase_database/firebase_database.dart';
+
+class BlockUnblockButton extends StatefulWidget {
+  final String alertKey;
+  final String sourceIp;
+  final bool initialBlocked;
+
+  const BlockUnblockButton({
+    super.key,
+    required this.alertKey,
+    required this.sourceIp,
+    required this.initialBlocked,
+  });
+
+  @override
+  State<BlockUnblockButton> createState() => _BlockUnblockButtonState();
+}
+
+class _BlockUnblockButtonState extends State<BlockUnblockButton> {
+  late bool isBlocked;
+  bool isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    isBlocked = widget.initialBlocked;
+  }
+
+  Future<void> _handleIpBlockToggle() async {
+    final String action = isBlocked ? "unblock" : "block";
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      final DatabaseReference dbRef = FirebaseDatabase.instance.ref();
+
+      // Send global command to Firebase for Python listener
+      await dbRef.child("commands").set({
+        "action": action,
+        "ip": widget.sourceIp,
+        "timestamp": DateTime.now().millisecondsSinceEpoch,
+      });
+
+      // Update local alert status in Realtime Database
+      await dbRef.child("alerts/${widget.alertKey}").update({
+        "blocked": !isBlocked,
+        "status_action": !isBlocked
+            ? "BLOCKED VIA IPTABLES"
+            : "LOGGED & MONITORED",
+      });
+
+      setState(() {
+        isBlocked = !isBlocked;
+        isLoading = false;
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isBlocked
+                  ? "🚨 IP ${widget.sourceIp} has been BLOCKED!"
+                  : "🔓 IP ${widget.sourceIp} has been UNBLOCKED!",
+            ),
+            backgroundColor: isBlocked ? Colors.redAccent : Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      setState(() {
+        isLoading = false;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Failed to update status: $e"),
+            backgroundColor: Colors.grey[800],
+          ),
+        );
+      }
+    }
+  }
+
+  void _showConfirmationDialog() {
+    final String actionText = isBlocked ? "Unblock" : "Block";
+    final String warningText = isBlocked
+        ? "This will remove the active iptables firewall rule and allow traffic from ${widget.sourceIp}."
+        : "This will execute an iptables rule on the Linux kernel to drop all incoming packets from ${widget.sourceIp}.";
+
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF1E1E2C),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Text(
+            "Confirm $actionText IP?",
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          content: Text(
+            warningText,
+            style: const TextStyle(color: Colors.white70),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: isBlocked ? Colors.green : Colors.redAccent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                _handleIpBlockToggle();
+              },
+              child: Text(
+                "Confirm $actionText",
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 48,
+      child: ElevatedButton.icon(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: isBlocked ? Colors.grey[800] : Colors.redAccent,
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(
+              color: isBlocked ? Colors.greenAccent : Colors.red,
+              width: 1,
+            ),
+          ),
+        ),
+        onPressed: isLoading ? null : _showConfirmationDialog,
+        icon: isLoading
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
+            : Icon(
+                isBlocked ? Icons.lock_open : Icons.block,
+                color: isBlocked ? Colors.greenAccent : Colors.white,
+              ),
+        label: Text(
+          isBlocked ? "UNBLOCK IP ADDRESS" : "BLOCK IP ADDRESS",
+          style: TextStyle(
+            color: isBlocked ? Colors.greenAccent : Colors.white,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.1,
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class ThreatDetailsSheet extends StatefulWidget {
+  final String alertKey;
   final String attackType;
   final String title;
   final String srcIp;
   final String protocol;
   final int tier;
   final String timestamp;
+  final bool initialBlocked;
 
   const ThreatDetailsSheet({
     super.key,
+    required this.alertKey,
     required this.attackType,
     required this.title,
     required this.srcIp,
     required this.protocol,
     required this.tier,
     required this.timestamp,
+    required this.initialBlocked,
   });
 
-  // ⚠️ Make sure this static method is declared!
   static void show(
     BuildContext context, {
+    required String alertKey,
     required String attackType,
     required String title,
     required String srcIp,
     required String protocol,
     required int tier,
     required String timestamp,
+    required bool initialBlocked,
   }) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => ThreatDetailsSheet(
+        alertKey: alertKey,
         attackType: attackType,
         title: title,
         srcIp: srcIp,
         protocol: protocol,
         tier: tier,
         timestamp: timestamp,
+        initialBlocked: initialBlocked,
       ),
     );
   }
@@ -57,9 +247,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   @override
   void initState() {
     super.initState();
-    // Match the corresponding question bank; use fallback if no match is found
     _eduData = QuizBank.bank[widget.attackType] ?? QuizBank.getFallbackData();
-    // 🎲 Each time the popup opens, a random question is selected from 10 questions!
     _currentQuestion = _eduData.getRandomQuestion();
   }
 
@@ -314,6 +502,11 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                       ),
                     ),
                   ],
+                  BlockUnblockButton(
+                    alertKey: widget.alertKey,
+                    sourceIp: widget.srcIp,
+                    initialBlocked: widget.initialBlocked,
+                  ),
                 ],
               ),
             ),

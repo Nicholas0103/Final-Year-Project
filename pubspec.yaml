@@ -58,6 +58,9 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/icon/Icon2.png"
+  
+  adaptive_icon_background: "#2B4212"
+  adaptive_icon_foreground: "assets/icon/Icon.png"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
