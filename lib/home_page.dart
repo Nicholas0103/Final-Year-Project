@@ -1,9 +1,14 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
-import 'testing.dart';
+import 'learn_page.dart';
 import 'analytics_page.dart';
 import 'threat_logs.dart';
 import 'dart:ui';
+import 'app_colors.dart';
+import 'alert_date_utils.dart';
+import 'badge_page.dart';
+import 'settings_page.dart';
 
 class SecurityDashboardApp extends StatelessWidget {
   const SecurityDashboardApp({super.key});
@@ -16,7 +21,7 @@ class SecurityDashboardApp extends StatelessWidget {
       theme: ThemeData(
         brightness: Brightness.dark,
         primarySwatch: Colors.deepOrange,
-        scaffoldBackgroundColor: const Color(0xFF121212),
+        scaffoldBackgroundColor: const Color(0xFF0E0E16),
         cardColor: const Color(0xFF1E1E1E),
       ),
       home: const DashboardScreen(),
@@ -33,12 +38,107 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   final DatabaseReference _alertsRef = FirebaseDatabase.instance.ref('alerts');
+  late Stream<DatabaseEvent> _alertsStream;
+  Timer? _securityScoreTimer;
+  Timer? _homeLoadTimeout;
   int _selectedIndex = 0;
+  bool _homeLoadTimedOut = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _alertsStream = _alertsRef.onValue;
+    _startHomeLoadTimeout();
+    _securityScoreTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted && _selectedIndex == 0) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _securityScoreTimer?.cancel();
+    _homeLoadTimeout?.cancel();
+    super.dispose();
+  }
+
+  void _startHomeLoadTimeout() {
+    _homeLoadTimeout?.cancel();
+    _homeLoadTimeout = Timer(const Duration(seconds: 12), () {
+      if (mounted) setState(() => _homeLoadTimedOut = true);
+    });
+  }
+
+  static DateTime? _alertDate(Map<String, dynamic> alert) {
+    return parseAlertDate(alert);
+  }
+
+  static String _alertText(
+    Map<String, dynamic> alert,
+    List<String> keys, {
+    String fallback = '',
+  }) {
+    for (final key in keys) {
+      final value = alert[key]?.toString().trim();
+      if (value != null && value.isNotEmpty) return value;
+    }
+    return fallback;
+  }
+
+  static bool _isBlocked(Map<String, dynamic> alert) {
+    final value = alert['blocked'];
+    return value == true || value?.toString().toLowerCase() == 'true';
+  }
+
+  static bool _latestIpBlocked(
+    Iterable<Map<String, dynamic>> alerts,
+    String sourceIp, {
+    required bool fallback,
+  }) {
+    Map<String, dynamic>? latestIpAlert;
+    DateTime? latestAlertDate;
+    for (final alert in alerts) {
+      final alertIp = _alertText(alert, ['source_ip', 'src_ip', 'srcIp']);
+      if (alertIp.toLowerCase() != sourceIp.toLowerCase()) continue;
+
+      final alertDate = _alertDate(alert);
+      if (latestIpAlert == null ||
+          (alertDate != null &&
+              (latestAlertDate == null ||
+                  !alertDate.isBefore(latestAlertDate))) ||
+          (alertDate == null && latestAlertDate == null)) {
+        latestIpAlert = alert;
+        latestAlertDate = alertDate;
+      }
+    }
+
+    final statusValue = latestIpAlert?['blocked'];
+    return statusValue == null
+        ? fallback
+        : statusValue == true || statusValue.toString().toLowerCase() == 'true';
+  }
 
   void _onBottomNavTapped(int index) {
     setState(() {
       _selectedIndex = index;
     });
+  }
+
+  Future<void> _refreshAlerts() async {
+    if (!mounted) return;
+    setState(() {
+      _homeLoadTimedOut = false;
+      _alertsStream = _alertsRef.onValue;
+    });
+    _startHomeLoadTimeout();
+    try {
+      await _alertsRef.get().timeout(const Duration(seconds: 12));
+    } catch (error) {
+      _homeLoadTimeout?.cancel();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Unable to refresh alerts: $error')),
+      );
+    }
   }
 
   @override
@@ -47,8 +147,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
       appBar: AppBar(
         title: const Text('NetAware'),
         centerTitle: true,
-        backgroundColor: const Color(0xFF1F1F1F),
+        backgroundColor: const Color(0xFF0E0E16),
         elevation: 2,
+        actions: [
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
+            ),
+          ),
+        ],
       ),
 
       extendBody: true,
@@ -64,7 +173,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Container(
-                  margin: EdgeInsets.only(bottom: 15),
+                  margin: const EdgeInsets.only(bottom: 15),
                   height: 90,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(25),
@@ -79,7 +188,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ).withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(25),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.06),
+                                width: 1.5,
+                                color: Colors.white.withValues(alpha: 0.1),
                               ),
                             ),
                           ),
@@ -88,40 +198,50 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
-                              CustomNavButton(
-                                icon: Icons.home_rounded,
-                                label: 'Home',
-                                index: 0,
-                                isSelected: _selectedIndex == 0,
-                                onTap: () => _onBottomNavTapped(0),
+                              Expanded(
+                                child: CustomNavButton(
+                                  icon: Icons.home_rounded,
+                                  label: 'Home',
+                                  index: 0,
+                                  isSelected: _selectedIndex == 0,
+                                  onTap: () => _onBottomNavTapped(0),
+                                ),
                               ),
-                              CustomNavButton(
-                                icon: Icons.featured_play_list_rounded,
-                                label: 'Logs',
-                                index: 1,
-                                isSelected: _selectedIndex == 1,
-                                onTap: () => _onBottomNavTapped(1),
+                              Expanded(
+                                child: CustomNavButton(
+                                  icon: Icons.featured_play_list_rounded,
+                                  label: 'Logs',
+                                  index: 1,
+                                  isSelected: _selectedIndex == 1,
+                                  onTap: () => _onBottomNavTapped(1),
+                                ),
                               ),
-                              CustomNavButton(
-                                icon: Icons.insert_chart_rounded,
-                                label: 'Analytics',
-                                index: 2,
-                                isSelected: _selectedIndex == 2,
-                                onTap: () => _onBottomNavTapped(2),
+                              Expanded(
+                                child: CustomNavButton(
+                                  icon: Icons.insert_chart_rounded,
+                                  label: 'Analytics',
+                                  index: 2,
+                                  isSelected: _selectedIndex == 2,
+                                  onTap: () => _onBottomNavTapped(2),
+                                ),
                               ),
-                              CustomNavButton(
-                                icon: Icons.school_rounded,
-                                label: 'Learn',
-                                index: 3,
-                                isSelected: _selectedIndex == 3,
-                                onTap: () => _onBottomNavTapped(3),
+                              Expanded(
+                                child: CustomNavButton(
+                                  icon: Icons.school_rounded,
+                                  label: 'Learn',
+                                  index: 3,
+                                  isSelected: _selectedIndex == 3,
+                                  onTap: () => _onBottomNavTapped(3),
+                                ),
                               ),
-                              CustomNavButton(
-                                icon: Icons.local_play_rounded,
-                                label: 'Badge',
-                                index: 4,
-                                isSelected: _selectedIndex == 4,
-                                onTap: () => _onBottomNavTapped(4),
+                              Expanded(
+                                child: CustomNavButton(
+                                  icon: Icons.local_play_rounded,
+                                  label: 'Badge',
+                                  index: 4,
+                                  isSelected: _selectedIndex == 4,
+                                  onTap: () => _onBottomNavTapped(4),
+                                ),
                               ),
                             ],
                           ),
@@ -139,118 +259,270 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _homeCard() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 18),
-      child: StreamBuilder<DatabaseEvent>(
-        stream: _alertsRef.onValue,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Center(child: Text('Load failed: ${snapshot.error}'));
-          }
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          final data = snapshot.data?.snapshot.value;
-          List<Map<String, dynamic>> alertList = [];
-          int blockedCount = 0;
-
-          if (data != null && data is Map) {
-            data.forEach((_, value) {
-              if (value is Map) {
-                final item = Map<String, dynamic>.from(value);
-                alertList.add(item);
-                if (item['blocked'] == true) {
-                  blockedCount++;
-                }
-              }
-            });
-          }
-
-          final bool hasRecentThreat = alertList.isNotEmpty;
-
-          return Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Network overview',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Current threat activity from your alert feed',
-                  style: TextStyle(color: Colors.white60, fontSize: 13),
-                ),
-                const SizedBox(height: 18),
-                _buildThreatStatusCard(hasRecentThreat, alertList.length),
-                const SizedBox(height: 16),
-                _buildMetricsRow(alertList.length, blockedCount),
-                const SizedBox(height: 16),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1E1E24),
-                    borderRadius: BorderRadius.circular(12),
+    return RefreshIndicator(
+      color: AppColors.refreshIndicatorColor,
+      backgroundColor: AppColors.refreshIndicatorBackgroundColor,
+      onRefresh: _refreshAlerts,
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: StreamBuilder<DatabaseEvent>(
+          stream: _alertsStream,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              _homeLoadTimeout?.cancel();
+              return SizedBox(
+                height: MediaQuery.sizeOf(context).height * 0.6,
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: Colors.orangeAccent,
+                        size: 32,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        'Unable to load alerts: ${snapshot.error}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white70),
+                      ),
+                      const SizedBox(height: 10),
+                      TextButton.icon(
+                        onPressed: _refreshAlerts,
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: const Text('Retry'),
+                      ),
+                    ],
                   ),
-                  child: const Text(
-                    'Open Logs to review individual alerts, or Analytics to '
-                    'explore severity, threat distribution, and hourly trends.',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      height: 1.5,
-                      fontSize: 13,
+                ),
+              );
+            }
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              if (_homeLoadTimedOut) {
+                return SizedBox(
+                  height: MediaQuery.sizeOf(context).height * 0.6,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.cloud_off_rounded,
+                          color: Colors.white54,
+                          size: 32,
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Still waiting for alert data',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Check your connection, then try again.',
+                          style: TextStyle(color: Colors.white54, fontSize: 12),
+                        ),
+                        const SizedBox(height: 10),
+                        TextButton.icon(
+                          onPressed: _refreshAlerts,
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: const Text('Retry'),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
-            ),
-          );
-        },
+                );
+              }
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            _homeLoadTimeout?.cancel();
+            final data = snapshot.data?.snapshot.value;
+            final alertList = <Map<String, dynamic>>[];
+            int blockedCount = 0;
+
+            if (data != null && data is Map) {
+              data.forEach((_, value) {
+                if (value is Map) {
+                  final item = Map<String, dynamic>.from(
+                    value.map(
+                      (key, fieldValue) => MapEntry(key.toString(), fieldValue),
+                    ),
+                  );
+                  alertList.add(item);
+                  if (_isBlocked(item)) blockedCount++;
+                }
+              });
+            }
+
+            final now = DateTime.now();
+            final sortedAlerts = alertList.toList()
+              ..sort((first, second) {
+                final firstDate = _alertDate(first);
+                final secondDate = _alertDate(second);
+                if (firstDate == null) return secondDate == null ? 0 : 1;
+                if (secondDate == null) return -1;
+                return secondDate.compareTo(firstDate);
+              });
+            final recentAlerts = sortedAlerts.where((alert) {
+              final date = _alertDate(alert);
+              if (date == null) return false;
+              final age = now.difference(date);
+              return !age.isNegative && age <= const Duration(minutes: 10);
+            }).toList();
+
+            var riskPenalty = 0.0;
+            for (final alert in recentAlerts) {
+              final tier = int.tryParse(alert['tier']?.toString() ?? '') ?? 1;
+              final blocked = _isBlocked(alert) || (alert['blocked'] == true);
+
+              if (tier == 1) {
+                if (blocked) {
+                  riskPenalty += 2.0;
+                } else {
+                  riskPenalty += 4.0;
+                }
+              } else if (tier == 2) {
+                if (blocked) {
+                  riskPenalty += 5.0;
+                } else {
+                  riskPenalty += 10.0;
+                }
+              } else if (tier >= 3) {
+                if (blocked) {
+                  riskPenalty += 10.0;
+                } else {
+                  riskPenalty += 21.0;
+                }
+              }
+            }
+            final securityScore = (100 - riskPenalty).clamp(0, 100).toInt();
+            final latestAlert = sortedAlerts.isEmpty
+                ? null
+                : sortedAlerts.first;
+
+            return Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Network overview',
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Your network security at a glance',
+                    style: TextStyle(color: Colors.white60, fontSize: 13),
+                  ),
+                  const SizedBox(height: 18),
+                  _buildSecurityScoreCard(securityScore, recentAlerts.length),
+                  const SizedBox(height: 16),
+                  _buildMetricsRow(alertList.length, blockedCount),
+                  const SizedBox(height: 16),
+                  _buildLatestThreatCard(latestAlert),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildThreatStatusCard(bool hasThreat, int totalAlerts) {
+  Widget _buildSecurityScoreCard(int score, int recentAlertCount) {
+    final scoreColor = score >= 80
+        ? AppColors.tierColors[0]
+        : score >= 50
+        ? AppColors.tierColors[1]
+        : AppColors.tierColors[2];
+    final String scoreDescription = score >= 80
+        ? 'Strong protection'
+        : score >= 50
+        ? 'Stay alert'
+        : 'Threat level elevated';
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: hasThreat
-            ? Colors.red.shade900.withValues(alpha: 0.4)
-            : Colors.green.shade900.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: hasThreat ? Colors.redAccent : Colors.greenAccent,
-          width: 1.5,
-        ),
+        color: score >= 80
+            ? AppColors.tierSecondaryColors[0]
+            : score >= 50
+            ? AppColors.tierSecondaryColors[1]
+            : AppColors.tierSecondaryColors[2],
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: scoreColor.withValues(alpha: 0.75), width: 2),
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 200),
-          Icon(
-            hasThreat ? Icons.warning_amber_rounded : Icons.shield_rounded,
-            size: 48,
-            color: hasThreat ? Colors.redAccent : Colors.greenAccent,
-          ),
+          SizedBox(height: 10),
           Text(
-            hasThreat ? "THREAT DETECTED" : "SYSTEM SECURE",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: hasThreat ? Colors.redAccent : Colors.greenAccent,
+            '$score%',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 72,
+              fontWeight: FontWeight.w600,
+              height: 0.98,
+              letterSpacing: -2,
             ),
           ),
           const SizedBox(height: 4),
           Text(
-            hasThreat
-                ? "Snort NIDS is actively detecting and blocking network intrusions"
-                : "The system is currently not receiving high-risk attack traffic",
-            style: const TextStyle(color: Colors.white70, fontSize: 13),
+            score >= 80
+                ? 'Your network is currently safe.'
+                : score >= 50
+                ? 'Your network needs attention.'
+                : 'Your network is at elevated risk.',
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
           ),
+          const SizedBox(height: 15),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: LinearProgressIndicator(
+              value: score / 100,
+              minHeight: 16,
+              backgroundColor: const Color(0xFF171725),
+              valueColor: AlwaysStoppedAnimation<Color>(scoreColor),
+            ),
+          ),
+          const SizedBox(height: 11),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  recentAlertCount == 0
+                      ? 'No threats in the last 10 minutes'
+                      : '$recentAlertCount recent alert${recentAlertCount == 1 ? '' : 's'} · last 10 min',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                scoreDescription,
+                style: TextStyle(
+                  color: scoreColor,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 5),
+          /*const Text(
+            'Blocked Tier 3 threats do not lower your score.',
+            style: TextStyle(color: Colors.white54, fontSize: 10),
+          ),*/
         ],
       ),
     );
@@ -261,18 +533,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
       children: [
         Expanded(
           child: _buildMetricTile(
-            "Total alerts captured",
+            'Alerts captured',
             "$total",
             Colors.orangeAccent,
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: _buildMetricTile(
-            "IPS blocked successfully",
-            "$blocked",
-            Colors.redAccent,
-          ),
+          child: _buildMetricTile('IPS blocked', "$blocked", Colors.redAccent),
         ),
       ],
     );
@@ -280,62 +548,496 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildMetricTile(String title, String count, Color color) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1E1E2E),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) => FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: constraints.maxWidth,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: 20,
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.grey, fontSize: 12),
+                    ),
+                  ),
+                ),
+                Text(
+                  count,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /* old code
+  Widget _buildLatestThreatCard(Map<String, dynamic>? alert) {
+    final hasAlert = alert != null;
+    final tier = int.tryParse(alert?['tier']?.toString() ?? '') ?? 1;
+    final sourceIp = alert == null
+        ? ''
+        : _alertText(alert, [
+            'source_ip',
+            'src_ip',
+            'srcIp',
+          ], fallback: 'Unknown source');
+    final blocked =
+        alert != null &&
+        _latestIpBlocked(alerts, sourceIp, fallback: _isBlocked(alert));
+    final title = alert == null
+        ? 'No recent threats'
+        : _alertText(alert, [
+            'threat_name',
+            'message',
+            'alert_type',
+          ], fallback: 'Threat detected');
+    final protocol = alert == null
+        ? ''
+        : _alertText(alert, ['protocol'], fallback: 'IP').toUpperCase();
+    final date = alert == null ? null : _alertDate(alert);
+    final tierColor = AppColors.tierColors[tier.clamp(1, 3).toInt() - 1];
+    final statusColor = blocked ? const Color(0xFF78D9A8) : Colors.orangeAccent;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF222633), Color(0xFF191B24)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: hasAlert
+              ? tierColor.withValues(alpha: 0.32)
+              : Colors.white.withValues(alpha: 0.08),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.16),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-          const SizedBox(height: 8),
-          Text(
-            count,
-            style: TextStyle(
-              color: color,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF78D9C0).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: const Icon(
+                  Icons.radar_rounded,
+                  color: Color(0xFF78D9C0),
+                  size: 19,
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'LATEST ACTIVITY',
+                      style: TextStyle(
+                        color: Colors.white54,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.1,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Most recent threat',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () => _onBottomNavTapped(1),
+                style: TextButton.styleFrom(
+                  foregroundColor: const Color(0xFF8DE0CB),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  backgroundColor: const Color(
+                    0xFF78D9C0,
+                  ).withValues(alpha: 0.1),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(
+                      color: const Color(0xFF78D9C0).withValues(alpha: 0.2),
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.list_alt_rounded, size: 15),
+                label: const Text(
+                  'Logs',
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
           ),
+          const SizedBox(height: 15),
+          if (!hasAlert)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.035),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Row(
+                children: [
+                  Icon(
+                    Icons.shield_outlined,
+                    color: Color(0xFF78D9C0),
+                    size: 19,
+                  ),
+                  SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      'All quiet. New alerts will appear here.',
+                      style: TextStyle(color: Colors.white60, fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else ...[
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.13),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                            height: 1.25,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _threatBadge(
+                        'TIER ${tier.clamp(1, 3)}',
+                        tierColor,
+                        Icons.bolt_rounded,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 7,
+                    runSpacing: 7,
+                    children: [
+                      _threatBadge(
+                        blocked ? 'IPS BLOCKED' : 'NOT BLOCKED',
+                        statusColor,
+                        blocked
+                            ? Icons.verified_user_rounded
+                            : Icons.warning_amber_rounded,
+                      ),
+                      _threatBadge(
+                        sourceIp,
+                        const Color(0xFFB8C2D8),
+                        Icons.lan_rounded,
+                      ),
+                      if (protocol.isNotEmpty)
+                        _threatBadge(
+                          protocol,
+                          const Color(0xFFB8C2D8),
+                          Icons.swap_vert_rounded,
+                        ),
+                      _threatBadge(
+                        _relativeTime(date),
+                        const Color(0xFFB8C2D8),
+                        Icons.schedule_rounded,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  */
+
+  Widget _buildLatestThreatCard(Map<String, dynamic>? alert) {
+    final hasAlert = alert != null;
+    final parsedTier = int.tryParse(alert?['tier']?.toString() ?? '') ?? 1;
+    final tier = parsedTier.clamp(1, 3).toInt();
+    final sourceIp = alert == null
+        ? ''
+        : _alertText(alert, [
+            'source_ip',
+            'src_ip',
+            'srcIp',
+          ], fallback: 'Unknown source');
+    final title = alert == null
+        ? 'No recent threats'
+        : _alertText(alert, [
+            'threat_name',
+            'title',
+            'alert_type',
+            'message',
+          ], fallback: 'Threat detected');
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1E1E2E),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF414166).withValues(alpha: 0.8),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.shield_rounded,
+                  color: Color(0xFFB8BBFF),
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'LATEST ACTIVITY',
+                      style: TextStyle(
+                        color: Colors.white60,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Most Recent Threat',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Material(
+                color: const Color(0xFF9AA7FF).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(18),
+                child: InkWell(
+                  onTap: () => _onBottomNavTapped(1),
+                  borderRadius: BorderRadius.circular(18),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: const Color(0xFF9AA7FF).withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'View logs',
+                          style: TextStyle(
+                            color: Color(0xFFD8DCFF),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        SizedBox(width: 4),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          color: Color(0xFFD8DCFF),
+                          size: 15,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (!hasAlert)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.035),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Row(
+                children: [
+                  Icon(
+                    Icons.shield_outlined,
+                    color: Color(0xFF78D9C0),
+                    size: 19,
+                  ),
+                  SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      'All quiet. New alerts will appear here.',
+                      style: TextStyle(color: Colors.white60, fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+              decoration: BoxDecoration(
+                color: AppColors.tierSecondaryColors[tier - 1],
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppColors.tierColors[tier - 1].withValues(alpha: 0.6),
+                  width: 1.5,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                            height: 1.25,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          'IP: $sourceIp',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E1E2E),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: AppColors.tierColors[tier - 1].withValues(
+                          alpha: 0.6,
+                        ),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Text(
+                      'Tier $tier',
+                      style: TextStyle(
+                        color: AppColors.tierColors[tier - 1].withValues(
+                          alpha: 0.8,
+                        ),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
   }
 
   Widget _getBody() {
-    switch (_selectedIndex) {
-      case 0:
-        return _homeCard();
-      case 1:
-        return const ThreatLogsPage();
-      case 2:
-        return AnalyticsPage();
-      case 3:
-        return const TestingPage();
-      case 4:
-        return const TestingPage();
-      default:
-        return _homeCard();
-    }
-  }
-
-  void _showTrainingCard(BuildContext context, Map<String, dynamic> alert) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E1E1E),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return ScamTrainingModal(alert: alert);
-      },
+    return IndexedStack(
+      index: _selectedIndex,
+      children: [
+        _homeCard(),
+        const ThreatLogsPage(),
+        AnalyticsPage(),
+        const LearnPage(),
+        const BadgePage(),
+      ],
     );
   }
 }
 
-// Interactive micro-quiz module component
 class ScamTrainingModal extends StatefulWidget {
   final Map<String, dynamic> alert;
   const ScamTrainingModal({super.key, required this.alert});
@@ -348,12 +1050,69 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
   int? selectedOption;
   bool isSubmitted = false;
 
+  Widget _buildTrainingBlockStatus(String sourceIp, bool fallbackStatus) {
+    return StreamBuilder<DatabaseEvent>(
+      stream: FirebaseDatabase.instance.ref('alerts').onValue,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Text(
+            'Blocking status unavailable',
+            style: TextStyle(color: Colors.orangeAccent),
+          );
+        }
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Text(
+            'Checking firewall status…',
+            style: TextStyle(color: Colors.white70),
+          );
+        }
+
+        final alertList = <Map<String, dynamic>>[];
+        final alerts = snapshot.data?.snapshot.value;
+        if (alerts is Map) {
+          alerts.forEach((_, value) {
+            if (value is! Map) return;
+            alertList.add(
+              Map<String, dynamic>.from(
+                value.map(
+                  (key, fieldValue) => MapEntry(key.toString(), fieldValue),
+                ),
+              ),
+            );
+          });
+        }
+
+        final isBlocked = _DashboardScreenState._latestIpBlocked(
+          alertList,
+          sourceIp,
+          fallback: fallbackStatus,
+        );
+        return Text(
+          'Blocking status: ${isBlocked ? 'Blocked by firewall' : 'Not blocked'}',
+          style: TextStyle(
+            color: isBlocked ? Colors.greenAccent : Colors.orangeAccent,
+            fontWeight: FontWeight.bold,
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final String msg = widget.alert['message'] ?? 'Threat Detected';
-    final String srcIp = widget.alert['src_ip'] ?? 'Unknown';
-    final String proto = widget.alert['protocol'] ?? 'ICMP';
-    final bool isBlocked = widget.alert['blocked'] == true;
+    final msg = _DashboardScreenState._alertText(widget.alert, [
+      'threat_name',
+      'message',
+    ], fallback: 'Threat Detected');
+    final srcIp = _DashboardScreenState._alertText(widget.alert, [
+      'source_ip',
+      'src_ip',
+      'srcIp',
+    ], fallback: 'Unknown');
+    final proto = _DashboardScreenState._alertText(widget.alert, [
+      'protocol',
+    ], fallback: 'ICMP');
+    final fallbackStatus = _DashboardScreenState._isBlocked(widget.alert);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -426,13 +1185,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
                   "Protocol type: $proto",
                   style: const TextStyle(color: Colors.white70),
                 ),
-                Text(
-                  "Blocking status: ${isBlocked ? 'Successfully blocked by the iptables firewall' : 'Alerted'}",
-                  style: TextStyle(
-                    color: isBlocked ? Colors.greenAccent : Colors.orangeAccent,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                _buildTrainingBlockStatus(srcIp, fallbackStatus),
               ],
             ),
           ),
@@ -467,7 +1220,6 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
           ),
 
           const SizedBox(height: 20),
-          // 2. Micro-quiz question
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -640,7 +1392,7 @@ class CustomNavButton extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(15),
       child: Container(
-        width: 65,
+        width: double.infinity,
         height: 65,
         padding: const EdgeInsets.only(top: 5),
         decoration: BoxDecoration(
@@ -652,7 +1404,16 @@ class CustomNavButton extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: 28),
             const SizedBox(height: 4),
-            Text(label, style: TextStyle(fontSize: 11, color: color)),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(fontSize: 11, color: color),
+                ),
+              ),
+            ),
           ],
         ),
       ),

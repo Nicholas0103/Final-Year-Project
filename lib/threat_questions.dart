@@ -436,3 +436,727 @@ class QuizBank {
     );
   }
 }
+
+enum QuickSpotAnswerLevel { correct, partial, incorrect }
+
+class QuickSpotChoice {
+  const QuickSpotChoice({required this.text, required this.level});
+
+  final String text;
+  final QuickSpotAnswerLevel level;
+}
+
+class QuickSpotQuestion {
+  const QuickSpotQuestion({
+    required this.threatType,
+    required this.sender,
+    required this.message,
+    required this.question,
+    required this.choices,
+    required this.explanation,
+  });
+
+  final String threatType;
+  final String sender;
+  final String message;
+  final String question;
+  final List<QuickSpotChoice> choices;
+  final String explanation;
+}
+
+class QuickSpotChallengeBank {
+  static const questions = <QuickSpotQuestion>[
+    QuickSpotQuestion(
+      threatType: 'Text-based scam',
+      sender: 'Unknown number',
+      message: 'Your bank account will close today. Verify it here.',
+      question: 'What is the safest next step?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Open your bank app and check for alerts.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Ask someone you trust to check the message.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Tap the link and enter your account details.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Check through the bank app you already use, not a link in an unexpected text.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Text-based scam',
+      sender: 'Shopee Rewards',
+      message: 'You won a new phone. Pay a fee today to claim your prize.',
+      question: 'How should you check this offer?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Check the offer in Shopee’s official app.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Search for the prize offer before replying.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Pay the fee so your prize is not cancelled.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Unexpected prizes that ask for money or personal details are a warning sign. Check in the official app.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Text-based scam',
+      sender: 'Instagram Security',
+      message: 'Send us your password by message to keep your profile open.',
+      question: 'What should you do with this message?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Ignore it and check security in Instagram.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Ask the sender to prove they work for Instagram.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Send your password to protect the profile.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Do not send passwords in messages. Open Instagram yourself to review account security.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Text-based scam',
+      sender: 'DHL Delivery',
+      message:
+          'Your parcel is waiting. Pay a small redelivery fee using this link.',
+      question: 'Where should you check the delivery?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Use the tracking details in DHL’s official app.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Ask the sender if they shipped a parcel to you.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Pay through the text link to release the parcel.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Check a delivery using the courier’s app or website that you open yourself.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Text-based scam',
+      sender: 'Google Play Support',
+      message: 'Reply with the code we sent you to stop account closure.',
+      question: 'What is the safest response?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Keep the code private and check Google Play.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Ask a trusted adult before replying to them.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Share the code to keep your account open.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'One-time codes are for you only. Never share them with someone who contacts you.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Phishing scam link',
+      sender: 'Instagram Security',
+      message: 'We noticed a new login. Sign in here to secure your account.',
+      question: 'How can you check if the alert is real?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Open Instagram and check its security notices.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Read the link carefully without opening it.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Sign in through the link in the message.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Open the service yourself instead of signing in through an unexpected message link.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Phishing scam link',
+      sender: 'Google Drive',
+      message: 'A classmate shared a file. Sign in here to read it now.',
+      question: 'What should you do before signing in?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Confirm with your classmate another way.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Check whether you expected a file from them.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Enter your Google password on that page.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'A familiar name can be copied. Confirm unexpected files with the person who sent them.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Phishing scam link',
+      sender: 'Google Cloud Storage',
+      message:
+          'Your files will be deleted unless you verify through this link.',
+      question: 'How can you check this warning safely?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Open Google Drive directly and check storage.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Wait and ask someone to review the warning.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Use the link and enter your Google password.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Check storage warnings in the service you open directly, not through a pressured link.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Phishing scam link',
+      sender: 'Maybank Alert',
+      message: 'Unusual payment detected. Sign in here to cancel it.',
+      question: 'What is the safest way to check?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Open the Maybank app and review transactions.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Call the number on your bank card for help.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Sign in using the message link to cancel it.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Use your bank’s official app or the number on your card to check unexpected payment alerts.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Phishing scam link',
+      sender: 'Google Account',
+      message: 'Your storage payment failed. Update your card using this link.',
+      question: 'Which action is safest?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Check billing in your Google account directly.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Ask a family member if the notice looks real.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Enter your card details through the link.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Open your Google account yourself to check payment notices before changing billing details.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Password guessing attack',
+      sender: 'Google Account',
+      message: 'You see several sign-in attempts that you did not make.',
+      question: 'What should you do first?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Change your password in Google settings.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Review recent sign-ins and tell a trusted adult.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Ignore it because the sign-ins failed.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Use a new, unique password and check your account activity after unexpected sign-in attempts.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Password guessing attack',
+      sender: 'Instagram Login',
+      message: 'A login code arrives, but you are not trying to sign in.',
+      question: 'What should you do with the code?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Do not share it; check Instagram security.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Wait and see if another login notice arrives.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Send it to anyone asking you to verify.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Keep login codes private. Someone asking for the code may be trying to access your account.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Password guessing attack',
+      sender: 'Gmail Security',
+      message: 'You receive a password reset email you did not request.',
+      question: 'What is a sensible next step?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Open Google directly and review account security.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Delete it and check your inbox again later.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Approve the reset to find out who asked.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Visit the account directly and use its security settings rather than links in an unexpected email.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Password guessing attack',
+      sender: 'Account Settings',
+      message: 'You use the same password for email, games, and shopping.',
+      question: 'How can you better protect your accounts?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Use a different password for every account.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Change the shared password every few months.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Keep it because it is long and hard to guess.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Unique passwords stop one exposed account from putting your other accounts at risk.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Password guessing attack',
+      sender: 'Microsoft Account',
+      message: 'A caller asks you to read out a one-time sign-in code.',
+      question: 'What is the safest response?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Keep it private and contact support directly.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Ask who they are before sharing anything.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Read the code so they can secure your account.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'A one-time code can let someone sign in as you. Do not share it with callers.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Port scanning',
+      sender: 'Home Wi-Fi Router',
+      message: 'A report shows one device checking several network ports.',
+      question: 'What does this activity suggest?',
+      choices: [
+        QuickSpotChoice(
+          text: 'It may be checking which network services respond.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'It may be checking whether a device is online.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'It proves files were stolen from the device.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'A port scan checks network services; the alert alone does not prove a device was accessed.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Port scanning',
+      sender: 'Network Monitor',
+      message: 'Many connection attempts target ports your team does not use.',
+      question: 'What is a safe response?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Ask the network administrator to review the alert.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Save the alert and check if it happens again.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Scan the source device without permission.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Let the responsible administrator review unfamiliar network activity using approved tools.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Port scanning',
+      sender: 'School IT Notice',
+      message:
+          'IT says it will check school computers during a planned update.',
+      question: 'How should you respond to the scan?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Check that it matches the school notice.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Ask a teacher if the maintenance is expected.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Try to disrupt the school network scan.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Network checks can be routine. Confirm unexpected activity with school staff.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Port scanning',
+      sender: 'Router Security',
+      message: 'A service is open on your router, but you do not recognize it.',
+      question: 'What should you do next?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Ask the router administrator to identify it.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Look up the service before changing settings.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Open more services to see what they do.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Ask someone responsible for the network to check unfamiliar services and disable unneeded ones.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Port scanning',
+      sender: 'Firewall Alert',
+      message:
+          'A device tried several unused ports and the firewall logged it.',
+      question: 'What can you conclude from the alert?',
+      choices: [
+        QuickSpotChoice(
+          text: 'The attempts were logged for someone to review.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'The firewall may have blocked some attempts.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'The device was definitely taken over.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Logs help people assess activity; they do not prove a device was compromised.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Device scanning',
+      sender: 'Home Wi-Fi',
+      message: 'A new device appears in the list of connected devices.',
+      question: 'What should you check first?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Ask your household if they recognize the device.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Check the device list in your router settings.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Try to log in to the unfamiliar device.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Check your router and ask people who use the network. Do not try to access an unknown device.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Device scanning',
+      sender: 'School IT Notice',
+      message: 'School IT is listing computers during a scheduled check.',
+      question: 'What is the best way to handle this?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Confirm it matches the school’s IT notice.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Ask a teacher if the check is planned.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Try to block the school’s network check.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Device checks can be part of normal IT work. Confirm the notice if you are unsure.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Device scanning',
+      sender: 'Google Home App',
+      message: 'Your Wi-Fi app reports a device you do not recognize.',
+      question: 'What is a safe next step?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Review the router list and ask for help if needed.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Restart the router and check the list again.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Connect to the device to inspect its files.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Use your router’s controls or ask its administrator rather than accessing an unknown device.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Device scanning',
+      sender: 'Network Monitor',
+      message: 'A report lists computers that responded on a local network.',
+      question: 'What does this report show?',
+      choices: [
+        QuickSpotChoice(
+          text: 'It found devices that responded to the check.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'It may show which devices are currently online.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'It proves every listed computer was hacked.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'A device scan can show which devices respond, but not whether their data was accessed.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'Device scanning',
+      sender: 'Unknown number',
+      message:
+          'Someone says they found your device and asks you to install an app.',
+      question: 'What should you do?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Do not install it; ask a trusted adult for help.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Search the app name before deciding what to do.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Install it so they can identify your device.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Do not install apps at a stranger’s request. Ask a trusted adult or device administrator.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'DoS attack',
+      sender: 'Google Cloud Status',
+      message: 'A website is slow and its status page reports an outage.',
+      question: 'What should you do while it is unavailable?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Follow the provider’s status updates and wait.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Try again later when the service is available.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Send extra requests to test the website.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Use official updates and do not send extra traffic during a service disruption.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'DoS attack',
+      sender: 'Network Monitor',
+      message:
+          'A service receives a sudden, unusually large amount of traffic.',
+      question: 'What might this alert mean?',
+      choices: [
+        QuickSpotChoice(
+          text: 'The traffic may make the service hard to use.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'The service may be slower than usual.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'It proves someone stole account passwords.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'A denial-of-service alert is about service availability; it does not by itself prove data theft.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'DoS attack',
+      sender: 'School IT',
+      message: 'The school website is unavailable during a reported outage.',
+      question: 'What is the safest choice?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Wait for the school’s update before trying again.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Tell school IT that the website is unavailable.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Keep refreshing the page to bring it back.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Repeatedly refreshing can add traffic. Wait for the service owner’s update.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'DoS attack',
+      sender: 'Website Support',
+      message:
+          'A public site is slow while its provider investigates an incident.',
+      question: 'What should a visitor do?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Use an approved alternative and check updates.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Wait a while, then try the site again.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Use a copycat site asking for your password.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Use trusted alternatives and avoid unofficial sites during an outage.',
+    ),
+    QuickSpotQuestion(
+      threatType: 'DoS attack',
+      sender: 'IT Incident Team',
+      message: 'Your team notices a sudden traffic spike affecting a service.',
+      question: 'What should the team do first?',
+      choices: [
+        QuickSpotChoice(
+          text: 'Follow the incident plan and review monitoring.',
+          level: QuickSpotAnswerLevel.correct,
+        ),
+        QuickSpotChoice(
+          text: 'Tell the team and keep the relevant logs.',
+          level: QuickSpotAnswerLevel.partial,
+        ),
+        QuickSpotChoice(
+          text: 'Delete the logs and send more test traffic.',
+          level: QuickSpotAnswerLevel.incorrect,
+        ),
+      ],
+      explanation:
+          'Use the approved incident plan and keep logs so the event can be reviewed.',
+    ),
+  ];
+
+  static int tierForThreat(String threatType) => switch (threatType) {
+    'Port scanning' || 'Device scanning' => 1,
+    'Text-based scam' || 'Phishing scam link' => 2,
+    'DoS attack' || 'Password guessing attack' => 3,
+    _ => throw ArgumentError.value(threatType, 'threatType', 'Unknown threat'),
+  };
+
+  static List<int> selectDailyQuestions(Random random) {
+    final selected = <int>[];
+    for (var tier = 1; tier <= 3; tier++) {
+      final candidates = [
+        for (var index = 0; index < questions.length; index++)
+          if (tierForThreat(questions[index].threatType) == tier) index,
+      ]..shuffle(random);
+      if (candidates.isEmpty) {
+        throw StateError('No Quick Spot questions exist for tier $tier.');
+      }
+      selected.add(candidates.first);
+    }
+    return selected;
+  }
+
+  static List<int> randomChoiceOrder(Random random) =>
+      [0, 1, 2]..shuffle(random);
+}

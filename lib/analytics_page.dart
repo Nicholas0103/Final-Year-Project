@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'app_colors.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
+import 'alert_date_utils.dart';
 
 class AnalyticsPage extends StatelessWidget {
   AnalyticsPage({super.key});
@@ -30,7 +31,21 @@ class AnalyticsPage extends StatelessWidget {
         }
 
         final alerts = _readAlerts(snapshot.data?.snapshot.value);
-        return _AnalyticsContent(alerts: alerts);
+        return RefreshIndicator(
+          color: AppColors.refreshIndicatorColor,
+          backgroundColor: AppColors.refreshIndicatorBackgroundColor,
+          onRefresh: () async {
+            try {
+              await _alertsRef.get();
+            } catch (error) {
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Unable to refresh analytics: $error')),
+              );
+            }
+          },
+          child: _AnalyticsContent(alerts: alerts),
+        );
       },
     );
   }
@@ -49,39 +64,63 @@ class _AnalyticsContent extends StatelessWidget {
 
   final List<Map<String, dynamic>> alerts;
 
-  
-
   @override
   Widget build(BuildContext context) {
     final tierCounts = List<int>.filled(3, 0);
-    final threatCounts = <String, int>{};
-    final now = DateTime.now();
-    final hourlyCounts = List<int>.filled(24, 0);
+    final threatCounts = <String, int>{
+      'Device scanning': 0,
+      'Port scanning': 0,
+      'Phishing scam link': 0,
+      'Text-based scam': 0,
+      'DoS attack': 0,
+      'Password guessing': 0,
+      'Others': 0,
+    };
+    final dailyCounts = <DateTime, int>{};
+    var blockedCount = 0;
+    var weekdayCount = 0;
+    var weekendCount = 0;
 
     for (final alert in alerts) {
       final tier = _tierNumber(alert['tier']);
       tierCounts[tier - 1]++;
 
-      final threat = _threatName(alert);
+      final threat = _threatCategory(_threatName(alert));
       threatCounts[threat] = (threatCounts[threat] ?? 0) + 1;
 
       final occurredAt = _alertDate(alert);
-      if (occurredAt != null &&
-          !occurredAt.isAfter(now) &&
-          now.difference(occurredAt) < const Duration(hours: 24)) {
-        final hoursAgo = now.difference(occurredAt).inHours;
-        hourlyCounts[23 - hoursAgo]++;
+      if (occurredAt != null) {
+        final day = DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
+        dailyCounts[day] = (dailyCounts[day] ?? 0) + 1;
+        if (occurredAt.weekday == DateTime.saturday ||
+            occurredAt.weekday == DateTime.sunday) {
+          weekendCount++;
+        } else {
+          weekdayCount++;
+        }
       }
+      if (_isBlocked(alert)) blockedCount++;
     }
 
-    final peakCount = hourlyCounts.reduce(math.max);
-    final peakIndex = hourlyCounts.indexOf(peakCount);
-    final peakTime = now.subtract(Duration(hours: 23 - peakIndex));
-    final sortedThreats = threatCounts.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
+    final dates = dailyCounts.keys.toList()..sort();
+    final startDate = dates.isEmpty ? null : dates.first;
+    final dailyAlertCounts = <int>[];
+    if (dates.isNotEmpty) {
+      final dayCount = dates.last.difference(dates.first).inDays + 1;
+      for (var day = 0; day < dayCount; day++) {
+        final date = dates.first.add(Duration(days: day));
+        dailyAlertCounts.add(dailyCounts[date] ?? 0);
+      }
+    }
+    final peakCount = dailyAlertCounts.isEmpty
+        ? 0
+        : dailyAlertCounts.reduce(math.max);
+    final peakIndex = dailyAlertCounts.indexOf(peakCount);
+    final peakDate = startDate?.add(Duration(days: peakIndex));
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 112),
+      physics: const AlwaysScrollableScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -94,17 +133,22 @@ class _AnalyticsContent extends StatelessWidget {
             'Live overview of ${alerts.length} recorded alerts',
             style: const TextStyle(color: Colors.white60, fontSize: 13),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
+          _ChartCard(
+            title: 'Weekday vs weekend',
+            subtitle: 'Alerts grouped by the day they were recorded',
+            child: _WeekdayWeekendSummary(
+              weekdays: weekdayCount,
+              weekends: weekendCount,
+            ),
+          ),
+          const SizedBox(height: 14),
           _ChartCard(
             title: 'Threats by severity',
-            subtitle: 'Alert count for each threat tier',
+            subtitle: 'Each tier as a share of all recorded alerts',
             child: Column(
               children: List.generate(3, (index) {
                 final count = tierCounts[index];
-                final maxCount = tierCounts.fold<int>(
-                  1,
-                  (maxValue, count) => math.max(maxValue, count),
-                );
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 15),
                   child: Row(
@@ -123,7 +167,7 @@ class _AnalyticsContent extends StatelessWidget {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(8),
                           child: LinearProgressIndicator(
-                            value: count / maxCount,
+                            value: alerts.isEmpty ? 0 : count / alerts.length,
                             minHeight: 13,
                             backgroundColor: const Color(0xFF34343A),
                             color: AppColors.tierColors[index],
@@ -149,33 +193,48 @@ class _AnalyticsContent extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _ChartCard(
+            title: 'Activity calendar',
+            subtitle: 'Daily alerts over the past 12 weeks',
+            child: _ActivityHeatmap(dailyCounts: dailyCounts),
+          ),
+          const SizedBox(height: 14),
+          _ChartCard(
             title: 'Threat distribution',
-            subtitle: 'Share of alerts by attack type',
-            child: sortedThreats.isEmpty
-                ? const _EmptyChartMessage('No threat data to display yet')
-                : _ThreatDistribution(
-                    threats: sortedThreats,
-                    colors: AppColors.chartColors,
-                    total: alerts.length,
-                  ),
+            subtitle: 'Share of alerts across six threats and others',
+            child: _ThreatDistribution(
+              threats: threatCounts.entries.toList(),
+              colors: AppColors.chartColors,
+              total: alerts.length,
+            ),
           ),
           const SizedBox(height: 14),
           _ChartCard(
             title: 'Alerts over time',
-            subtitle: 'Hourly activity over the last 24 hours',
-            trailing: _PeakBadge(count: peakCount, time: peakTime),
-            child: hourlyCounts.every((count) => count == 0)
+            subtitle: 'Daily activity across all recorded alerts',
+            trailing: peakDate == null
+                ? null
+                : _PeakBadge(count: peakCount, date: peakDate),
+            child: dailyAlertCounts.isEmpty
                 ? const _EmptyChartMessage(
-                    'No alerts with timestamps in the last 24 hours',
+                    'No alerts with timestamps to display',
                   )
                 : SizedBox(
                     height: 210,
-                    child: _HourlyChart(
-                      counts: hourlyCounts,
+                    child: _DailyChart(
+                      counts: dailyAlertCounts,
                       peakIndex: peakIndex,
-                      now: now,
+                      startDate: startDate!,
                     ),
                   ),
+          ),
+          const SizedBox(height: 18),
+          _ChartCard(
+            title: 'Alert outcomes',
+            subtitle: 'Current block status of recorded alerts',
+            child: _AlertOutcomeSummary(
+              total: alerts.length,
+              blocked: blockedCount,
+            ),
           ),
         ],
       ),
@@ -189,34 +248,67 @@ class _AnalyticsContent extends StatelessWidget {
   }
 
   static String _threatName(Map<String, dynamic> alert) {
-    for (final key in ['attack_type', 'category', 'title', 'message']) {
+    for (final key in [
+      'threat_name',
+      'attack_type',
+      'category',
+      'title',
+      'message',
+    ]) {
       final value = alert[key]?.toString().trim();
       if (value != null && value.isNotEmpty) return value;
     }
     return 'Unknown threat';
   }
 
+  static String _threatCategory(String threat) {
+    final normalized = threat
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), ' ')
+        .trim();
+    if (normalized.contains('device scan')) return 'Device scanning';
+    if (normalized.contains('port scan')) return 'Port scanning';
+    if (normalized.contains('text based scam') ||
+        normalized.contains('text scam') ||
+        normalized.contains('sms scam')) {
+      return 'Text-based scam';
+    }
+    if (normalized == 'dos' ||
+        normalized.contains('dos attack') ||
+        normalized.contains('denial of service') ||
+        normalized.contains('syn flood')) {
+      return 'DoS attack';
+    }
+    if (normalized.contains('password guess') ||
+        normalized.contains('brute force')) {
+      return 'Password guessing attack';
+    }
+    if (normalized.contains('phishing') || normalized.contains('scam link')) {
+      return 'Phishing scam link';
+    }
+    return 'Others';
+  }
+
   static DateTime? _alertDate(Map<String, dynamic> alert) {
-    final createdAt = alert['created_at'];
-    if (createdAt is num) {
-      final timestamp = createdAt.abs() < 100000000000
-          ? createdAt * 1000
-          : createdAt;
-      return DateTime.fromMillisecondsSinceEpoch(timestamp.round());
+    return parseAlertDate(alert);
+  }
+
+  static bool _isBlocked(Map<String, dynamic> alert) {
+    final blocked = alert['blocked'];
+    if (blocked is bool) return blocked;
+    final normalizedBlocked = blocked?.toString().trim().toLowerCase();
+    if (normalizedBlocked == 'true') return true;
+    if (normalizedBlocked == 'false') return false;
+
+    final status =
+        alert['status_action']?.toString().trim().toLowerCase() ?? '';
+    if (status.contains('unblocked') ||
+        status.contains('whitelisted') ||
+        status.contains('logged') ||
+        status.contains('monitored')) {
+      return false;
     }
-    if (createdAt is String) {
-      final numeric = num.tryParse(createdAt);
-      if (numeric != null) {
-        final timestamp = numeric.abs() < 100000000000
-            ? numeric * 1000
-            : numeric;
-        return DateTime.fromMillisecondsSinceEpoch(timestamp.round());
-      }
-      final parsed = DateTime.tryParse(createdAt);
-      if (parsed != null) return parsed;
-    }
-    final timestamp = alert['timestamp']?.toString();
-    return timestamp == null ? null : DateTime.tryParse(timestamp);
+    return status.contains('blocked');
   }
 }
 
@@ -282,6 +374,217 @@ class _ChartCard extends StatelessWidget {
   }
 }
 
+class _AlertOutcomeSummary extends StatelessWidget {
+  const _AlertOutcomeSummary({required this.total, required this.blocked});
+
+  final int total;
+  final int blocked;
+
+  @override
+  Widget build(BuildContext context) {
+    final unblocked = total - blocked;
+    return Column(
+      children: [
+        _OutcomeRow(
+          label: 'Blocked',
+          count: blocked,
+          total: total,
+          color: const Color(0xFF78D9A8),
+        ),
+        const SizedBox(height: 14),
+        _OutcomeRow(
+          label: 'Unblocked',
+          count: unblocked,
+          total: total,
+          color: const Color(0xFF79C8FF),
+        ),
+      ],
+    );
+  }
+}
+
+class _OutcomeRow extends StatelessWidget {
+  const _OutcomeRow({
+    required this.label,
+    required this.count,
+    required this.total,
+    required this.color,
+  });
+
+  final String label;
+  final int count;
+  final int total;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = total == 0 ? 0.0 : count / total;
+    return Row(
+      children: [
+        SizedBox(
+          width: 120,
+          child: Text(
+            label,
+            style: const TextStyle(color: Colors.white70, fontSize: 12),
+          ),
+        ),
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: ratio,
+              minHeight: 12,
+              backgroundColor: const Color(0xFF34343A),
+              color: color,
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 48,
+          child: Text(
+            '$count',
+            textAlign: TextAlign.end,
+            style: TextStyle(color: color, fontWeight: FontWeight.bold),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _WeekdayWeekendSummary extends StatelessWidget {
+  const _WeekdayWeekendSummary({
+    required this.weekdays,
+    required this.weekends,
+  });
+
+  final int weekdays;
+  final int weekends;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = weekdays + weekends;
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _DayGroupTile(
+                title: 'Weekdays',
+                days: 'Mon - Fri',
+                count: weekdays,
+                total: total,
+                color: AppColors.tierColors[0],
+                icon: Icons.work_outline_rounded,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _DayGroupTile(
+                title: 'Weekends',
+                days: 'Sat - Sun',
+                count: weekends,
+                total: total,
+                color: AppColors.tierColors[1],
+                icon: Icons.weekend_rounded,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: total == 0
+              ? Container(height: 10, color: const Color(0xFF34343A))
+              : Row(
+                  children: [
+                    if (weekdays > 0)
+                      Expanded(
+                        flex: weekdays,
+                        child: Container(
+                          height: 10,
+                          color: AppColors.tierColors[0],
+                        ),
+                      ),
+                    if (weekends > 0)
+                      Expanded(
+                        flex: weekends,
+                        child: Container(
+                          height: 10,
+                          color: AppColors.tierColors[1],
+                        ),
+                      ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DayGroupTile extends StatelessWidget {
+  const _DayGroupTile({
+    required this.title,
+    required this.days,
+    required this.count,
+    required this.total,
+    required this.color,
+    required this.icon,
+  });
+
+  final String title;
+  final String days;
+  final int count;
+  final int total;
+  final Color color;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final share = total == 0 ? 0 : count / total * 100;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.22)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(
+            days,
+            style: const TextStyle(color: Colors.white54, fontSize: 10),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '$count',
+            style: TextStyle(
+              color: color,
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          Text(
+            '${share.toStringAsFixed(0)}% of dated alerts',
+            style: const TextStyle(color: Colors.white54, fontSize: 10),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ThreatDistribution extends StatelessWidget {
   const _ThreatDistribution({
     required this.threats,
@@ -295,18 +598,11 @@ class _ThreatDistribution extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shownThreats = threats.take(colors.length).toList();
-    final otherCount = threats
-        .skip(colors.length)
-        .fold<int>(0, (sum, threat) => sum + threat.value);
-    final segments = [
-      ...shownThreats.map((threat) => threat.value),
-      if (otherCount > 0) otherCount,
-    ];
-    final segmentColors = [
-      ...List.generate(shownThreats.length, (index) => colors[index]),
-      if (otherCount > 0) Colors.blueGrey,
-    ];
+    final segments = threats.map((threat) => threat.value).toList();
+    final segmentColors = List.generate(
+      threats.length,
+      (index) => index < colors.length ? colors[index] : Color(0xFF577590),
+    );
 
     return Column(
       children: [
@@ -345,14 +641,11 @@ class _ThreatDistribution extends StatelessWidget {
               Expanded(
                 child: ListView.separated(
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: shownThreats.length + (otherCount > 0 ? 1 : 0),
+                  itemCount: threats.length,
                   separatorBuilder: (_, index) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
-                    final isOther = index == shownThreats.length;
-                    final name = isOther ? 'Other' : shownThreats[index].key;
-                    final count = isOther
-                        ? otherCount
-                        : shownThreats[index].value;
+                    final name = threats[index].key;
+                    final count = threats[index].value;
                     final color = segmentColors[index];
                     final percent = total == 0 ? 0 : count / total * 100;
                     return Row(
@@ -398,6 +691,149 @@ class _ThreatDistribution extends StatelessWidget {
   }
 }
 
+class _ActivityHeatmap extends StatelessWidget {
+  const _ActivityHeatmap({required this.dailyCounts});
+
+  final Map<DateTime, int> dailyCounts;
+
+  @override
+  Widget build(BuildContext context) {
+    final today = DateTime.now();
+    final todayDate = DateTime(today.year, today.month, today.day);
+    final currentWeekMonday = todayDate.subtract(
+      Duration(days: todayDate.weekday - DateTime.monday),
+    );
+    final firstWeekMonday = currentWeekMonday.subtract(
+      const Duration(days: 11 * 7),
+    );
+    final maxCount = dailyCounts.values.fold<int>(
+      0,
+      (maximum, count) => math.max(maximum, count),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 22,
+              child: Column(
+                children: [
+                  for (var weekday = 0; weekday < 7; weekday++) ...[
+                    if (weekday > 0) const SizedBox(height: 4),
+                    SizedBox(
+                      height: 13,
+                      child: Center(
+                        child: weekday.isEven
+                            ? Text(
+                                const [
+                                  'M',
+                                  'T',
+                                  'W',
+                                  'T',
+                                  'F',
+                                  'S',
+                                  'S',
+                                ][weekday],
+                                style: const TextStyle(
+                                  color: Colors.white38,
+                                  fontSize: 8,
+                                ),
+                              )
+                            : null,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Expanded(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var week = 0; week < 12; week++)
+                    Column(
+                      children: [
+                        for (var weekday = 0; weekday < 7; weekday++) ...[
+                          if (weekday > 0) const SizedBox(height: 4),
+                          _dayCell(
+                            firstWeekMonday.add(
+                              Duration(days: week * 7 + weekday),
+                            ),
+                            todayDate,
+                            maxCount,
+                          ),
+                        ],
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            const Text(
+              'Less',
+              style: TextStyle(color: Colors.white54, fontSize: 10),
+            ),
+            const SizedBox(width: 8),
+            for (var level = 0; level < 5; level++) ...[
+              if (level > 0) const SizedBox(width: 4),
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: _heatColor(level),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ],
+            const SizedBox(width: 8),
+            const Text(
+              'More',
+              style: TextStyle(color: Colors.white54, fontSize: 10),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _dayCell(DateTime date, DateTime today, int maxCount) {
+    final count = dailyCounts[date] ?? 0;
+    final isFuture = date.isAfter(today);
+    final level = count == 0 || maxCount == 0
+        ? 0
+        : ((count / maxCount * 4).ceil()).clamp(1, 4);
+    final dateLabel =
+        '${date.month}/${date.day}/${date.year}: $count alert${count == 1 ? '' : 's'}';
+    return Tooltip(
+      message: dateLabel,
+      child: Container(
+        width: 13,
+        height: 13,
+        decoration: BoxDecoration(
+          color: isFuture ? Colors.transparent : _heatColor(level),
+          borderRadius: BorderRadius.circular(3),
+        ),
+      ),
+    );
+  }
+
+  static Color _heatColor(int level) => switch (level) {
+    0 => const Color(0xFF34343A),
+    1 => const Color(0xFF285A50),
+    2 => const Color(0xFF37856C),
+    3 => const Color(0xFF51B889),
+    _ => const Color(0xFF8BE0B0),
+  };
+}
+
 class _DonutPainter extends CustomPainter {
   const _DonutPainter({
     required this.values,
@@ -433,40 +869,40 @@ class _DonutPainter extends CustomPainter {
       oldDelegate.values != values || oldDelegate.total != total;
 }
 
-class _HourlyChart extends StatelessWidget {
-  const _HourlyChart({
+class _DailyChart extends StatelessWidget {
+  const _DailyChart({
     required this.counts,
     required this.peakIndex,
-    required this.now,
+    required this.startDate,
   });
 
   final List<int> counts;
   final int peakIndex;
-  final DateTime now;
+  final DateTime startDate;
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: _HourlyChartPainter(
+      painter: _DailyChartPainter(
         counts: counts,
         peakIndex: peakIndex,
-        now: now,
+        startDate: startDate,
       ),
       child: const SizedBox.expand(),
     );
   }
 }
 
-class _HourlyChartPainter extends CustomPainter {
-  const _HourlyChartPainter({
+class _DailyChartPainter extends CustomPainter {
+  const _DailyChartPainter({
     required this.counts,
     required this.peakIndex,
-    required this.now,
+    required this.startDate,
   });
 
   final List<int> counts;
   final int peakIndex;
-  final DateTime now;
+  final DateTime startDate;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -502,43 +938,49 @@ class _HourlyChartPainter extends CustomPainter {
 
     final points = <Offset>[];
     for (var index = 0; index < counts.length; index++) {
-      final x = left + chartWidth * index / (counts.length - 1);
+      final x = counts.length == 1
+          ? left + chartWidth / 2
+          : left + chartWidth * index / (counts.length - 1);
       final y = top + chartHeight * (1 - counts[index] / maxCount);
       points.add(Offset(x, y));
     }
 
-    final fillPath = Path()..moveTo(points.first.dx, top + chartHeight);
-    for (final point in points) {
-      fillPath.lineTo(point.dx, point.dy);
+    if (points.length > 1) {
+      final fillPath = Path()..moveTo(points.first.dx, top + chartHeight);
+      for (final point in points) {
+        fillPath.lineTo(point.dx, point.dy);
+      }
+      fillPath
+        ..lineTo(points.last.dx, top + chartHeight)
+        ..close();
+      canvas.drawPath(
+        fillPath,
+        Paint()
+          ..shader = LinearGradient(
+            colors: [
+              const Color(0xFFFF7043).withValues(alpha: 0.3),
+              const Color(0xFFFF7043).withValues(alpha: 0.01),
+            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ).createShader(Rect.fromLTWH(left, top, chartWidth, chartHeight)),
+      );
     }
-    fillPath
-      ..lineTo(points.last.dx, top + chartHeight)
-      ..close();
-    canvas.drawPath(
-      fillPath,
-      Paint()
-        ..shader = LinearGradient(
-          colors: [
-            const Color(0xFFFF7043).withValues(alpha: 0.3),
-            const Color(0xFFFF7043).withValues(alpha: 0.01),
-          ],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ).createShader(Rect.fromLTWH(left, top, chartWidth, chartHeight)),
-    );
 
-    final linePath = Path()..moveTo(points.first.dx, points.first.dy);
-    for (var index = 1; index < points.length; index++) {
-      linePath.lineTo(points[index].dx, points[index].dy);
+    if (points.length > 1) {
+      final linePath = Path()..moveTo(points.first.dx, points.first.dy);
+      for (var index = 1; index < points.length; index++) {
+        linePath.lineTo(points[index].dx, points[index].dy);
+      }
+      canvas.drawPath(
+        linePath,
+        Paint()
+          ..color = const Color(0xFFFF7043)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..strokeJoin = StrokeJoin.round,
+      );
     }
-    canvas.drawPath(
-      linePath,
-      Paint()
-        ..color = const Color(0xFFFF7043)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..strokeJoin = StrokeJoin.round,
-    );
 
     final peak = points[peakIndex];
     canvas.drawCircle(
@@ -564,12 +1006,19 @@ class _HourlyChartPainter extends CustomPainter {
     );
 
     for (var tick = 0; tick <= 4; tick++) {
-      final hourOffset = 23 - tick * 6;
-      final time = now.subtract(Duration(hours: hourOffset));
-      final x = left + chartWidth * tick / 4;
+      final index = counts.length == 1
+          ? 0
+          : ((counts.length - 1) * tick / 4).round();
+      final date = startDate.add(Duration(days: index));
+      final x = counts.length == 1
+          ? left + chartWidth / 2
+          : left + chartWidth * tick / 4;
+      final label = counts.length > 365
+          ? '${(date.year % 100).toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}'
+          : '${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}';
       _drawText(
         canvas,
-        '${time.hour.toString().padLeft(2, '0')}:00',
+        label,
         Offset(x - 15, size.height - 15),
         const TextStyle(color: Colors.white38, fontSize: 9),
       );
@@ -585,17 +1034,17 @@ class _HourlyChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _HourlyChartPainter oldDelegate) =>
+  bool shouldRepaint(covariant _DailyChartPainter oldDelegate) =>
       oldDelegate.counts != counts ||
       oldDelegate.peakIndex != peakIndex ||
-      oldDelegate.now != now;
+      oldDelegate.startDate != startDate;
 }
 
 class _PeakBadge extends StatelessWidget {
-  const _PeakBadge({required this.count, required this.time});
+  const _PeakBadge({required this.count, required this.date});
 
   final int count;
-  final DateTime time;
+  final DateTime date;
 
   @override
   Widget build(BuildContext context) {
@@ -606,7 +1055,7 @@ class _PeakBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
-        'Peak ${time.hour.toString().padLeft(2, '0')}:00 · $count',
+        'Peak ${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}/${date.year} · $count',
         style: const TextStyle(
           color: Color(0xFFFF9A76),
           fontSize: 10,

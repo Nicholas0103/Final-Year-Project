@@ -10,7 +10,7 @@ plugins {
 
 android {
     namespace = "com.example.fyp_testing"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 35
     ndkVersion = "27.0.12077973" 
 
     compileOptions {
@@ -24,10 +24,8 @@ android {
 
     defaultConfig {
         applicationId = "com.example.fyp_testing"
-        
-        minSdkVersion(23)
-        targetSdk = flutter.targetSdkVersion
-        targetSdkVersion(flutter.targetSdkVersion) 
+        minSdk = 23 // Updated to meet firebase_database requirement
+        targetSdk = 34
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
@@ -35,7 +33,6 @@ android {
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -43,4 +40,8 @@ android {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    implementation("androidx.core:core-splashscreen:1.0.1")
 }

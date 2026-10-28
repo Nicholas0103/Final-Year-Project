@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
+  static const refreshIndicatorColor = Colors.white;
+  static const refreshIndicatorBackgroundColor = Color(0xFF1E1E24);
+
   static const tierColors = [
     Color(0xFF35C98A),
     Color(0xFFFFB547),
@@ -20,11 +23,11 @@ class AppColors {
   ];
 
   static const chartColors = [
-    Color(0xFFFF7043),
-    Color(0xFF42A5F5),
-    Color(0xFFAB75F5),
-    Color(0xFF26C6DA),
-    Color(0xFFFFCA58),
-    Color(0xFFEC6BAA),
+    Color(0xFFf94144),
+    Color(0xFFf3722c),
+    Color(0xFFf8961e),
+    Color(0xFFf9c74f),
+    Color(0xFF90be6d),
+    Color(0xFF43aa8b),
   ];
 }
