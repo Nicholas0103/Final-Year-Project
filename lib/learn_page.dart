@@ -33,6 +33,8 @@ class LearnPage extends StatelessWidget {
           const _LearnSectionTitle(title: 'Quick spot challenge'),
           const SizedBox(height: 8),
           const _QuickSpotChallenge(),
+          const SizedBox(height: 14),
+          _SwipeSafetyGameLauncher(onTap: () => _openSwipeSafetyGame(context)),
           const SizedBox(height: 18),
           Container(
             width: double.infinity,
@@ -170,6 +172,15 @@ class LearnPage extends StatelessWidget {
       builder: (context) => const _ThreatLearningLibrary(),
     );
   }
+
+  void _openSwipeSafetyGame(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => const _SwipeSafetyGame(),
+    );
+  }
 }
 
 class _ThreatLibraryLauncher extends StatelessWidget {
@@ -242,6 +253,551 @@ class _ThreatLibraryLauncher extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    ),
+  );
+}
+
+class _SwipeSafetyGameLauncher extends StatelessWidget {
+  const _SwipeSafetyGameLauncher({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Ink(
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF35305D), Color(0xFF24243A)],
+          ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: const Color(0xFFB9A2FF).withValues(alpha: 0.3),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: const Color(0xFFB9A2FF).withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Icon(
+                Icons.swipe_rounded,
+                color: Color(0xFFCFBDFF),
+                size: 25,
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Swipe safety game',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                  ),
+                  SizedBox(height: 3),
+                  Text(
+                    'Sort 6 scenarios: safe or suspicious',
+                    style: TextStyle(color: Colors.white60, fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 15,
+              color: Colors.white60,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _SwipeSafetyGame extends StatefulWidget {
+  const _SwipeSafetyGame();
+
+  @override
+  State<_SwipeSafetyGame> createState() => _SwipeSafetyGameState();
+}
+
+class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
+  late List<SwipeSafetyCard> _cards;
+  final List<bool> _answers = [];
+  final Random _random = Random();
+  int _currentIndex = 0;
+  double _dragOffset = 0;
+  bool _roundComplete = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _cards = SwipeSafetyGameBank.shuffledRound(_random);
+  }
+
+  SwipeSafetyCard get _currentCard => _cards[_currentIndex];
+
+  void _recordAnswer(bool isSuspicious) {
+    if (_answers.length > _currentIndex) return;
+    setState(() {
+      _answers.add(isSuspicious);
+      _dragOffset = 0;
+    });
+  }
+
+  void _handleDragEnd(DragEndDetails details) {
+    if (_answers.length > _currentIndex) return;
+    final velocity = details.primaryVelocity ?? 0;
+    if (_dragOffset.abs() >= 70) {
+      _recordAnswer(_dragOffset > 0);
+    } else if (velocity.abs() >= 280) {
+      _recordAnswer(velocity > 0);
+    } else {
+      setState(() => _dragOffset = 0);
+    }
+  }
+
+  void _nextCard() {
+    setState(() {
+      if (_currentIndex == _cards.length - 1) {
+        _roundComplete = true;
+      } else {
+        _currentIndex++;
+      }
+      _dragOffset = 0;
+    });
+  }
+
+  void _restart() {
+    setState(() {
+      _cards = SwipeSafetyGameBank.shuffledRound(_random);
+      _answers.clear();
+      _currentIndex = 0;
+      _dragOffset = 0;
+      _roundComplete = false;
+    });
+  }
+
+  int get _correctCount => _answers.indexed
+      .where((entry) => entry.$2 == _cards[entry.$1].isSuspicious)
+      .length;
+
+  static const _threatVisuals = <String, (IconData, Color)>{
+    'Device scanning': (Icons.devices_rounded, Color(0xFF78D9C0)),
+    'Port scanning': (Icons.radar_rounded, Color(0xFF78D9C0)),
+    'Phishing scam link': (Icons.phishing_rounded, Color(0xFFFF80AB)),
+    'Text-based scam': (Icons.sms_rounded, Color(0xFFFF80AB)),
+    'DoS attack': (Icons.speed_rounded, Color(0xFFFF7185)),
+    'Password guessing attack': (Icons.password_rounded, Color(0xFFFFC857)),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final isComplete = _roundComplete;
+
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.88,
+      minChildSize: 0.65,
+      maxChildSize: 0.96,
+      builder: (context, scrollController) => Container(
+        decoration: const BoxDecoration(
+          color: Color(0xFF1F1E31),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: ListView(
+            controller: scrollController,
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+            children: [
+              Center(
+                child: Container(
+                  width: 42,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Swipe safety game',
+                      style: TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Close game',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                isComplete
+                    ? 'Round complete'
+                    : 'Card ${_currentIndex + 1} of ${_cards.length}',
+                style: const TextStyle(color: Colors.white60, fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (_answers.length / _cards.length),
+                  minHeight: 6,
+                  backgroundColor: Colors.white12,
+                  color: const Color(0xFFB9A2FF),
+                ),
+              ),
+              const SizedBox(height: 18),
+              if (!isComplete) _buildScenarioCard(),
+              if (isComplete) _buildCompletionCard(),
+              if (!isComplete && _answers.length > _currentIndex) ...[
+                const SizedBox(height: 14),
+                _buildFeedback(),
+                const SizedBox(height: 12),
+                _actionButton(
+                  label: _currentIndex == _cards.length - 1
+                      ? 'See my score'
+                      : 'Next card',
+                  icon: Icons.arrow_forward_rounded,
+                  onPressed: _nextCard,
+                ),
+              ] else if (!isComplete) ...[
+                const SizedBox(height: 14),
+                const Text(
+                  'Swipe left for SAFE or right for SUSPICIOUS',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _answerButton(
+                        label: 'Safe',
+                        icon: Icons.check_circle_outline_rounded,
+                        color: const Color(0xFF78D9A8),
+                        onPressed: () => _recordAnswer(false),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _answerButton(
+                        label: 'Suspicious',
+                        icon: Icons.warning_amber_rounded,
+                        color: const Color(0xFFFF7185),
+                        onPressed: () => _recordAnswer(true),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildScenarioCard() {
+    final card = _currentCard;
+    final visuals = _threatVisuals[card.threatType]!;
+    final answerRecorded = _answers.length > _currentIndex;
+    final directionColor = _dragOffset > 20
+        ? const Color(0xFFFF7185)
+        : _dragOffset < -20
+        ? const Color(0xFF78D9A8)
+        : visuals.$2;
+
+    return GestureDetector(
+      onHorizontalDragUpdate: answerRecorded
+          ? null
+          : (details) => setState(() => _dragOffset += details.delta.dx),
+      onHorizontalDragEnd: answerRecorded ? null : _handleDragEnd,
+      child: AnimatedContainer(
+        key: const ValueKey('swipe-scenario-card'),
+        duration: const Duration(milliseconds: 180),
+        transform: Matrix4.identity()
+          ..translate(_dragOffset.clamp(-90, 90).toDouble())
+          ..rotateZ(_dragOffset.clamp(-90, 90) * 0.0015),
+        transformAlignment: Alignment.center,
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              directionColor.withValues(alpha: 0.2),
+              const Color(0xFF25243A),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: directionColor.withValues(alpha: 0.8),
+            width: 1.4,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: directionColor.withValues(alpha: 0.12),
+              blurRadius: 22,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    card.threatType.toUpperCase(),
+                    style: TextStyle(
+                      color: visuals.$2,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.9,
+                    ),
+                  ),
+                ),
+                if (_dragOffset.abs() > 28)
+                  Text(
+                    _dragOffset > 0 ? 'SUSPICIOUS' : 'SAFE',
+                    style: TextStyle(
+                      color: directionColor,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Center(
+              child: Container(
+                width: 92,
+                height: 92,
+                decoration: BoxDecoration(
+                  color: visuals.$2.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(26),
+                ),
+                child: Icon(visuals.$1, size: 52, color: visuals.$2),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              card.context,
+              style: const TextStyle(
+                color: Colors.white60,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '“${card.message}”',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 17,
+                height: 1.45,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Row(
+              children: [
+                Icon(Icons.arrow_back_rounded, color: Colors.white38, size: 15),
+                SizedBox(width: 4),
+                Text(
+                  'SAFE',
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Spacer(),
+                Text(
+                  'SUSPICIOUS',
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                SizedBox(width: 4),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Colors.white38,
+                  size: 15,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFeedback() {
+    final card = _currentCard;
+    final selectedSuspicious = _answers[_currentIndex];
+    final isCorrect = selectedSuspicious == card.isSuspicious;
+    final color = isCorrect ? const Color(0xFF78D9A8) : const Color(0xFFFFC857);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                isCorrect
+                    ? Icons.check_circle_rounded
+                    : Icons.lightbulb_rounded,
+                color: color,
+                size: 19,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                isCorrect ? 'Good call!' : 'Here is the safer read',
+                style: TextStyle(
+                  color: color,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 9),
+          Text(
+            card.explanation,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 12,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 9),
+          Text(
+            'Try this: ${card.recommendedAction}',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              height: 1.4,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCompletionCard() => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(22),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        colors: [Color(0xFF34305A), Color(0xFF23243B)],
+      ),
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(
+        color: const Color(0xFFB9A2FF).withValues(alpha: 0.45),
+      ),
+    ),
+    child: Column(
+      children: [
+        const Icon(
+          Icons.celebration_rounded,
+          color: Color(0xFFFFC857),
+          size: 42,
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          'Round complete!',
+          style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'You got $_correctCount out of ${_cards.length} right.',
+          style: const TextStyle(color: Colors.white70, fontSize: 14),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Remember: pause, check the source, and choose a safe next step.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.4),
+        ),
+        const SizedBox(height: 18),
+        _actionButton(
+          label: 'Play again',
+          icon: Icons.replay_rounded,
+          onPressed: _restart,
+        ),
+      ],
+    ),
+  );
+
+  Widget _answerButton({
+    required String label,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onPressed,
+  }) => OutlinedButton.icon(
+    onPressed: onPressed,
+    icon: Icon(icon, size: 18),
+    label: Text(label),
+    style: OutlinedButton.styleFrom(
+      foregroundColor: color,
+      side: BorderSide(color: color.withValues(alpha: 0.7)),
+      minimumSize: const Size.fromHeight(46),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+  );
+
+  Widget _actionButton({
+    required String label,
+    required IconData icon,
+    required VoidCallback onPressed,
+  }) => SizedBox(
+    width: double.infinity,
+    height: 48,
+    child: ElevatedButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 18),
+      label: Text(label),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color(0xFF7863C8),
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     ),
   );

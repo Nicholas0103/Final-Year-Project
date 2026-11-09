@@ -203,7 +203,6 @@ class _AnalyticsContent extends StatelessWidget {
             subtitle: 'Share of alerts across six threats and others',
             child: _ThreatDistribution(
               threats: threatCounts.entries.toList(),
-              colors: AppColors.chartColors,
               total: alerts.length,
             ),
           ),
@@ -281,7 +280,7 @@ class _AnalyticsContent extends StatelessWidget {
     }
     if (normalized.contains('password guess') ||
         normalized.contains('brute force')) {
-      return 'Password guessing attack';
+      return 'Password guessing';
     }
     if (normalized.contains('phishing') || normalized.contains('scam link')) {
       return 'Phishing scam link';
@@ -389,14 +388,14 @@ class _AlertOutcomeSummary extends StatelessWidget {
           label: 'Blocked',
           count: blocked,
           total: total,
-          color: const Color(0xFF78D9A8),
+          color: AppColors.tierColors[0],
         ),
         const SizedBox(height: 14),
         _OutcomeRow(
           label: 'Unblocked',
           count: unblocked,
           total: total,
-          color: const Color(0xFF79C8FF),
+          color: AppColors.tierColors[2],
         ),
       ],
     );
@@ -474,7 +473,7 @@ class _WeekdayWeekendSummary extends StatelessWidget {
                 days: 'Mon - Fri',
                 count: weekdays,
                 total: total,
-                color: AppColors.tierColors[0],
+                color: const Color(0xFFB388FF),
                 icon: Icons.work_outline_rounded,
               ),
             ),
@@ -485,7 +484,7 @@ class _WeekdayWeekendSummary extends StatelessWidget {
                 days: 'Sat - Sun',
                 count: weekends,
                 total: total,
-                color: AppColors.tierColors[1],
+                color: const Color(0xFFFF80AB),
                 icon: Icons.weekend_rounded,
               ),
             ),
@@ -503,7 +502,7 @@ class _WeekdayWeekendSummary extends StatelessWidget {
                         flex: weekdays,
                         child: Container(
                           height: 10,
-                          color: AppColors.tierColors[0],
+                          color: const Color(0xFFB388FF),
                         ),
                       ),
                     if (weekends > 0)
@@ -511,7 +510,7 @@ class _WeekdayWeekendSummary extends StatelessWidget {
                         flex: weekends,
                         child: Container(
                           height: 10,
-                          color: AppColors.tierColors[1],
+                          color: const Color(0xFFFF80AB),
                         ),
                       ),
                   ],
@@ -586,23 +585,29 @@ class _DayGroupTile extends StatelessWidget {
 }
 
 class _ThreatDistribution extends StatelessWidget {
-  const _ThreatDistribution({
-    required this.threats,
-    required this.colors,
-    required this.total,
-  });
+  const _ThreatDistribution({required this.threats, required this.total});
 
   final List<MapEntry<String, int>> threats;
-  final List<Color> colors;
   final int total;
 
   @override
   Widget build(BuildContext context) {
-    final segments = threats.map((threat) => threat.value).toList();
-    final segmentColors = List.generate(
-      threats.length,
-      (index) => index < colors.length ? colors[index] : Color(0xFF577590),
-    );
+    final sortedThreats = threats.toList()
+      ..sort((first, second) => second.value.compareTo(first.value));
+
+    final segmentColors = sortedThreats.asMap().entries.map((entry) {
+      final index = entry.key;
+
+      // If the index is within our main palette, use it.
+      // Otherwise, fall back to the safe slate blue color.
+      if (index < AppColors.chartColors.length) {
+        return AppColors.chartColors[index];
+      } else {
+        return const Color(0xFF577590);
+      }
+    }).toList();
+
+    final segments = sortedThreats.map((threat) => threat.value).toList();
 
     return Column(
       children: [
@@ -644,8 +649,8 @@ class _ThreatDistribution extends StatelessWidget {
                   itemCount: threats.length,
                   separatorBuilder: (_, index) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
-                    final name = threats[index].key;
-                    final count = threats[index].value;
+                    final name = sortedThreats[index].key;
+                    final count = sortedThreats[index].value;
                     final color = segmentColors[index];
                     final percent = total == 0 ? 0 : count / total * 100;
                     return Row(
@@ -788,7 +793,7 @@ class _ActivityHeatmap extends StatelessWidget {
                 width: 12,
                 height: 12,
                 decoration: BoxDecoration(
-                  color: _heatColor(level),
+                  color: AppColors.heatColor(level),
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),
@@ -818,20 +823,12 @@ class _ActivityHeatmap extends StatelessWidget {
         width: 13,
         height: 13,
         decoration: BoxDecoration(
-          color: isFuture ? Colors.transparent : _heatColor(level),
+          color: isFuture ? Colors.transparent : AppColors.heatColor(level),
           borderRadius: BorderRadius.circular(3),
         ),
       ),
     );
   }
-
-  static Color _heatColor(int level) => switch (level) {
-    0 => const Color(0xFF34343A),
-    1 => const Color(0xFF285A50),
-    2 => const Color(0xFF37856C),
-    3 => const Color(0xFF51B889),
-    _ => const Color(0xFF8BE0B0),
-  };
 }
 
 class _DonutPainter extends CustomPainter {
@@ -958,8 +955,8 @@ class _DailyChartPainter extends CustomPainter {
         Paint()
           ..shader = LinearGradient(
             colors: [
-              const Color(0xFFFF7043).withValues(alpha: 0.3),
-              const Color(0xFFFF7043).withValues(alpha: 0.01),
+              const Color(0xFFFF5D68).withValues(alpha: 0.3),
+              const Color(0xFFFF5D68).withValues(alpha: 0.01),
             ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -975,7 +972,7 @@ class _DailyChartPainter extends CustomPainter {
       canvas.drawPath(
         linePath,
         Paint()
-          ..color = const Color(0xFFFF7043)
+          ..color = const Color(0xFFFF5D68)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.5
           ..strokeJoin = StrokeJoin.round,
@@ -987,14 +984,14 @@ class _DailyChartPainter extends CustomPainter {
       peak,
       5,
       Paint()
-        ..color = const Color(0xFFFF7043)
+        ..color = const Color(0xFFFF5D68)
         ..style = PaintingStyle.fill,
     );
     canvas.drawCircle(
       peak,
       8,
       Paint()
-        ..color = const Color(0xFFFF7043).withValues(alpha: 0.25)
+        ..color = const Color(0xFFFF5D68).withValues(alpha: 0.25)
         ..style = PaintingStyle.fill,
     );
     canvas.drawCircle(
@@ -1051,13 +1048,13 @@ class _PeakBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFFF7043).withValues(alpha: 0.12),
+        color: const Color(0xFFFF5D68).withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
         'Peak ${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}/${date.year} · $count',
         style: const TextStyle(
-          color: Color(0xFFFF9A76),
+          color: Color(0xFFFF5D68),
           fontSize: 10,
           fontWeight: FontWeight.w600,
         ),

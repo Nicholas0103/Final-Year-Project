@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 
@@ -335,6 +337,7 @@ class ThreatDetailsSheet extends StatefulWidget {
   final int tier;
   final String timestamp;
   final bool initialBlocked;
+  final Map<String, dynamic> alertData;
   final int hitCount;
   final String firstSeen;
   final String lastSeen;
@@ -356,6 +359,7 @@ class ThreatDetailsSheet extends StatefulWidget {
     required this.tier,
     required this.timestamp,
     required this.initialBlocked,
+    this.alertData = const {},
     this.hitCount = 1,
     this.firstSeen = '',
     this.lastSeen = '',
@@ -378,6 +382,7 @@ class ThreatDetailsSheet extends StatefulWidget {
     required int tier,
     required String timestamp,
     required bool initialBlocked,
+    Map<String, dynamic> alertData = const {},
     int hitCount = 1,
     String firstSeen = '',
     String lastSeen = '',
@@ -406,6 +411,7 @@ class ThreatDetailsSheet extends StatefulWidget {
           tier: tier,
           timestamp: timestamp,
           initialBlocked: initialBlocked,
+          alertData: alertData,
           hitCount: hitCount,
           firstSeen: firstSeen,
           lastSeen: lastSeen,
@@ -421,9 +427,10 @@ class ThreatDetailsSheet extends StatefulWidget {
 
 class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   late ThreatEducationData _eduData;
+  late ThreatGuidance _threatGuidance;
   late QuizQuestion _currentQuestion;
   late bool _isBlocked;
-  bool _isQuizExpanded = false;
+  final Set<String> _expandedSections = {};
   int? _selectedOption;
   bool _hasAnswered = false;
 
@@ -431,6 +438,9 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   void initState() {
     super.initState();
     _eduData = _educationForThreat();
+    _threatGuidance = ThreatGuidance.forThreat(
+      '${widget.attackType} ${widget.alertType} ${widget.threatName}',
+    );
     _currentQuestion = _eduData.getRandomQuestion();
     _isBlocked = widget.initialBlocked;
   }
@@ -472,6 +482,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
       2 => 'Scam',
       _ => 'Attack',
     };
+    final detectedAt = parseAlertDate({'timestamp': widget.timestamp});
 
     return ConstrainedBox(
       constraints: BoxConstraints(
@@ -479,7 +490,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
       ),
       child: Container(
         decoration: const BoxDecoration(
-          color: Color(0xFF101B2D),
+          color: Color(0xFF1F1E31),
           borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
         ),
         child: SafeArea(
@@ -555,13 +566,11 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                   displayAlertType,
                   widget.sid,
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
+                _buildMetadataCard(detectedAt),
+                const SizedBox(height: 12),
                 _buildStatusCard(),
-                if (widget.hitCount > 1) ...[
-                  const SizedBox(height: 14),
-                  _buildAggregatedAttackBanner(),
-                ],
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 BlockUnblockButton(
                   alertKey: widget.alertKey,
                   sourceIp: widget.srcIp,
@@ -570,37 +579,56 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                     setState(() => _isBlocked = blocked);
                   },
                 ),
-                const SizedBox(height: 8),
-                const Center(
-                  child: Text(
-                    'Only block an address when you understand the impact.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white54, fontSize: 11),
+                const SizedBox(height: 9),
+                Divider(
+                  color: Colors.white.withOpacity(0.2),
+                  thickness: 1.5,
+                  height: 30,
+                ),
+                const SizedBox(height: 9),
+                if (widget.hitCount > 1) ...[
+                  _buildExpandableSection(
+                    title: 'Aggregation',
+                    icon: Icons.stacked_bar_chart_rounded,
+                    color: const Color(0xFFFF7185),
+                    child: _buildAggregatedAttackBanner(),
                   ),
-                ),
-                const SizedBox(height: 18),
-                _buildSectionTitle(
-                  icon: Icons.lightbulb_outline_rounded,
+                  const SizedBox(height: 10),
+                ],
+                _buildExpandableSection(
                   title: 'What happened?',
+                  icon: Icons.lightbulb_outline_rounded,
+                  color: const Color(0xFFB8B8C2),
+                  child: _buildEducationCard(),
                 ),
                 const SizedBox(height: 10),
-                _buildEducationCard(),
-                const SizedBox(height: 20),
-                _buildSectionTitle(
+                _buildExpandableSection(
+                  title: 'What should I do?',
+                  icon: Icons.checklist_rounded,
+                  color: const Color(0xFFB8B8C2),
+                  child: _buildResponseGuidance(),
+                ),
+                const SizedBox(height: 10),
+                _buildExpandableSection(
+                  title: 'Network Journey',
                   icon: Icons.route_rounded,
-                  title: 'Network journey',
+                  color: const Color(0xFF8AEFFF),
+                  child: _buildNetworkCard(),
                 ),
                 const SizedBox(height: 10),
-                _buildNetworkCard(),
-                const SizedBox(height: 20),
-                _buildSectionTitle(
+                _buildExpandableSection(
+                  title: 'Threat Details',
                   icon: Icons.receipt_long_rounded,
-                  title: 'Event details',
+                  color: const Color(0xFF35C98A),
+                  child: _buildEventDetails(),
                 ),
                 const SizedBox(height: 10),
-                _buildEventDetails(),
-                const SizedBox(height: 20),
-                _buildQuizCard(),
+                _buildExpandableSection(
+                  title: 'Quick Learning',
+                  icon: Icons.extension_rounded,
+                  color: const Color(0xFFFFE269),
+                  child: _buildQuizCard(),
+                ),
               ],
             ),
           ),
@@ -609,11 +637,218 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     );
   }
 
+  Widget _buildMetadataCard(DateTime? detectedAt) {
+    final timestamp = detectedAt == null
+        ? (widget.timestamp.trim().isEmpty ? 'Not recorded' : widget.timestamp)
+        : '${detectedAt.day.toString().padLeft(2, '0')}/'
+              '${detectedAt.month.toString().padLeft(2, '0')}/'
+              '${detectedAt.year}  '
+              '${detectedAt.hour.toString().padLeft(2, '0')}:'
+              '${detectedAt.minute.toString().padLeft(2, '0')}';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      decoration: _cardDecoration(),
+      child: Row(
+        children: [
+          _buildPill(
+            icon: Icons.shield_rounded,
+            label: 'TIER ${widget.tier}',
+            color: _tierColor,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              timestamp,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFFC5C4CE),
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExpandableSection({
+    required String title,
+    required IconData icon,
+    required Color color,
+    required Widget child,
+  }) {
+    final isExpanded = _expandedSections.contains(title);
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Color.lerp(const Color(0xFF242338), color, 0.14)!,
+            const Color(0xFF242338),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color, width: 0.7),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        child: Column(
+          children: [
+            InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () {
+                setState(() {
+                  if (isExpanded) {
+                    _expandedSections.remove(title);
+                  } else {
+                    _expandedSections.add(title);
+                  }
+                });
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 15,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 25,
+                      height: 25,
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(icon, size: 15, color: color),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    AnimatedRotation(
+                      turns: isExpanded ? -0.25 : 0,
+                      duration: const Duration(milliseconds: 180),
+                      child: const Icon(
+                        Icons.chevron_left_rounded,
+                        color: Color(0xFFB8B8C2),
+                        size: 20,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeInOut,
+              alignment: Alignment.topCenter,
+              child: isExpanded
+                  ? Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      child: child,
+                    )
+                  : const SizedBox(width: double.infinity),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResponseGuidance() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: _cardDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Recommended actions',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final action in _threatGuidance.recommendedActions)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF78D9A8).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: const Color(0xFF78D9A8).withValues(alpha: 0.38),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.check_rounded,
+                        color: Color(0xFF78D9A8),
+                        size: 15,
+                      ),
+                      const SizedBox(width: 6),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 210),
+                        child: Text(
+                          action,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            height: 1.3,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Only block a source when you understand the impact and are confident it is unwanted.',
+            style: TextStyle(color: Colors.white54, fontSize: 11, height: 1.4),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildAggregatedAttackBanner() {
     final firstSeen = _formatAggregationTimestamp(widget.firstSeen);
-    final lastSeen = _formatAggregationTimestamp(
-      widget.lastSeen.isNotEmpty ? widget.lastSeen : widget.timestamp,
-    );
+    final lastSeenRaw = widget.lastSeen.isNotEmpty
+        ? widget.lastSeen
+        : widget.timestamp;
+    final lastSeen = _formatAggregationTimestamp(lastSeenRaw);
+    final startedAt = _parseAggregationTimestamp(widget.firstSeen);
+    final endedAt = _parseAggregationTimestamp(lastSeenRaw);
+    final duration = startedAt == null || endedAt == null
+        ? 'Not recorded'
+        : _formatDuration(endedAt.difference(startedAt));
 
     return Container(
       width: double.infinity,
@@ -713,38 +948,24 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
           Container(height: 1, color: Colors.white.withValues(alpha: 0.10)),
           const SizedBox(height: 13),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              const Expanded(
-                child: Text(
-                  'TOTAL HIT COUNT',
-                  style: TextStyle(
-                    color: Colors.white60,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.9,
-                  ),
+              Expanded(
+                child: _buildAggregationStat(
+                  label: 'DURATION',
+                  value: duration,
                 ),
               ),
-              Text(
-                '${widget.hitCount}',
-                style: const TextStyle(
-                  color: Color(0xFFFF8A8A),
-                  fontSize: 27,
-                  height: 1,
-                  fontWeight: FontWeight.w800,
-                ),
+              Container(
+                width: 1,
+                height: 36,
+                margin: const EdgeInsets.symmetric(horizontal: 12),
+                color: Colors.white.withValues(alpha: 0.14),
               ),
-              const SizedBox(width: 6),
-              const Padding(
-                padding: EdgeInsets.only(bottom: 2),
-                child: Text(
-                  'hits',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
+              Expanded(
+                child: _buildAggregationStat(
+                  label: 'TOTAL HIT COUNT',
+                  value: '${widget.hitCount} hits',
+                  alignEnd: true,
                 ),
               ),
             ],
@@ -752,6 +973,56 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
         ],
       ),
     );
+  }
+
+  Widget _buildAggregationStat({
+    required String label,
+    required String value,
+    bool alignEnd = false,
+  }) {
+    return Column(
+      crossAxisAlignment: alignEnd
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          textAlign: alignEnd ? TextAlign.end : TextAlign.start,
+          style: const TextStyle(
+            color: Colors.white60,
+            fontSize: 9,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.7,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          value,
+          textAlign: alignEnd ? TextAlign.end : TextAlign.start,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: Color(0xFFFF8A8A),
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _formatDuration(Duration duration) {
+    if (duration.isNegative) return 'Not recorded';
+    final days = duration.inDays;
+    final hours = duration.inHours % 24;
+    final minutes = duration.inMinutes % 60;
+    final seconds = duration.inSeconds % 60;
+
+    if (days > 0) return '${days}d ${hours}h';
+    if (hours > 0) return '${hours}h ${minutes}m';
+    if (minutes > 0)
+      return seconds == 0 ? '${minutes}m' : '${minutes}m ${seconds}s';
+    return '${seconds}s';
   }
 
   Widget _buildAggregationTimeRow({
@@ -798,38 +1069,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     final value = raw.trim();
     if (value.isEmpty) return 'Not recorded';
 
-    final dayFirstTimestamp = RegExp(
-      r'^(\d{2}/\d{2}/\d{4})\s*-?\s*(\d{2}:\d{2}:\d{2})$',
-    ).firstMatch(value);
-    if (dayFirstTimestamp != null) {
-      return '${dayFirstTimestamp.group(1)} - ${dayFirstTimestamp.group(2)}';
-    }
-
-    DateTime? date;
-    final numeric = num.tryParse(value);
-    if (numeric != null) {
-      final milliseconds = numeric.abs() < 100000000000
-          ? numeric * 1000
-          : numeric;
-      date = DateTime.fromMillisecondsSinceEpoch(milliseconds.round());
-    } else {
-      final dayFirst = RegExp(
-        r'^(\d{2})/(\d{2})/(\d{4})(?:\s*(?:-\s*)?(\d{2}):(\d{2})(?::(\d{2}))?)?',
-      ).firstMatch(value);
-      if (dayFirst != null) {
-        date = DateTime(
-          int.parse(dayFirst.group(3)!),
-          int.parse(dayFirst.group(2)!),
-          int.parse(dayFirst.group(1)!),
-          int.tryParse(dayFirst.group(4) ?? '') ?? 0,
-          int.tryParse(dayFirst.group(5) ?? '') ?? 0,
-          int.tryParse(dayFirst.group(6) ?? '') ?? 0,
-        );
-      } else {
-        date = DateTime.tryParse(value)?.toLocal();
-      }
-    }
-
+    final date = _parseAggregationTimestamp(value);
     if (date == null) return value;
     final day = date.day.toString().padLeft(2, '0');
     final month = date.month.toString().padLeft(2, '0');
@@ -837,6 +1077,35 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     final minute = date.minute.toString().padLeft(2, '0');
     final second = date.second.toString().padLeft(2, '0');
     return '$day/$month/${date.year} - $hour:$minute:$second';
+  }
+
+  DateTime? _parseAggregationTimestamp(String raw) {
+    final value = raw.trim();
+    if (value.isEmpty) return null;
+
+    final numeric = num.tryParse(value);
+    if (numeric != null) {
+      final milliseconds = numeric.abs() < 100000000000
+          ? numeric * 1000
+          : numeric;
+      return DateTime.fromMillisecondsSinceEpoch(milliseconds.round());
+    }
+
+    final dayFirst = RegExp(
+      r'^(\d{2})/(\d{2})/(\d{4})(?:\s*(?:-\s*)?(\d{2}):(\d{2})(?::(\d{2}))?)?',
+    ).firstMatch(value);
+    if (dayFirst != null) {
+      return DateTime(
+        int.parse(dayFirst.group(3)!),
+        int.parse(dayFirst.group(2)!),
+        int.parse(dayFirst.group(1)!),
+        int.tryParse(dayFirst.group(4) ?? '') ?? 0,
+        int.tryParse(dayFirst.group(5) ?? '') ?? 0,
+        int.tryParse(dayFirst.group(6) ?? '') ?? 0,
+      );
+    }
+
+    return DateTime.tryParse(value)?.toLocal();
   }
 
   Widget _buildThreatBanner(String threatName, String alertType, String sid) {
@@ -867,7 +1136,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
               Expanded(
                 child: Text(
                   sid.trim().isEmpty || sid == 'Not recorded'
-                      ? 'SIGNATURE ID NOT RECORDED'
+                      ? '#0000000'
                       : '#$sid',
                   style: TextStyle(
                     color: _tierColor,
@@ -878,7 +1147,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                 ),
               ),
               _buildPill(
-                icon: Icons.category_rounded,
+                icon: _threatTypeIcon(threatName, alertType),
                 label: alertType.toUpperCase(),
                 color: _tierColor,
               ),
@@ -894,11 +1163,11 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
               height: 1.15,
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 5),
           Text(
             'TIER ${widget.tier} THREAT',
             style: const TextStyle(
-              color: Colors.white70,
+              color: Colors.white54,
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 1,
@@ -907,6 +1176,28 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
         ],
       ),
     );
+  }
+
+  IconData _threatTypeIcon(String threatName, String alertType) {
+    final type = '$threatName $alertType'.toLowerCase();
+    if (type.contains('scan') ||
+        type.contains('probe') ||
+        type.contains('recon')) {
+      return Icons.radar_rounded;
+    }
+    if (type.contains('scam') ||
+        type.contains('phish') ||
+        type.contains('smish')) {
+      return Icons.phishing_rounded;
+    }
+    if (type.contains('attack') ||
+        type.contains('flood') ||
+        type.contains('brute') ||
+        type.contains('guess') ||
+        type.contains('dos')) {
+      return Icons.warning_amber_rounded;
+    }
+    return Icons.category_rounded;
   }
 
   Widget _buildStatusCard() {
@@ -1119,43 +1410,88 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   }
 
   Widget _buildEventDetails() {
-    final detectedAt = parseAlertDate({'timestamp': widget.timestamp});
-    final date = detectedAt == null
-        ? 'Not recorded'
-        : '${detectedAt.day.toString().padLeft(2, '0')}/'
-              '${detectedAt.month.toString().padLeft(2, '0')}/'
-              '${detectedAt.year}';
-    final time = detectedAt == null
-        ? widget.timestamp
-        : '${detectedAt.hour.toString().padLeft(2, '0')}:'
-              '${detectedAt.minute.toString().padLeft(2, '0')}:'
-              '${detectedAt.second.toString().padLeft(2, '0')}';
+    final fields = widget.alertData.isNotEmpty
+        ? widget.alertData
+        : <String, dynamic>{
+            'threat_name': widget.threatName,
+            'attack_type': widget.attackType,
+            'alert_type': widget.alertType,
+            'sid': widget.sid,
+            'source_ip': widget.srcIp,
+            'source_port': widget.sourcePort,
+            'destination_ip': widget.destinationIp,
+            'destination_port': widget.destinationPort,
+            'protocol': widget.protocol,
+            'tier': widget.tier,
+            'status_action': widget.statusAction,
+            'blocked': _isBlocked,
+            'timestamp': widget.timestamp,
+            'hit_count': widget.hitCount,
+            'first_seen': widget.firstSeen,
+            'last_seen': widget.lastSeen,
+          };
+    final entries = fields.entries.toList();
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: _cardDecoration(),
       child: Column(
-        children: [
-          _buildDetailRow(
-            icon: Icons.calendar_month_rounded,
-            label: 'Date',
-            value: date,
+        children: List.generate(
+          entries.length,
+          (index) => _buildDetailRow(
+            icon: _detailIcon(entries[index].key),
+            label: _formatFieldName(entries[index].key),
+            value: _formatFieldValue(entries[index].value),
+            isLast: index == entries.length - 1,
           ),
-          _buildDetailRow(
-            icon: Icons.access_time_rounded,
-            label: 'Time',
-            value: time,
-          ),
-          _buildDetailRow(
-            icon: Icons.swap_vert_rounded,
-            label: 'Protocol',
-            value: widget.protocol.toUpperCase(),
-            isLast: true,
-          ),
-        ],
+        ),
       ),
     );
+  }
+
+  IconData _detailIcon(String field) {
+    final name = field.toLowerCase();
+    if (name.contains('time') ||
+        name.contains('date') ||
+        name == 'created_at') {
+      return Icons.schedule_rounded;
+    }
+    if (name.contains('ip') || name.contains('port') || name == 'protocol') {
+      return Icons.lan_rounded;
+    }
+    if (name.contains('status') || name == 'blocked') {
+      return Icons.verified_user_rounded;
+    }
+    if (name.contains('name') || name == 'title' || name == 'message') {
+      return Icons.label_rounded;
+    }
+    return Icons.data_object_rounded;
+  }
+
+  String _formatFieldName(String field) {
+    final spaced = field
+        .replaceAllMapped(
+          RegExp(r'([a-z0-9])([A-Z])'),
+          (match) => '${match[1]} ${match[2]}',
+        )
+        .replaceAll(RegExp(r'[_-]+'), ' ')
+        .trim();
+    return spaced
+        .split(RegExp(r'\s+'))
+        .map(
+          (word) => word.isEmpty
+              ? word
+              : '${word[0].toUpperCase()}${word.substring(1)}',
+        )
+        .join(' ');
+  }
+
+  String _formatFieldValue(dynamic value) {
+    if (value is Map || value is List) {
+      return const JsonEncoder.withIndent('  ').convert(value);
+    }
+    return value?.toString() ?? 'null';
   }
 
   Widget _buildDetailRow({
@@ -1210,149 +1546,59 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   }
 
   Widget _buildQuizCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF202E46),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: const Color(0xFFFFC66D).withValues(alpha: 0.45),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          _currentQuestion.question,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            height: 1.4,
+          ),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () => setState(() => _isQuizExpanded = !_isQuizExpanded),
+        const SizedBox(height: 12),
+        ...List.generate(
+          _currentQuestion.options.length,
+          (index) => _buildQuizOption(index),
+        ),
+        if (_hasAnswered) ...[
+          const SizedBox(height: 6),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF78D9C0).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(14),
-              highlightColor: const Color(0xFFFFC66D).withValues(alpha: 0.08),
-              splashColor: const Color(0xFFFFC66D).withValues(alpha: 0.12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: const Color(
-                            0xFFFFC66D,
-                          ).withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.extension_rounded,
-                          color: Color(0xFFFFC66D),
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      const Expanded(
-                        child: Text(
-                          'Quick knowledge check',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        _isQuizExpanded ? 'Hide' : 'Try it',
-                        style: const TextStyle(
-                          color: Color(0xFFFFD27A),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      AnimatedRotation(
-                        turns: _isQuizExpanded ? 0.5 : 0,
-                        duration: const Duration(milliseconds: 180),
-                        child: const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: Color(0xFFFFD27A),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              border: Border.all(
+                color: const Color(0xFF78D9C0).withValues(alpha: 0.3),
               ),
             ),
-          ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeInOut,
-            alignment: Alignment.topCenter,
-            child: _isQuizExpanded
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 14),
-                      Text(
-                        _currentQuestion.question,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          height: 1.4,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      ...List.generate(
-                        _currentQuestion.options.length,
-                        (index) => _buildQuizOption(index),
-                      ),
-                      if (_hasAnswered) ...[
-                        const SizedBox(height: 6),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: const Color(
-                              0xFF78D9C0,
-                            ).withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: const Color(
-                                0xFF78D9C0,
-                              ).withValues(alpha: 0.3),
-                            ),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Icon(
-                                Icons.tips_and_updates_rounded,
-                                color: Color(0xFFFFC66D),
-                                size: 19,
-                              ),
-                              const SizedBox(width: 9),
-                              Expanded(
-                                child: Text(
-                                  _currentQuestion.explanation,
-                                  style: const TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 12,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ],
-                  )
-                : const SizedBox(width: double.infinity),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.tips_and_updates_rounded,
+                  color: Color(0xFFFFC66D),
+                  size: 19,
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    _currentQuestion.explanation,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
-      ),
+      ],
     );
   }
 
@@ -1435,23 +1681,6 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildSectionTitle({required IconData icon, required String title}) {
-    return Row(
-      children: [
-        Icon(icon, color: const Color(0xFF78D9C0), size: 19),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ],
     );
   }
 

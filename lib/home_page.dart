@@ -209,7 +209,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ),
                               Expanded(
                                 child: CustomNavButton(
-                                  icon: Icons.featured_play_list_rounded,
+                                  icon: Icons.list_alt_rounded,
                                   label: 'Logs',
                                   index: 1,
                                   isSelected: _selectedIndex == 1,
@@ -227,7 +227,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ),
                               Expanded(
                                 child: CustomNavButton(
-                                  icon: Icons.school_rounded,
+                                  icon: Icons.category_rounded,
                                   label: 'Learn',
                                   index: 3,
                                   isSelected: _selectedIndex == 3,
@@ -236,7 +236,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ),
                               Expanded(
                                 child: CustomNavButton(
-                                  icon: Icons.local_play_rounded,
+                                  icon: Icons.workspace_premium_rounded,
                                   label: 'Badge',
                                   index: 4,
                                   isSelected: _selectedIndex == 4,

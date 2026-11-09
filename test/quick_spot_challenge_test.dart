@@ -78,6 +78,23 @@ void main() {
     expect(senders, contains('Shopee Rewards'));
   });
 
+  test('swipe safety round has one scenario for each threat category', () {
+    final cards = SwipeSafetyGameBank.cards;
+
+    expect(cards, hasLength(6));
+    expect(cards.map((card) => card.threatType).toSet(), {
+      'Device scanning',
+      'Port scanning',
+      'Phishing scam link',
+      'Text-based scam',
+      'DoS attack',
+      'Password guessing attack',
+    });
+    expect(cards.where((card) => !card.isSuspicious), hasLength(2));
+    expect(cards.every((card) => card.message.isNotEmpty), isTrue);
+    expect(cards.every((card) => card.recommendedAction.isNotEmpty), isTrue);
+  });
+
   test('daily questions include one random threat from each tier in order', () {
     final firstSelection = QuickSpotChallengeBank.selectDailyQuestions(
       Random(14),

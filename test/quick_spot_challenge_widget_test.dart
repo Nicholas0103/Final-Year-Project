@@ -218,4 +218,51 @@ void main() {
       expect(find.text(choice.text), findsOneWidget);
     }
   });
+
+  testWidgets('swipe safety game supports swipe, feedback, and a full round', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: LearnPage())),
+    );
+    await tester.pumpAndSettle();
+
+    final launcher = find.text('Swipe safety game').first;
+    await tester.ensureVisible(launcher);
+    await tester.tap(launcher);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Card 1 of 6'), findsOneWidget);
+    await tester.drag(
+      find.byKey(const ValueKey('swipe-scenario-card')),
+      const Offset(-180, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Try this:'), findsOneWidget);
+
+    final firstNextCard = find.text('Next card');
+    await tester.ensureVisible(firstNextCard);
+    await tester.tap(firstNextCard);
+    await tester.pumpAndSettle();
+    expect(find.text('Card 2 of 6'), findsOneWidget);
+
+    for (var index = 1; index < 6; index++) {
+      final suspiciousButton = find.text('Suspicious');
+      await tester.ensureVisible(suspiciousButton);
+      await tester.tap(suspiciousButton);
+      await tester.pumpAndSettle();
+      final nextLabel = index == 5 ? 'See my score' : 'Next card';
+      final nextButton = find.text(nextLabel);
+      await tester.ensureVisible(nextButton);
+      await tester.tap(nextButton);
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('Round complete!'), findsOneWidget);
+    expect(find.textContaining('You got '), findsOneWidget);
+
+    await tester.tap(find.text('Play again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Card 1 of 6'), findsOneWidget);
+  });
 }

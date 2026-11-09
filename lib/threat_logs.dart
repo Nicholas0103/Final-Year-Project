@@ -1943,7 +1943,7 @@ class _ThreatLogTile extends StatelessWidget {
 
           border: Border.all(
             color: AppColors.tierColors[tier - 1].withValues(alpha: 0.6),
-            width: 1.5,
+            width: 1,
           ),
         ),
         child: InkWell(
@@ -1964,6 +1964,9 @@ class _ThreatLogTile extends StatelessWidget {
             tier: tier,
             timestamp: formattedTime,
             initialBlocked: isBlocked,
+            alertData: Map<String, dynamic>.fromEntries(
+              alert.entries.where((entry) => entry.key != 'key'),
+            ),
             hitCount: hitCount,
             firstSeen: firstSeen,
             lastSeen: lastSeen,
@@ -1992,6 +1995,30 @@ class _ThreatLogTile extends StatelessWidget {
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1F1F1F),
+                              borderRadius: BorderRadius.circular(25),
+                              border: Border.all(
+                                color: AppColors.tierColors[tier - 1]
+                                    .withValues(alpha: 0.6),
+                                width: 1,
+                              ),
+                            ),
+                            child: Text(
+                              'TIER $tier',
+                              style: TextStyle(
+                                color: AppColors.tierColors[tier - 1]
+                                    .withValues(alpha: 0.8),
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          /*Container(
+                            padding: const EdgeInsets.symmetric(
                               horizontal: 10,
                               vertical: 4,
                             ),
@@ -2001,7 +2028,7 @@ class _ThreatLogTile extends StatelessWidget {
                               border: Border.all(
                                 color: AppColors.tierColors[tier - 1]
                                     .withValues(alpha: 0.6),
-                                width: 1.5,
+                                width: 1,
                               ),
                             ),
                             child: Text(
@@ -2013,7 +2040,7 @@ class _ThreatLogTile extends StatelessWidget {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                          ),
+                          ),*/
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(

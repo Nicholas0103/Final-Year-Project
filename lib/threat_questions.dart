@@ -31,6 +31,128 @@ class ThreatEducationData {
   }
 }
 
+class ThreatGuidance {
+  final String title;
+  final String explanation;
+  final List<String> recommendedActions;
+
+  const ThreatGuidance({
+    required this.title,
+    required this.explanation,
+    required this.recommendedActions,
+  });
+
+  static const _deviceScanning = ThreatGuidance(
+    title: 'Device scanning',
+    explanation:
+        'The alert detected activity looking for devices that respond on the network. This can help someone map what is connected, but a scan by itself does not mean your device was accessed or infected.',
+    recommendedActions: [
+      'Keep device and router software updated',
+      'Turn off sharing on public Wi-Fi',
+      'Ask the network owner to review repeated scans',
+    ],
+  );
+
+  static const _portScanning = ThreatGuidance(
+    title: 'Port scanning',
+    explanation:
+        'The alert detected checks for open network ports, which can reveal services running on a device. A scan is usually reconnaissance: it looks for possible entry points, but does not prove that one was used.',
+    recommendedActions: [
+      'Close services you do not use',
+      'Keep apps and devices updated',
+      'Ask the network administrator to review unknown scans',
+    ],
+  );
+
+  static const _phishing = ThreatGuidance(
+    title: 'Possible phishing link',
+    explanation:
+        'The alert matched a link pattern associated with phishing. A fake page may imitate a trusted service to collect passwords, payment details, or personal information. The alert alone cannot confirm that the link was opened or any details were taken.',
+    recommendedActions: [
+      'Do not open or revisit the link',
+      'Use the official app or a saved address',
+      'If you entered a password, change it and enable MFA',
+    ],
+  );
+
+  static const _textScam = ThreatGuidance(
+    title: 'Possible text-based scam',
+    explanation:
+        'The alert matched a message pattern associated with scams sent by SMS or messaging apps. These messages may impersonate a bank or delivery service and pressure you to click, pay, or share a code. The alert does not mean you have been scammed.',
+    recommendedActions: [
+      'Do not reply, pay, or share a verification code',
+      'Verify through the service’s official app',
+      'Report and delete the suspicious message',
+    ],
+  );
+
+  static const _denialOfService = ThreatGuidance(
+    title: 'Possible denial-of-service activity',
+    explanation:
+        'The alert detected a burst of network requests that may overwhelm a device or online service and make it slow or unavailable. This type of activity mainly affects availability; it does not by itself show that personal files were accessed.',
+    recommendedActions: [
+      'Tell the network or service administrator',
+      'Save the alert details for investigation',
+      'Do not respond with attack traffic',
+    ],
+  );
+
+  static const _passwordGuessing = ThreatGuidance(
+    title: 'Password-guessing activity',
+    explanation:
+        'The alert detected repeated attempts to guess a sign-in password. If a password is weak or reused, an attempt may eventually gain access, but this alert alone does not confirm a successful login.',
+    recommendedActions: [
+      'Use a long, unique password',
+      'Enable multi-factor authentication',
+      'Change your password if a login was not yours',
+    ],
+  );
+
+  static const _general = ThreatGuidance(
+    title: 'Unexpected network activity',
+    explanation:
+        'The system recorded a network pattern that may need review. An alert is a signal for investigation, not proof that your device or account was compromised.',
+    recommendedActions: [
+      'Review the event details',
+      'Keep your device and apps updated',
+      'Ask the network administrator if activity is unfamiliar',
+    ],
+  );
+
+  static ThreatGuidance forThreat(String description) {
+    final normalized = description.toLowerCase();
+    if (normalized.contains('device scan')) return _deviceScanning;
+    if (normalized.contains('port scan') ||
+        normalized.contains('probe') ||
+        normalized.contains('recon') ||
+        normalized.contains('nmap') ||
+        normalized.contains('scan')) {
+      return _portScanning;
+    }
+    if (normalized.contains('password') ||
+        normalized.contains('brute force') ||
+        normalized.contains('guess')) {
+      return _passwordGuessing;
+    }
+    if (normalized.contains('denial of service') ||
+        normalized.contains('syn flood') ||
+        normalized.contains('dos') ||
+        normalized.contains('flood')) {
+      return _denialOfService;
+    }
+    if (normalized.contains('text-based') ||
+        normalized.contains('text based') ||
+        normalized.contains('sms') ||
+        normalized.contains('smish')) {
+      return _textScam;
+    }
+    if (normalized.contains('phish') || normalized.contains('malicious link')) {
+      return _phishing;
+    }
+    return _general;
+  }
+}
+
 class QuizBank {
   static final Map<String, ThreatEducationData> bank = {
     // ------------------------------------------------------------------
@@ -1159,4 +1281,96 @@ class QuickSpotChallengeBank {
 
   static List<int> randomChoiceOrder(Random random) =>
       [0, 1, 2]..shuffle(random);
+}
+
+class SwipeSafetyCard {
+  const SwipeSafetyCard({
+    required this.threatType,
+    required this.context,
+    required this.message,
+    required this.isSuspicious,
+    required this.explanation,
+    required this.recommendedAction,
+  });
+
+  final String threatType;
+  final String context;
+  final String message;
+  final bool isSuspicious;
+  final String explanation;
+  final String recommendedAction;
+}
+
+class SwipeSafetyGameBank {
+  static const cards = <SwipeSafetyCard>[
+    SwipeSafetyCard(
+      threatType: 'Device scanning',
+      context: 'Campus IT · Scheduled maintenance',
+      message:
+          'The IT team says it is checking which school devices are online during the announced maintenance window.',
+      isSuspicious: false,
+      explanation:
+          'This check is expected and comes from the identified IT team during a scheduled window. Device discovery is not automatically harmful.',
+      recommendedAction:
+          'If unsure, confirm the maintenance notice with school IT.',
+    ),
+    SwipeSafetyCard(
+      threatType: 'Port scanning',
+      context: 'Unknown device · Network activity',
+      message:
+          'An unfamiliar device is checking many connection points on your home router.',
+      isSuspicious: true,
+      explanation:
+          'Unexpected port checks can be reconnaissance: they look for services that may be exposed. A scan does not prove that the device got in.',
+      recommendedAction:
+          'Keep the router updated and ask the network owner to review it.',
+    ),
+    SwipeSafetyCard(
+      threatType: 'Phishing scam link',
+      context: 'Cloud Storage · Unexpected message',
+      message:
+          '“Your files will be deleted today. Sign in here immediately to keep them.”',
+      isSuspicious: true,
+      explanation:
+          'The urgent threat and unexpected sign-in link are warning signs. A fake page could try to collect your password.',
+      recommendedAction:
+          'Do not open the link. Check your account in the official app.',
+    ),
+    SwipeSafetyCard(
+      threatType: 'Text-based scam',
+      context: 'School portal · Expected notice',
+      message:
+          'Your assignment feedback is ready. Open the school portal app you normally use to view it.',
+      isSuspicious: false,
+      explanation:
+          'This notice does not demand payment or private codes, and it directs you to an app you already use instead of an unknown link.',
+      recommendedAction:
+          'Open the portal yourself and check that the notice appears there.',
+    ),
+    SwipeSafetyCard(
+      threatType: 'DoS attack',
+      context: 'Network monitor · Service disruption',
+      message:
+          'A service is receiving an unusual burst of requests and is becoming difficult to reach.',
+      isSuspicious: true,
+      explanation:
+          'A large traffic burst may make a service slow or unavailable. It is an availability issue; this alert alone does not mean data was stolen.',
+      recommendedAction:
+          'Tell the service owner and avoid repeatedly refreshing the page.',
+    ),
+    SwipeSafetyCard(
+      threatType: 'Password guessing attack',
+      context: 'Account security · Sign-in alert',
+      message:
+          'There were repeated failed sign-in attempts that you did not make.',
+      isSuspicious: true,
+      explanation:
+          'Repeated failed attempts may be someone trying to guess a password. It does not confirm they signed in, but it is worth protecting the account.',
+      recommendedAction:
+          'Use a unique password, enable MFA, and review recent sign-ins.',
+    ),
+  ];
+
+  static List<SwipeSafetyCard> shuffledRound(Random random) =>
+      List<SwipeSafetyCard>.of(cards)..shuffle(random);
 }
