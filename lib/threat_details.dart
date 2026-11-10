@@ -4,6 +4,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'app_tooltip.dart';
 import 'threat_questions.dart';
 import 'alert_date_utils.dart';
 import 'badge_progress.dart';
@@ -273,46 +274,53 @@ class _BlockUnblockButtonState extends State<BlockUnblockButton> {
           });
         }
 
-        return SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: isBlocked
-                  ? const Color(0xFFB84053)
-                  : const Color(0xFF237A58),
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(
-                  color: isBlocked
-                      ? const Color(0xFFFF7185)
-                      : const Color(0xFF62D6A8),
-                  width: 1.2,
+        return AppTooltip(
+          message: isBlocked
+              ? 'Unblock ${widget.sourceIp} to allow its traffic again.'
+              : 'Block ${widget.sourceIp} to stop its incoming traffic.',
+          child: SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: isBlocked
+                    ? const Color(0xFFB84053)
+                    : const Color(0xFF237A58),
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(
+                    color: isBlocked
+                        ? const Color(0xFFFF7185)
+                        : const Color(0xFF62D6A8),
+                    width: 1.2,
+                  ),
                 ),
               ),
-            ),
-            onPressed: isLoading
-                ? null
-                : () => _showConfirmationDialog(isBlocked),
-            icon: isLoading
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
+              onPressed: isLoading
+                  ? null
+                  : () => _showConfirmationDialog(isBlocked),
+              icon: isLoading
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Icon(
+                      isBlocked
+                          ? Icons.lock_open_rounded
+                          : Icons.shield_rounded,
                     ),
-                  )
-                : Icon(
-                    isBlocked ? Icons.lock_open_rounded : Icons.shield_rounded,
-                  ),
-            label: Text(
-              isBlocked ? 'UNBLOCK SOURCE IP' : 'BLOCK SOURCE IP',
-              style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.5,
+              label: Text(
+                isBlocked ? 'UNBLOCK SOURCE IP' : 'BLOCK SOURCE IP',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.5,
+                ),
               ),
             ),
           ),
@@ -447,6 +455,25 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
 
   Color get _tierColor => AppColors.tierColors[widget.tier - 1];
 
+  String get _tierTooltip => switch (widget.tier) {
+    1 => 'Tier 1: less dangerous activity, such as scanning or reconnaissance.',
+    2 =>
+      'Tier 2: suspicious activity that may involve scams or social engineering.',
+    _ => 'Tier 3: high-risk attack activity that may need urgent attention.',
+  };
+
+  String _sectionTooltip(String title) => switch (title) {
+    'Repeated Attack' =>
+      'A summary of alerts from the same recurring attack activity.',
+    'What happened?' => 'An explanation of the detected threat.',
+    'What should I do?' => 'Recommended steps to respond safely.',
+    'Network Journey' =>
+      'The recorded path and connection details for this event.',
+    'Threat Details' => 'The raw fields recorded with this alert.',
+    'Quick Learning' => 'Answer a short question to learn about this threat.',
+    _ => title,
+  };
+
   ThreatEducationData _educationForThreat() {
     final exactMatch = QuizBank.bank[widget.attackType];
     if (exactMatch != null) return exactMatch;
@@ -552,11 +579,13 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                         ],
                       ),
                     ),
-                    IconButton(
-                      tooltip: 'Close',
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close_rounded),
-                      color: Colors.white70,
+                    AppTooltip(
+                      message: 'Close threat details.',
+                      child: IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.close_rounded),
+                        color: Colors.white70,
+                      ),
                     ),
                   ],
                 ),
@@ -567,9 +596,9 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                   widget.sid,
                 ),
                 const SizedBox(height: 12),
-                _buildMetadataCard(detectedAt),
+                _buildMetadataCard(detectedAt, _tierColor),
                 const SizedBox(height: 12),
-                _buildStatusCard(),
+                _buildStatusCard(_tierColor),
                 const SizedBox(height: 12),
                 BlockUnblockButton(
                   alertKey: widget.alertKey,
@@ -588,10 +617,11 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                 const SizedBox(height: 9),
                 if (widget.hitCount > 1) ...[
                   _buildExpandableSection(
-                    title: 'Aggregation',
+                    title: 'Repeated Attack',
                     icon: Icons.stacked_bar_chart_rounded,
+                    //color: const Color(0xFFB8B8C2),
                     color: const Color(0xFFFF7185),
-                    child: _buildAggregatedAttackBanner(),
+                    child: _buildAggregatedAttackBanner(Color(0xFFFF7185)),
                   ),
                   const SizedBox(height: 10),
                 ],
@@ -599,35 +629,38 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                   title: 'What happened?',
                   icon: Icons.lightbulb_outline_rounded,
                   color: const Color(0xFFB8B8C2),
-                  child: _buildEducationCard(),
+                  child: _buildEducationCard(Color(0xFFB8B8C2)),
                 ),
                 const SizedBox(height: 10),
                 _buildExpandableSection(
                   title: 'What should I do?',
                   icon: Icons.checklist_rounded,
                   color: const Color(0xFFB8B8C2),
-                  child: _buildResponseGuidance(),
+                  child: _buildResponseGuidance(Color(0xFFB8B8C2)),
                 ),
                 const SizedBox(height: 10),
                 _buildExpandableSection(
                   title: 'Network Journey',
                   icon: Icons.route_rounded,
+                  //color: const Color(0xFFB8B8C2),
                   color: const Color(0xFF8AEFFF),
-                  child: _buildNetworkCard(),
+                  child: _buildNetworkCard(Color(0xFF8AEFFF)),
                 ),
                 const SizedBox(height: 10),
                 _buildExpandableSection(
                   title: 'Threat Details',
                   icon: Icons.receipt_long_rounded,
+                  //color: const Color(0xFFB8B8C2),
                   color: const Color(0xFF35C98A),
-                  child: _buildEventDetails(),
+                  child: _buildEventDetails(Color(0xFF35C98A)),
                 ),
                 const SizedBox(height: 10),
                 _buildExpandableSection(
                   title: 'Quick Learning',
                   icon: Icons.extension_rounded,
+                  // color: const Color(0xFFB8B8C2),
                   color: const Color(0xFFFFE269),
-                  child: _buildQuizCard(),
+                  child: _buildQuizCard(Color(0xFFFFE269)),
                 ),
               ],
             ),
@@ -637,7 +670,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     );
   }
 
-  Widget _buildMetadataCard(DateTime? detectedAt) {
+  Widget _buildMetadataCard(DateTime? detectedAt, Color color) {
     final timestamp = detectedAt == null
         ? (widget.timestamp.trim().isEmpty ? 'Not recorded' : widget.timestamp)
         : '${detectedAt.day.toString().padLeft(2, '0')}/'
@@ -649,24 +682,32 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-      decoration: _cardDecoration(),
+      decoration: _cardDecoration(color: color),
       child: Row(
         children: [
-          _buildPill(
-            icon: Icons.shield_rounded,
-            label: 'TIER ${widget.tier}',
-            color: _tierColor,
+          AppTooltip(
+            message: _tierTooltip,
+            child: _buildPill(
+              icon: Icons.shield_rounded,
+              label: 'TIER ${widget.tier}',
+              color: _tierColor,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              timestamp,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xFFC5C4CE),
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+            child: AppTooltip(
+              message: detectedAt == null
+                  ? 'Detection time: $timestamp'
+                  : 'This threat was detected at $timestamp.',
+              child: Text(
+                timestamp,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFFC5C4CE),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -730,22 +771,28 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.9),
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w700,
+                      child: AppTooltip(
+                        message: _sectionTooltip(title),
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
                     AnimatedRotation(
                       turns: isExpanded ? -0.25 : 0,
                       duration: const Duration(milliseconds: 180),
-                      child: const Icon(
-                        Icons.chevron_left_rounded,
-                        color: Color(0xFFB8B8C2),
-                        size: 20,
+                      child: const AppTooltip(
+                        message: 'Tap to expand or collapse this section.',
+                        child: Icon(
+                          Icons.chevron_left_rounded,
+                          color: Color(0xFFB8B8C2),
+                          size: 20,
+                        ),
                       ),
                     ),
                   ],
@@ -763,26 +810,31 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                     )
                   : const SizedBox(width: double.infinity),
             ),
+            SizedBox(height: 3),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildResponseGuidance() {
+  Widget _buildResponseGuidance(Color color) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: _cardDecoration(),
+      decoration: _cardDecoration(color: color),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Recommended actions',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
+          const AppTooltip(
+            message:
+                'Steps that can help reduce risk from this type of threat.',
+            child: Text(
+              'Recommended actions',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -803,42 +855,53 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                       color: const Color(0xFF78D9A8).withValues(alpha: 0.38),
                     ),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.check_rounded,
-                        color: Color(0xFF78D9A8),
-                        size: 15,
-                      ),
-                      const SizedBox(width: 6),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 210),
-                        child: Text(
-                          action,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            height: 1.3,
+                  child: AppTooltip(
+                    message: 'Recommended action: $action',
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.check_rounded,
+                          color: Color(0xFF78D9A8),
+                          size: 15,
+                        ),
+                        const SizedBox(width: 6),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 210),
+                          child: Text(
+                            action,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              height: 1.3,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 10),
-          const Text(
-            'Only block a source when you understand the impact and are confident it is unwanted.',
-            style: TextStyle(color: Colors.white54, fontSize: 11, height: 1.4),
+          const AppTooltip(
+            message:
+                'Blocking can interrupt legitimate connections. Confirm the source is unwanted first.',
+            child: Text(
+              'Only block a source when you understand the impact and are confident it is unwanted.',
+              style: TextStyle(
+                color: Colors.white54,
+                fontSize: 11,
+                height: 1.4,
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildAggregatedAttackBanner() {
+  Widget _buildAggregatedAttackBanner(Color color) {
     final firstSeen = _formatAggregationTimestamp(widget.firstSeen);
     final lastSeenRaw = widget.lastSeen.isNotEmpty
         ? widget.lastSeen
@@ -853,29 +916,33 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF34222D), Color(0xFF241F2B)],
+      decoration: _cardDecoration(color: color),
+      /*decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Color(0xFF1F1E31).withValues(alpha: 0.7),
+            Color(0xFF1F1E31).withValues(alpha: 0.9),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: Colors.redAccent.withValues(alpha: 0.42),
-          width: 1,
+          color: Color(0xFFFF7185).withValues(alpha: 0.15),
+          width: 0.7,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.redAccent.withValues(alpha: 0.08),
+            color: Color(0xFFFF7185).withValues(alpha: 0.08),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
         ],
-      ),
+      ),*/
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          /*Row(
             children: [
               Container(
                 width: 36,
@@ -921,13 +988,20 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 16),
+          ),*/
           _buildAggregationTimeRow(
             icon: Icons.play_circle_outline_rounded,
             label: 'STARTED',
             value: firstSeen,
-            color: const Color(0xFFFFC66D),
+            color: const Color(0xFFFF8A8A),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 17),
+            child: Row(
+              children: [
+                Container(width: 2, height: 30, color: Colors.white24),
+              ],
+            ),
           ),
           /*Padding(
             padding: const EdgeInsets.only(left: 9),
@@ -937,12 +1011,11 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
               color: Colors.white.withValues(alpha: 0.16),
             ),
           ),*/
-          const SizedBox(height: 10),
           _buildAggregationTimeRow(
             icon: Icons.stop_circle_outlined,
             label: 'ENDED',
             value: lastSeen,
-            color: const Color(0xFFFF8A8A),
+            color: const Color(0xFFFFC66D),
           ),
           const SizedBox(height: 15),
           Container(height: 1, color: Colors.white.withValues(alpha: 0.10)),
@@ -953,11 +1026,12 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                 child: _buildAggregationStat(
                   label: 'DURATION',
                   value: duration,
+                  tooltip: 'How long the repeated attack activity lasted.',
                 ),
               ),
               Container(
                 width: 1,
-                height: 36,
+                height: 45,
                 margin: const EdgeInsets.symmetric(horizontal: 12),
                 color: Colors.white.withValues(alpha: 0.14),
               ),
@@ -966,6 +1040,8 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                   label: 'TOTAL HIT COUNT',
                   value: '${widget.hitCount} hits',
                   alignEnd: true,
+                  tooltip:
+                      'The total number of alerts grouped into this attack.',
                 ),
               ),
             ],
@@ -978,33 +1054,38 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   Widget _buildAggregationStat({
     required String label,
     required String value,
+    required String tooltip,
     bool alignEnd = false,
   }) {
     return Column(
-      crossAxisAlignment: alignEnd
-          ? CrossAxisAlignment.end
-          : CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          textAlign: alignEnd ? TextAlign.end : TextAlign.start,
-          style: const TextStyle(
-            color: Colors.white60,
-            fontSize: 9,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.7,
+        AppTooltip(
+          message: tooltip,
+          child: Text(
+            label,
+            textAlign: TextAlign.start,
+            style: const TextStyle(
+              color: Colors.white60,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.7,
+            ),
           ),
         ),
         const SizedBox(height: 5),
-        Text(
-          value,
-          textAlign: alignEnd ? TextAlign.end : TextAlign.start,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: Color(0xFFFF8A8A),
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
+        AppTooltip(
+          message: '$label: $value. $tooltip',
+          child: Text(
+            value,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Color(0xFFFF8A8A),
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
       ],
@@ -1034,28 +1115,49 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: color, size: 18),
+        AppTooltip(
+          message: label == 'STARTED'
+              ? 'When the first alert in this repeated attack was detected.'
+              : 'When the most recent alert in this repeated attack was detected.',
+          child: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color, size: 19),
+          ),
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white54,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.8,
+              AppTooltip(
+                message: label == 'STARTED'
+                    ? 'Start time of this grouped attack activity.'
+                    : 'End time of the latest activity in this group.',
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    color: Colors.white54,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.8,
+                  ),
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
-                value,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+              AppTooltip(
+                message: '$label: $value',
+                child: Text(
+                  value,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -1134,15 +1236,18 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(
-                  sid.trim().isEmpty || sid == 'Not recorded'
-                      ? '#0000000'
-                      : '#$sid',
-                  style: TextStyle(
-                    color: _tierColor,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.45,
+                child: AppTooltip(
+                  message: 'Threat signature identifier: $sid.',
+                  child: Text(
+                    sid.trim().isEmpty || sid == 'Not recorded'
+                        ? '#0000000'
+                        : '#$sid',
+                    style: TextStyle(
+                      color: _tierColor,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.45,
+                    ),
                   ),
                 ),
               ),
@@ -1150,27 +1255,34 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                 icon: _threatTypeIcon(threatName, alertType),
                 label: alertType.toUpperCase(),
                 color: _tierColor,
+                tooltip: 'Threat category: $alertType.',
               ),
             ],
           ),
           const SizedBox(height: 22),
-          Text(
-            threatName,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 25,
-              fontWeight: FontWeight.w800,
-              height: 1.15,
+          AppTooltip(
+            message: 'Detected threat: $threatName.',
+            child: Text(
+              threatName,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 25,
+                fontWeight: FontWeight.w800,
+                height: 1.15,
+              ),
             ),
           ),
           SizedBox(height: 5),
-          Text(
-            'TIER ${widget.tier} THREAT',
-            style: const TextStyle(
-              color: Colors.white54,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1,
+          AppTooltip(
+            message: _tierTooltip,
+            child: Text(
+              'TIER ${widget.tier} THREAT',
+              style: const TextStyle(
+                color: Colors.white54,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1,
+              ),
             ),
           ),
         ],
@@ -1200,7 +1312,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     return Icons.category_rounded;
   }
 
-  Widget _buildStatusCard() {
+  Widget _buildStatusCard(Color color) {
     final statuses = <(String, Color, IconData)>[
       ('LOGGED', const Color(0xFFFFC857), Icons.receipt_long_rounded),
       (
@@ -1220,7 +1332,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      decoration: _cardDecoration(),
+      decoration: _cardDecoration(color: color),
       child: Wrap(
         spacing: 8,
         runSpacing: 8,
@@ -1228,46 +1340,66 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
         children: [
           const Padding(
             padding: EdgeInsets.only(right: 2),
-            child: Text(
-              'STATUS',
-              style: TextStyle(
-                color: Colors.white70,
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.7,
+            child: AppTooltip(
+              message: 'Current logging and source-IP blocking state.',
+              child: Text(
+                'STATUS',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.7,
+                ),
               ),
             ),
           ),
           for (final (label, color, icon) in statuses)
-            _buildPill(icon: icon, label: label, color: color),
+            _buildPill(
+              icon: icon,
+              label: label,
+              color: color,
+              tooltip: switch (label) {
+                'LOGGED' => 'This threat was recorded in the threat log.',
+                'BLOCKED' => 'Traffic from this source IP is blocked.',
+                'UNBLOCKED' => 'Traffic from this source IP is not blocked.',
+                'WHITELISTED' => 'This source has been marked as trusted.',
+                _ => label,
+              },
+            ),
         ],
       ),
     );
   }
 
-  Widget _buildEducationCard() {
+  Widget _buildEducationCard(Color color) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: _cardDecoration(),
+      decoration: _cardDecoration(color: color),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            _eduData.categoryTitle,
-            style: const TextStyle(
-              color: Color(0xFF9CE5D2),
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
+          AppTooltip(
+            message: 'Threat category: ${_eduData.categoryTitle}.',
+            child: Text(
+              _eduData.categoryTitle,
+              style: const TextStyle(
+                color: Color(0xFF9CE5D2),
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            _eduData.overview,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 13,
-              height: 1.5,
+          AppTooltip(
+            message: 'Explanation: ${_eduData.overview}',
+            child: Text(
+              _eduData.overview,
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 13,
+                height: 1.5,
+              ),
             ),
           ),
         ],
@@ -1275,11 +1407,11 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     );
   }
 
-  Widget _buildNetworkCard() {
+  Widget _buildNetworkCard(Color color) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: _cardDecoration(),
+      decoration: _cardDecoration(color: color),
       child: Column(
         children: [
           _buildEndpoint(
@@ -1289,40 +1421,37 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
             port: widget.sourcePort,
             color: const Color(0xFFFFC66D),
           ),
-          Padding(
-            padding: const EdgeInsets.only(left: 17),
-            child: Row(
-              children: [
-                Container(width: 2, height: 20, color: Colors.white24),
-              ],
-            ),
-          ),
           Row(
             children: [
+              Padding(
+                padding: const EdgeInsets.only(left: 17),
+                child: Row(
+                  children: [
+                    Container(width: 2, height: 50, color: Colors.white24),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 28),
               const Icon(
-                Icons.arrow_downward_rounded,
+                Icons.arrow_circle_down_rounded,
                 color: Color(0xFF78D9C0),
                 size: 18,
               ),
-              const SizedBox(width: 8),
-              Text(
-                widget.protocol.toUpperCase(),
-                style: const TextStyle(
-                  color: Color(0xFF9CE5D2),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.8,
+              const SizedBox(width: 5),
+              AppTooltip(
+                message:
+                    'Protocol used for this network connection: ${widget.protocol.toUpperCase()}.',
+                child: Text(
+                  widget.protocol.toUpperCase(),
+                  style: const TextStyle(
+                    color: Color(0xFF9CE5D2),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.8,
+                  ),
                 ),
               ),
             ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: 17),
-            child: Row(
-              children: [
-                Container(width: 2, height: 20, color: Colors.white24),
-              ],
-            ),
           ),
           _buildEndpoint(
             icon: Icons.computer_rounded,
@@ -1343,6 +1472,8 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     required String port,
     required Color color,
   }) {
+    final endpointName = label == 'SOURCE' ? 'Source' : 'Destination';
+
     return Row(
       children: [
         Container(
@@ -1359,24 +1490,32 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white54,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.9,
+              AppTooltip(
+                message: label == 'SOURCE'
+                    ? 'The IP address that initiated the connection.'
+                    : 'The local IP address that received the connection.',
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    color: Colors.white54,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.9,
+                  ),
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
-                address,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+              AppTooltip(
+                message: '$endpointName IP address: $address.',
+                child: Text(
+                  address,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  softWrap: true,
                 ),
-                softWrap: true,
               ),
             ],
           ),
@@ -1385,22 +1524,28 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            const Text(
-              'PORT',
-              style: TextStyle(
-                color: Colors.white54,
-                fontSize: 9,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.8,
+            const AppTooltip(
+              message: 'Port number used by this network endpoint.',
+              child: Text(
+                'PORT',
+                style: TextStyle(
+                  color: Colors.white54,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.8,
+                ),
               ),
             ),
             const SizedBox(height: 3),
-            Text(
-              port,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
+            AppTooltip(
+              message: '$endpointName port: $port.',
+              child: Text(
+                port,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -1409,7 +1554,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     );
   }
 
-  Widget _buildEventDetails() {
+  Widget _buildEventDetails(Color color) {
     final fields = widget.alertData.isNotEmpty
         ? widget.alertData
         : <String, dynamic>{
@@ -1435,7 +1580,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: _cardDecoration(),
+      decoration: _cardDecoration(color: color),
       child: Column(
         children: List.generate(
           entries.length,
@@ -1507,98 +1652,112 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
             ? null
             : const Border(bottom: BorderSide(color: Colors.white10)),
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              color: const Color(0xFF78D9C0).withValues(alpha: 0.13),
-              borderRadius: BorderRadius.circular(9),
+      child: AppTooltip(
+        message: '$label: $value',
+        child: Row(
+          children: [
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                color: const Color(0xFF78D9C0).withValues(alpha: 0.13),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(icon, color: const Color(0xFF78D9C0), size: 17),
             ),
-            child: Icon(icon, color: const Color(0xFF78D9C0), size: 17),
-          ),
-          const SizedBox(width: 11),
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                color: Colors.white70,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+            const SizedBox(width: 11),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-          ),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
+            Flexible(
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildQuizCard() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          _currentQuestion.question,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-            height: 1.4,
-          ),
-        ),
-        const SizedBox(height: 12),
-        ...List.generate(
-          _currentQuestion.options.length,
-          (index) => _buildQuizOption(index),
-        ),
-        if (_hasAnswered) ...[
-          const SizedBox(height: 6),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFF78D9C0).withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: const Color(0xFF78D9C0).withValues(alpha: 0.3),
+  Widget _buildQuizCard(Color color) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: _cardDecoration(color: color),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppTooltip(
+            message:
+                'Read the question, then tap the answer you think is safest.',
+            child: Text(
+              textAlign: TextAlign.justify,
+              _currentQuestion.question,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                height: 1.4,
               ),
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.tips_and_updates_rounded,
-                  color: Color(0xFFFFC66D),
-                  size: 19,
+          ),
+          const SizedBox(height: 12),
+          ...List.generate(
+            _currentQuestion.options.length,
+            (index) => _buildQuizOption(index),
+          ),
+          if (_hasAnswered) ...[
+            const SizedBox(height: 6),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFF78D9C0).withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: const Color(0xFF78D9C0).withValues(alpha: 0.3),
                 ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Text(
-                    _currentQuestion.explanation,
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                      height: 1.4,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.tips_and_updates_rounded,
+                    color: Color(0xFFFFC66D),
+                    size: 19,
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      _currentQuestion.explanation,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                        height: 1.4,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 
@@ -1655,12 +1814,15 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    _currentQuestion.options[index],
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      height: 1.35,
+                  child: AppTooltip(
+                    message: 'Tap to choose this answer.',
+                    child: Text(
+                      _currentQuestion.options[index],
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        height: 1.35,
+                      ),
                     ),
                   ),
                 ),
@@ -1688,8 +1850,9 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     required IconData icon,
     required String label,
     required Color color,
+    String? tooltip,
   }) {
-    return Container(
+    final pill = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
@@ -1713,13 +1876,28 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
         ],
       ),
     );
+    return tooltip == null ? pill : AppTooltip(message: tooltip, child: pill);
   }
 
-  BoxDecoration _cardDecoration() {
+  BoxDecoration _cardDecoration({required Color color}) {
     return BoxDecoration(
-      color: const Color(0xFF19283E),
+      gradient: LinearGradient(
+        colors: [
+          Color(0xFF1F1E31).withValues(alpha: 0.6),
+          Color(0xFF1F1E31).withValues(alpha: 0.9),
+        ],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+      border: Border.all(color: color.withValues(alpha: 0.15), width: 0.7),
+      boxShadow: [
+        BoxShadow(
+          color: color.withValues(alpha: 0.08),
+          blurRadius: 18,
+          offset: const Offset(0, 8),
+        ),
+      ],
     );
   }
 }

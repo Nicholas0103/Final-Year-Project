@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'threat_details.dart';
 import 'threat_log_filter.dart';
+import 'app_tooltip.dart';
 
 import 'package:flutter_modern_animated_loader/flutter_animated_loader.dart';
 import 'alert_date_utils.dart';
@@ -2042,7 +2043,7 @@ class _ThreatLogTile extends StatelessWidget {
                             ),
                           ),*/
                           const SizedBox(width: 8),
-                          Expanded(
+                          Flexible(
                             child: Text(
                               threatName,
                               style: const TextStyle(
@@ -2054,6 +2055,21 @@ class _ThreatLogTile extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
+
+                          if (isBlocked) ...[
+                            const SizedBox(width: 6),
+                            AppTooltip(
+                              message: '(blocked)',
+                              triggerMode: TooltipTriggerMode.tap,
+                              child: Icon(
+                                Icons.verified_user_rounded,
+                                color: AppColors.tierColors[0].withValues(
+                                  alpha: 0.9,
+                                ),
+                                size: 15,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                       const SizedBox(height: 12),

@@ -1,0 +1,30 @@
+# =========================================================
+# Custom Snort Local Rules for Youth Digital Intelligence Testbed
+# Path: /etc/snort/rules/local.rules
+# =========================================================
+
+# ---------------------------------------------------------
+# Tier 1: Reconnaissance 
+# ---------------------------------------------------------
+alert icmp any any -> $HOME_NET any (msg:"Device Scanning"; itype:8; sid:1000001; rev:3;)
+alert tcp any any -> $HOME_NET ![22,80] (msg:"Port Scanning"; flags:S; threshold: type threshold, track by_src, count 5, seconds 3; sid:1000005; rev:1;)
+
+# ---------------------------------------------------------
+# Tier 2: Scam & Phishing 
+# ---------------------------------------------------------
+alert tcp any any -> $HOME_NET 80 (msg:"Phishing Scam Link"; content:"scam-link"; http_uri; nocase; sid:1000003; rev:4;)
+alert tcp any any -> $HOME_NET 80 (msg:"Text-Based Scam"; content:"malicious"; nocase; sid:1000004; rev:2;)
+
+# ---------------------------------------------------------
+# Tier 3: Critical Threat 
+# ---------------------------------------------------------
+alert tcp any any -> $HOME_NET any (msg:"DoS Attack"; flags:S; threshold: type threshold, track by_src, count 20, seconds 5; sid:1000002; rev:3;)
+alert tcp any any -> $HOME_NET 22 (msg:"Password Guessing Attack"; flags:S; threshold: type threshold, track by_src, count 5, seconds 10; sid:1000006; rev:1;)
+
+# ---------------------------------------------------------
+# Tier 2/3: Lab HTTP request indicators (Snort 3)
+# These match the requested URI patterns; they do not match requests to /.
+# ---------------------------------------------------------
+alert tcp any any -> $HOME_NET 80 (msg:"ATTACK-SIMULATION Detected Microsoft Phishing Path"; flow:to_server,established; http_uri; content:"/secure/login/microsoft/auth"; fast_pattern; classtype:web-application-activity; sid:1000007; rev:1;)
+alert tcp any any -> $HOME_NET 80 (msg:"ATTACK-SIMULATION Text Scam Suspicious Query Parameters"; flow:to_server,established; http_uri; content:"/track?verify="; fast_pattern; classtype:bad-unknown; sid:1000008; rev:1;)
+alert tcp any any -> $HOME_NET 80 (msg:"ATTACK-SIMULATION Repeated HTTP Login Requests (heuristic)"; flow:to_server,established; http_method; content:"POST"; http_uri; content:"/api/login"; detection_filter:track by_src, count 3, seconds 5; classtype:attempted-admin; sid:1000009; rev:1;)

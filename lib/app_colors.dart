@@ -31,6 +31,16 @@ class AppColors {
     Color(0xFF43aa8b),
   ];
 
+
+  static const displayColors = [
+    Color(0xFFf94144),
+    Color(0xFFf3722c),
+    Color(0xFFf8961e),
+    Color(0xFFf9c74f),
+    Color(0xFF90be6d),
+    Color(0xFF43aa8b),
+  ];
+
   static Color heatColor(int level) => switch (level) {
     0 => const Color(0xFF421F1F),
     1 => const Color(0xFF6D2F30),
