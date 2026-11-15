@@ -31,7 +31,6 @@ class AppColors {
     Color(0xFF43aa8b),
   ];
 
-
   static const displayColors = [
     Color(0xFFf94144),
     Color(0xFFf3722c),

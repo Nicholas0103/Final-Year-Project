@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_colors.dart';
 import 'badge_progress.dart';
+import 'swipe_game.dart';
 import 'threat_questions.dart';
 
 class LearnPage extends StatelessWidget {
@@ -178,7 +179,7 @@ class LearnPage extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => const _SwipeSafetyGame(),
+      builder: (context) => const SwipeSafetyGame(),
     );
   }
 }

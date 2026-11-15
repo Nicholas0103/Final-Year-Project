@@ -8,6 +8,9 @@ class AnalyticsPage extends StatelessWidget {
   AnalyticsPage({super.key});
 
   final DatabaseReference _alertsRef = FirebaseDatabase.instance.ref('alerts');
+  final DatabaseReference _swipeGameProgressRef = FirebaseDatabase.instance.ref(
+    'app_stats/swipe_game',
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -31,20 +34,57 @@ class AnalyticsPage extends StatelessWidget {
         }
 
         final alerts = _readAlerts(snapshot.data?.snapshot.value);
-        return RefreshIndicator(
-          color: AppColors.refreshIndicatorColor,
-          backgroundColor: AppColors.refreshIndicatorBackgroundColor,
-          onRefresh: () async {
-            try {
-              await _alertsRef.get();
-            } catch (error) {
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Unable to refresh analytics: $error')),
+        return StreamBuilder<DatabaseEvent>(
+          stream: _swipeGameProgressRef.onValue,
+          builder: (context, progressSnapshot) {
+            if (progressSnapshot.hasError) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    'Unable to load swipe game analytics: ${progressSnapshot.error}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.redAccent),
+                  ),
+                ),
               );
             }
+            if (progressSnapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            final progress = progressSnapshot.data?.snapshot.value;
+            final values = progress is Map
+                ? progress
+                : const <Object?, Object?>{};
+            final correctAnswers = _readCount(values['correctAnswers']);
+            final incorrectAnswers = _readCount(values['incorrectAnswers']);
+
+            return RefreshIndicator(
+              color: AppColors.refreshIndicatorColor,
+              backgroundColor: AppColors.refreshIndicatorBackgroundColor,
+              onRefresh: () async {
+                try {
+                  await Future.wait([
+                    _alertsRef.get(),
+                    _swipeGameProgressRef.get(),
+                  ]);
+                } catch (error) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Unable to refresh analytics: $error'),
+                    ),
+                  );
+                }
+              },
+              child: _AnalyticsContent(
+                alerts: alerts,
+                correctAnswers: correctAnswers,
+                incorrectAnswers: incorrectAnswers,
+              ),
+            );
           },
-          child: _AnalyticsContent(alerts: alerts),
         );
       },
     );
@@ -57,12 +97,23 @@ class AnalyticsPage extends StatelessWidget {
         .map((alert) => Map<String, dynamic>.from(alert))
         .toList();
   }
+
+  int _readCount(Object? value) {
+    if (value is num) return value.toInt().clamp(0, 0x7fffffff);
+    return int.tryParse(value?.toString() ?? '')?.clamp(0, 0x7fffffff) ?? 0;
+  }
 }
 
 class _AnalyticsContent extends StatelessWidget {
-  const _AnalyticsContent({required this.alerts});
+  const _AnalyticsContent({
+    required this.alerts,
+    required this.correctAnswers,
+    required this.incorrectAnswers,
+  });
 
   final List<Map<String, dynamic>> alerts;
+  final int correctAnswers;
+  final int incorrectAnswers;
 
   @override
   Widget build(BuildContext context) {
@@ -132,6 +183,15 @@ class _AnalyticsContent extends StatelessWidget {
           Text(
             'Live overview of ${alerts.length} recorded alerts',
             style: const TextStyle(color: Colors.white60, fontSize: 13),
+          ),
+          const SizedBox(height: 14),
+          _ChartCard(
+            title: 'Swipe Safety answers',
+            subtitle: 'Correct and incorrect responses across all rounds',
+            child: _SwipeGameAccuracy(
+              correct: correctAnswers,
+              incorrect: incorrectAnswers,
+            ),
           ),
           const SizedBox(height: 14),
           _ChartCard(
@@ -396,6 +456,49 @@ class _AlertOutcomeSummary extends StatelessWidget {
           count: unblocked,
           total: total,
           color: AppColors.tierColors[2],
+        ),
+      ],
+    );
+  }
+}
+
+class _SwipeGameAccuracy extends StatelessWidget {
+  const _SwipeGameAccuracy({required this.correct, required this.incorrect});
+
+  final int correct;
+  final int incorrect;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = correct + incorrect;
+    final accuracy = total == 0 ? null : correct / total * 100;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          accuracy == null
+              ? 'No answers recorded yet'
+              : '${accuracy.toStringAsFixed(1)}% correct ($correct of $total)',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 16),
+        _OutcomeRow(
+          label: 'Correct',
+          count: correct,
+          total: total,
+          color: const Color(0xFF75C84A),
+        ),
+        const SizedBox(height: 12),
+        _OutcomeRow(
+          label: 'Incorrect',
+          count: incorrect,
+          total: total,
+          color: const Color(0xFFE24B4B),
         ),
       ],
     );
