@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_colors.dart';
 
 class AppTooltip extends StatelessWidget {
   final String message;
@@ -23,14 +24,14 @@ class AppTooltip extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 280),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF303038),
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.colorFF303038,
+        borderRadius: BorderRadius.circular(15),
         border: Border.fromBorderSide(
           BorderSide(color: Colors.white.withValues(alpha: 0.14)),
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x40000000),
+            color: AppColors.color40000000,
             blurRadius: 16,
             offset: Offset(0, 6),
           ),

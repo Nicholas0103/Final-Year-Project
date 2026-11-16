@@ -29,20 +29,12 @@ class LearnPage extends StatelessWidget {
             style: TextStyle(color: Colors.white60, fontSize: 13, height: 1.4),
           ),
           const SizedBox(height: 18),
-          _ThreatLibraryLauncher(onTap: () => _openThreatLibrary(context)),
-          const SizedBox(height: 18),
-          const _LearnSectionTitle(title: 'Quick spot challenge'),
-          const SizedBox(height: 8),
-          const _QuickSpotChallenge(),
-          const SizedBox(height: 14),
-          _SwipeSafetyGameLauncher(onTap: () => _openSwipeSafetyGame(context)),
-          const SizedBox(height: 18),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF21483B), Color(0xFF1E344B)],
+                colors: [AppColors.colorFF21483B, AppColors.colorFF1E344B],
               ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
@@ -50,7 +42,11 @@ class LearnPage extends StatelessWidget {
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.school_rounded, color: Color(0xFF78D9C0), size: 28),
+                Icon(
+                  Icons.school_rounded,
+                  color: AppColors.colorFF78D9C0,
+                  size: 28,
+                ),
                 SizedBox(height: 10),
                 Text(
                   'What you will learn',
@@ -65,11 +61,21 @@ class LearnPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
+          _ThreatLibraryLauncher(onTap: () => _openThreatLibrary(context)),
+          const SizedBox(height: 18),
+          
+          _SwipeSafetyGameLauncher(onTap: () => _openSwipeSafetyGame(context)),
+          const SizedBox(height: 18),
+          const _LearnSectionTitle(title: 'Quick spot challenge'),
+          const SizedBox(height: 8),
+          const _QuickSpotChallenge(),
+          const SizedBox(height: 14),
+          /*
           const _LearnSectionTitle(title: 'Your learning path'),
           const SizedBox(height: 8),
           _LearnLesson(
             icon: Icons.message_rounded,
-            color: const Color(0xFFFFB547),
+            color: AppColors.colorFFFFB547,
             title: 'Spot scam messages',
             subtitle: 'Look for pressure, impersonation, and suspicious links',
             content:
@@ -77,7 +83,7 @@ class LearnPage extends StatelessWidget {
           ),
           _LearnLesson(
             icon: Icons.radar_rounded,
-            color: const Color(0xFF78D9C0),
+            color: AppColors.colorFF78D9C0,
             title: 'Understand Snort alerts',
             subtitle:
                 'An alert is a signal to assess—not a verdict about a person',
@@ -86,7 +92,7 @@ class LearnPage extends StatelessWidget {
           ),
           _LearnLesson(
             icon: Icons.shield_rounded,
-            color: const Color(0xFF8AA6FF),
+            color: AppColors.colorFF8AA6FF,
             title: 'Respond without panic',
             subtitle: 'Pause, verify, protect, and report',
             content:
@@ -94,7 +100,7 @@ class LearnPage extends StatelessWidget {
           ),
           _LearnLesson(
             icon: Icons.science_rounded,
-            color: const Color(0xFFC68CFF),
+            color: AppColors.colorFFC68CFF,
             title: 'Learn safely in the lab',
             subtitle: 'Practice detection and prevention responsibly',
             content:
@@ -107,7 +113,7 @@ class LearnPage extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E1E24),
+              color: AppColors.colorFF1E1E24,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
@@ -156,10 +162,10 @@ class LearnPage extends StatelessWidget {
               const _LearningTag(
                 icon: Icons.psychology_alt_rounded,
                 label: 'Scam resilience',
-                color: Color(0xFF8AA6FF),
+                color: AppColors.colorFF8AA6FF,
               ),
             ],
-          ),
+          ),*/
         ],
       ),
     );
@@ -201,15 +207,15 @@ class _ThreatLibraryLauncher extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF31345C), Color(0xFF202B43)],
+            colors: [AppColors.colorFF31345C, AppColors.colorFF202B43],
           ),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: const Color(0xFF9AA7FF).withValues(alpha: 0.4),
+            color: AppColors.colorFF9AA7FF.withValues(alpha: 0.4),
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF7189F4).withValues(alpha: 0.12),
+              color: AppColors.colorFF7189F4.withValues(alpha: 0.12),
               blurRadius: 18,
               offset: const Offset(0, 7),
             ),
@@ -221,12 +227,12 @@ class _ThreatLibraryLauncher extends StatelessWidget {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                color: const Color(0xFF9AA7FF).withValues(alpha: 0.16),
+                color: AppColors.colorFF9AA7FF.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Icon(
                 Icons.menu_book_rounded,
-                color: Color(0xFFB9C3FF),
+                color: AppColors.colorFFB9C3FF,
                 size: 24,
               ),
             ),
@@ -249,7 +255,7 @@ class _ThreatLibraryLauncher extends StatelessWidget {
             ),
             const Icon(
               Icons.arrow_forward_ios_rounded,
-              color: Color(0xFFB9C3FF),
+              color: AppColors.colorFFB9C3FF,
               size: 17,
             ),
           ],
@@ -276,11 +282,11 @@ class _SwipeSafetyGameLauncher extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF35305D), Color(0xFF24243A)],
+            colors: [AppColors.colorFF35305D, AppColors.colorFF24243A],
           ),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: const Color(0xFFB9A2FF).withValues(alpha: 0.3),
+            color: AppColors.colorFFB9A2FF.withValues(alpha: 0.3),
           ),
         ),
         child: Row(
@@ -289,12 +295,12 @@ class _SwipeSafetyGameLauncher extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: const Color(0xFFB9A2FF).withValues(alpha: 0.14),
+                color: AppColors.colorFFB9A2FF.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Icon(
                 Icons.swipe_rounded,
-                color: Color(0xFFCFBDFF),
+                color: AppColors.colorFFCFBDFF,
                 size: 25,
               ),
             ),
@@ -396,12 +402,15 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
       .length;
 
   static const _threatVisuals = <String, (IconData, Color)>{
-    'Device scanning': (Icons.devices_rounded, Color(0xFF78D9C0)),
-    'Port scanning': (Icons.radar_rounded, Color(0xFF78D9C0)),
-    'Phishing scam link': (Icons.phishing_rounded, Color(0xFFFF80AB)),
-    'Text-based scam': (Icons.sms_rounded, Color(0xFFFF80AB)),
-    'DoS attack': (Icons.speed_rounded, Color(0xFFFF7185)),
-    'Password guessing attack': (Icons.password_rounded, Color(0xFFFFC857)),
+    'Device scanning': (Icons.devices_rounded, AppColors.colorFF78D9C0),
+    'Port scanning': (Icons.radar_rounded, AppColors.colorFF78D9C0),
+    'Phishing scam link': (Icons.phishing_rounded, AppColors.colorFFFF80AB),
+    'Text-based scam': (Icons.sms_rounded, AppColors.colorFFFF80AB),
+    'DoS attack': (Icons.speed_rounded, AppColors.colorFFFF7185),
+    'Password guessing attack': (
+      Icons.password_rounded,
+      AppColors.colorFFFFC857,
+    ),
   };
 
   @override
@@ -415,7 +424,7 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
       maxChildSize: 0.96,
       builder: (context, scrollController) => Container(
         decoration: const BoxDecoration(
-          color: Color(0xFF1F1E31),
+          color: AppColors.colorFF1F1E31,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: SafeArea(
@@ -467,7 +476,7 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
                   value: (_answers.length / _cards.length),
                   minHeight: 6,
                   backgroundColor: Colors.white12,
-                  color: const Color(0xFFB9A2FF),
+                  color: AppColors.colorFFB9A2FF,
                 ),
               ),
               const SizedBox(height: 18),
@@ -498,7 +507,7 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
                       child: _answerButton(
                         label: 'Safe',
                         icon: Icons.check_circle_outline_rounded,
-                        color: const Color(0xFF78D9A8),
+                        color: AppColors.colorFF78D9A8,
                         onPressed: () => _recordAnswer(false),
                       ),
                     ),
@@ -507,7 +516,7 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
                       child: _answerButton(
                         label: 'Suspicious',
                         icon: Icons.warning_amber_rounded,
-                        color: const Color(0xFFFF7185),
+                        color: AppColors.colorFFFF7185,
                         onPressed: () => _recordAnswer(true),
                       ),
                     ),
@@ -526,9 +535,9 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
     final visuals = _threatVisuals[card.threatType]!;
     final answerRecorded = _answers.length > _currentIndex;
     final directionColor = _dragOffset > 20
-        ? const Color(0xFFFF7185)
+        ? AppColors.colorFFFF7185
         : _dragOffset < -20
-        ? const Color(0xFF78D9A8)
+        ? AppColors.colorFF78D9A8
         : visuals.$2;
 
     return GestureDetector(
@@ -551,7 +560,7 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
             end: Alignment.bottomRight,
             colors: [
               directionColor.withValues(alpha: 0.2),
-              const Color(0xFF25243A),
+              AppColors.colorFF25243A,
             ],
           ),
           borderRadius: BorderRadius.circular(24),
@@ -665,7 +674,7 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
     final card = _currentCard;
     final selectedSuspicious = _answers[_currentIndex];
     final isCorrect = selectedSuspicious == card.isSuspicious;
-    final color = isCorrect ? const Color(0xFF78D9A8) : const Color(0xFFFFC857);
+    final color = isCorrect ? AppColors.colorFF78D9A8 : AppColors.colorFFFFC857;
 
     return Container(
       width: double.infinity,
@@ -727,18 +736,18 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
     padding: const EdgeInsets.all(22),
     decoration: BoxDecoration(
       gradient: const LinearGradient(
-        colors: [Color(0xFF34305A), Color(0xFF23243B)],
+        colors: [AppColors.colorFF34305A, AppColors.colorFF23243B],
       ),
       borderRadius: BorderRadius.circular(24),
       border: Border.all(
-        color: const Color(0xFFB9A2FF).withValues(alpha: 0.45),
+        color: AppColors.colorFFB9A2FF.withValues(alpha: 0.45),
       ),
     ),
     child: Column(
       children: [
         const Icon(
           Icons.celebration_rounded,
-          color: Color(0xFFFFC857),
+          color: AppColors.colorFFFFC857,
           size: 42,
         ),
         const SizedBox(height: 12),
@@ -796,7 +805,7 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
       icon: Icon(icon, size: 18),
       label: Text(label),
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF7863C8),
+        backgroundColor: AppColors.colorFF7863C8,
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
@@ -1127,9 +1136,9 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
   }
 
   Color _levelColor(QuickSpotAnswerLevel level) => switch (level) {
-    QuickSpotAnswerLevel.correct => const Color(0xFF78D9A8),
-    QuickSpotAnswerLevel.partial => const Color(0xFFFFC857),
-    QuickSpotAnswerLevel.incorrect => const Color(0xFFFF7185),
+    QuickSpotAnswerLevel.correct => AppColors.colorFF78D9A8,
+    QuickSpotAnswerLevel.partial => AppColors.colorFFFFC857,
+    QuickSpotAnswerLevel.incorrect => AppColors.colorFFFF7185,
   };
 
   IconData _levelIcon(QuickSpotAnswerLevel level) => switch (level) {
@@ -1193,9 +1202,9 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
     width: double.infinity,
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: const Color(0xFF1E2432),
+      color: AppColors.colorFF1E2432,
       borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: const Color(0xFF8AA6FF).withValues(alpha: 0.3)),
+      border: Border.all(color: AppColors.colorFF8AA6FF.withValues(alpha: 0.3)),
     ),
     child: child,
   );
@@ -1206,7 +1215,11 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
       children: [
         const Row(
           children: [
-            Icon(Icons.celebration_rounded, color: Color(0xFFFFC857), size: 24),
+            Icon(
+              Icons.celebration_rounded,
+              color: AppColors.colorFFFFC857,
+              size: 24,
+            ),
             SizedBox(width: 9),
             Expanded(
               child: Text(
@@ -1250,7 +1263,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
             children: [
               const Icon(
                 Icons.visibility_rounded,
-                color: Color(0xFF9AA7FF),
+                color: AppColors.colorFF9AA7FF,
                 size: 19,
               ),
               const SizedBox(width: 7),
@@ -1294,7 +1307,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF151A25),
+              color: AppColors.colorFF151A25,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: tierColor.withValues(alpha: 0.4)),
             ),
@@ -1310,9 +1323,9 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
                       children: [
                         CircleAvatar(
                           radius: 15,
-                          backgroundColor: const Color(
-                            0xFF8AA6FF,
-                          ).withValues(alpha: 0.16),
+                          backgroundColor: AppColors.colorFF8AA6FF.withValues(
+                            alpha: 0.16,
+                          ),
                           child: Icon(
                             _iconForThreat(question.threatType),
                             color: tierColor,
@@ -1527,14 +1540,14 @@ class _QuickSpotChoiceTile extends StatelessWidget {
   final VoidCallback onTap;
 
   Color get _resultColor => switch (choice.level) {
-    QuickSpotAnswerLevel.correct => const Color(0xFF78D9A8),
-    QuickSpotAnswerLevel.partial => const Color(0xFFFFC857),
-    QuickSpotAnswerLevel.incorrect => const Color(0xFFFF7185),
+    QuickSpotAnswerLevel.correct => AppColors.colorFF78D9A8,
+    QuickSpotAnswerLevel.partial => AppColors.colorFFFFC857,
+    QuickSpotAnswerLevel.incorrect => AppColors.colorFFFF7185,
   };
 
   @override
   Widget build(BuildContext context) {
-    final color = showResult ? _resultColor : const Color(0xFF8894B2);
+    final color = showResult ? _resultColor : AppColors.colorFF8894B2;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -1612,12 +1625,12 @@ class _QuickSpotActionButton extends StatelessWidget {
       child: Ink(
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF7189F4), Color(0xFF526DDA)],
+            colors: [AppColors.colorFF7189F4, AppColors.colorFF526DDA],
           ),
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF6079E8).withValues(alpha: 0.2),
+              color: AppColors.colorFF6079E8.withValues(alpha: 0.2),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -1808,7 +1821,7 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
         heightFactor: 0.88,
         child: Container(
           decoration: const BoxDecoration(
-            color: Color(0xFF171A24),
+            color: AppColors.colorFF171A24,
             borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
           ),
           child: Column(
@@ -1952,7 +1965,7 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
         const SizedBox(height: 14),
         for (final lesson in lessons)
           Card(
-            color: const Color(0xFF222633),
+            color: AppColors.colorFF222633,
             margin: const EdgeInsets.only(bottom: 9),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -2081,7 +2094,7 @@ class _TierLearningCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = AppColors.tierColors[tier - 1];
     return Card(
-      color: const Color(0xFF222633),
+      color: AppColors.colorFF222633,
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -2141,7 +2154,7 @@ class _ThreatLessonSection extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 10),
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: const Color(0xFF222633),
+      color: AppColors.colorFF222633,
       borderRadius: BorderRadius.circular(15),
       border: Border.all(color: Colors.white.withValues(alpha: 0.055)),
     ),
@@ -2202,7 +2215,7 @@ class _LearnLesson extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: const Color(0xFF1E1E24),
+      color: AppColors.colorFF1E1E24,
       margin: const EdgeInsets.only(bottom: 8),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -2260,7 +2273,7 @@ class _PracticeClue extends StatelessWidget {
       children: [
         const Icon(
           Icons.check_circle_outline,
-          color: Color(0xFF78D9C0),
+          color: AppColors.colorFF78D9C0,
           size: 17,
         ),
         const SizedBox(width: 8),

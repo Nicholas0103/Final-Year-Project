@@ -21,8 +21,8 @@ class SecurityDashboardApp extends StatelessWidget {
       theme: ThemeData(
         brightness: Brightness.dark,
         primarySwatch: Colors.deepOrange,
-        scaffoldBackgroundColor: const Color(0xFF0E0E16),
-        cardColor: const Color(0xFF1E1E1E),
+        scaffoldBackgroundColor: AppColors.colorFF0E0E16,
+        cardColor: AppColors.colorFF1E1E1E,
       ),
       home: const DashboardScreen(),
     );
@@ -147,7 +147,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       appBar: AppBar(
         title: const Text('NetAware'),
         centerTitle: true,
-        backgroundColor: const Color(0xFF0E0E16),
+        backgroundColor: AppColors.colorFF0E0E16,
         elevation: 2,
         actions: [
           IconButton(
@@ -183,9 +183,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
                           child: Container(
                             decoration: BoxDecoration(
-                              color: const Color(
-                                0xFF1E1E24,
-                              ).withValues(alpha: 0.1),
+                              color: AppColors.colorFF1E1E24.withValues(
+                                alpha: 0.1,
+                              ),
                               borderRadius: BorderRadius.circular(25),
                               border: Border.all(
                                 width: 1.5,
@@ -490,7 +490,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: LinearProgressIndicator(
               value: score / 100,
               minHeight: 16,
-              backgroundColor: const Color(0xFF171725),
+              backgroundColor: AppColors.colorFF171725,
               valueColor: AlwaysStoppedAnimation<Color>(scoreColor),
             ),
           ),
@@ -550,7 +550,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E2E),
+        color: AppColors.colorFF1E1E2E,
         borderRadius: BorderRadius.circular(16),
       ),
       child: LayoutBuilder(
@@ -617,7 +617,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         : _alertText(alert, ['protocol'], fallback: 'IP').toUpperCase();
     final date = alert == null ? null : _alertDate(alert);
     final tierColor = AppColors.tierColors[tier.clamp(1, 3).toInt() - 1];
-    final statusColor = blocked ? const Color(0xFF78D9A8) : Colors.orangeAccent;
+    final statusColor = blocked ? AppColors.colorFF78D9A8 : Colors.orangeAccent;
 
     return Container(
       width: double.infinity,
@@ -626,7 +626,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF222633), Color(0xFF191B24)],
+          colors: [AppColors.colorFF222633, AppColors.colorFF191B24],
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
@@ -651,12 +651,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF78D9C0).withValues(alpha: 0.12),
+                  color: AppColors.colorFF78D9C0.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(11),
                 ),
                 child: const Icon(
                   Icons.radar_rounded,
-                  color: Color(0xFF78D9C0),
+                  color: AppColors.colorFF78D9C0,
                   size: 19,
                 ),
               ),
@@ -688,18 +688,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
               TextButton.icon(
                 onPressed: () => _onBottomNavTapped(1),
                 style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF8DE0CB),
+                  foregroundColor: AppColors.colorFF8DE0CB,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 8,
                   ),
                   backgroundColor: const Color(
-                    0xFF78D9C0,
+                    AppColors.colorFF78D9C0,
                   ).withValues(alpha: 0.1),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                     side: BorderSide(
-                      color: const Color(0xFF78D9C0).withValues(alpha: 0.2),
+                      color: AppColors.colorFF78D9C0.withValues(alpha: 0.2),
                     ),
                   ),
                 ),
@@ -724,7 +724,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   Icon(
                     Icons.shield_outlined,
-                    color: Color(0xFF78D9C0),
+                    color: AppColors.colorFF78D9C0,
                     size: 19,
                   ),
                   SizedBox(width: 9),
@@ -784,18 +784,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       _threatBadge(
                         sourceIp,
-                        const Color(0xFFB8C2D8),
+                        AppColors.colorFFB8C2D8,
                         Icons.lan_rounded,
                       ),
                       if (protocol.isNotEmpty)
                         _threatBadge(
                           protocol,
-                          const Color(0xFFB8C2D8),
+                          AppColors.colorFFB8C2D8,
                           Icons.swap_vert_rounded,
                         ),
                       _threatBadge(
                         _relativeTime(date),
-                        const Color(0xFFB8C2D8),
+                        AppColors.colorFFB8C2D8,
                         Icons.schedule_rounded,
                       ),
                     ],
@@ -834,7 +834,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E2E),
+        color: AppColors.colorFF1E1E2E,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -846,12 +846,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF414166).withValues(alpha: 0.8),
+                  color: AppColors.colorFF414166.withValues(alpha: 0.8),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.shield_rounded,
-                  color: Color(0xFFB8BBFF),
+                  color: AppColors.colorFFB8BBFF,
                   size: 22,
                 ),
               ),
@@ -881,7 +881,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               Material(
-                color: const Color(0xFF9AA7FF).withValues(alpha: 0.12),
+                color: AppColors.colorFF9AA7FF.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(18),
                 child: InkWell(
                   onTap: () => _onBottomNavTapped(1),
@@ -894,7 +894,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                        color: const Color(0xFF9AA7FF).withValues(alpha: 0.3),
+                        color: AppColors.colorFF9AA7FF.withValues(alpha: 0.3),
                       ),
                     ),
                     child: const Row(
@@ -903,7 +903,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         Text(
                           'View logs',
                           style: TextStyle(
-                            color: Color(0xFFD8DCFF),
+                            color: AppColors.colorFFD8DCFF,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                           ),
@@ -911,7 +911,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         SizedBox(width: 4),
                         Icon(
                           Icons.arrow_forward_rounded,
-                          color: Color(0xFFD8DCFF),
+                          color: AppColors.colorFFD8DCFF,
                           size: 15,
                         ),
                       ],
@@ -934,7 +934,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   Icon(
                     Icons.shield_outlined,
-                    color: Color(0xFF78D9C0),
+                    color: AppColors.colorFF78D9C0,
                     size: 19,
                   ),
                   SizedBox(width: 9),
@@ -996,7 +996,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E1E2E),
+                      color: AppColors.colorFF1E1E2E,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: AppColors.tierColors[tier - 1].withValues(
@@ -1223,7 +1223,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFF2C2C2C),
+              color: AppColors.colorFF2C2C2C,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: Colors.amber.withOpacity(0.5)),
             ),

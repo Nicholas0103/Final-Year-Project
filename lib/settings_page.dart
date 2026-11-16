@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_colors.dart';
 
 import 'notification_preferences.dart';
 
@@ -55,9 +56,9 @@ class _SettingsPageState extends State<SettingsPage> {
     final success = error == null;
     final color = success
         ? enabled == true
-              ? const Color(0xFF78D9A8)
-              : const Color(0xFF9AA7FF)
-        : const Color(0xFFFF7885);
+              ? AppColors.colorFF78D9A8
+              : AppColors.colorFF9AA7FF
+        : AppColors.colorFFFF7885;
     final icon = success
         ? enabled == true
               ? Icons.notifications_active_rounded
@@ -87,7 +88,7 @@ class _SettingsPageState extends State<SettingsPage> {
           content: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFF20243A),
+              color: AppColors.colorFF20243A,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: color.withValues(alpha: 0.55)),
               boxShadow: [
@@ -142,7 +143,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Settings'),
-        backgroundColor: const Color(0xFF1F1F1F),
+        backgroundColor: AppColors.colorFF1F1F1F,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -150,7 +151,7 @@ class _SettingsPageState extends State<SettingsPage> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E1E24),
+              color: AppColors.colorFF1E1E24,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
@@ -199,7 +200,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       notificationsEnabled == true
                           ? Icons.notifications_active_rounded
                           : Icons.notifications_off_rounded,
-                      color: const Color(0xFF78D9C0),
+                      color: AppColors.colorFF78D9C0,
                     ),
                     title: const Text(
                       'Alert notifications',

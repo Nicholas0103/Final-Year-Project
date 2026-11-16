@@ -10,9 +10,91 @@ class SwipeSafetyGame extends StatefulWidget {
   State<SwipeSafetyGame> createState() => _SwipeSafetyGameState();
 }
 
+class SwipeScenarioSchedule {
+  static const scenariosPerDay = 5;
+
+  static List<int> indicesForDate(
+    DateTime date,
+    int scenarioCount, {
+    List<String>? categories,
+  }) {
+    if (scenarioCount < scenariosPerDay ||
+        scenarioCount % scenariosPerDay != 0) {
+      throw ArgumentError.value(
+        scenarioCount,
+        'scenarioCount',
+        'Must be a multiple of $scenariosPerDay.',
+      );
+    }
+
+    final dayIndex = DateTime.utc(
+      date.year,
+      date.month,
+      date.day,
+    ).difference(DateTime.utc(1970)).inDays;
+    final daysPerCycle = scenarioCount ~/ scenariosPerDay;
+    final cycleIndex = dayIndex ~/ daysPerCycle;
+    final dayInCycle = dayIndex % daysPerCycle;
+
+    if (categories != null) {
+      if (categories.length != scenarioCount) {
+        throw ArgumentError.value(
+          categories,
+          'categories',
+          'Must provide one category for every scenario.',
+        );
+      }
+
+      final groups = <String, List<int>>{};
+      for (var index = 0; index < categories.length; index++) {
+        groups.putIfAbsent(categories[index], () => []).add(index);
+      }
+      if (groups.length != 3 ||
+          groups.values.any(
+            (indices) => indices.length != 2 * daysPerCycle - 1,
+          )) {
+        throw ArgumentError.value(
+          categories,
+          'categories',
+          'Expected three equally sized categories for a balanced daily mix.',
+        );
+      }
+
+      final random = math.Random(cycleIndex);
+      final singleScenarioDays = List<int>.generate(
+        daysPerCycle,
+        (index) => index,
+      )..shuffle(random);
+      final dailyIndices = List.generate(daysPerCycle, (_) => <int>[]);
+      var categoryIndex = 0;
+      for (final indices in groups.values) {
+        final shuffledIndices = List<int>.of(indices)..shuffle(random);
+        final singleDay = singleScenarioDays[categoryIndex++];
+        var scenarioIndex = 0;
+        for (var day = 0; day < daysPerCycle; day++) {
+          final count = day == singleDay ? 1 : 2;
+          dailyIndices[day].addAll(
+            shuffledIndices.skip(scenarioIndex).take(count),
+          );
+          scenarioIndex += count;
+        }
+      }
+      return dailyIndices[dayInCycle]..shuffle(random);
+    }
+
+    final indices = List<int>.generate(scenarioCount, (index) => index)
+      ..shuffle(math.Random(cycleIndex));
+    return indices
+        .skip(dayInCycle * scenariosPerDay)
+        .take(scenariosPerDay)
+        .toList(growable: false);
+  }
+}
+
 class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
-  static const _scenarios = <_SwipeScenario>[
+  static const _allScenarios = <_SwipeScenario>[
     _SwipeScenario(
+      icon: Icons.redeem_rounded,
       type: _ScenarioType.message,
       sender: 'Unknown number',
       message:
@@ -23,6 +105,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           'Unexpected prizes and a countdown are pressure tactics. Do not open the link.',
     ),
     _SwipeScenario(
+      icon: Icons.account_balance_rounded,
       type: _ScenarioType.message,
       sender: 'Bank Support',
       message:
@@ -33,6 +116,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           'A bank should never ask for your PIN in a message. Contact the bank using its official app or number.',
     ),
     _SwipeScenario(
+      icon: Icons.vpn_key_rounded,
       type: _ScenarioType.message,
       sender: 'Alex',
       message:
@@ -43,6 +127,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           'Never share a sign-in code, even with someone claiming to be a friend. Verify with them another way.',
     ),
     _SwipeScenario(
+      icon: Icons.school_rounded,
       type: _ScenarioType.message,
       sender: 'School Robotics Club',
       message:
@@ -53,6 +138,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           'This routine reminder gives clear details and does not ask you to click, pay, or share private information.',
     ),
     _SwipeScenario(
+      icon: Icons.home_rounded,
       type: _ScenarioType.message,
       sender: 'Mum',
       message:
@@ -63,8 +149,9 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           'This is an expected message from a known contact with no suspicious request or link.',
     ),
     _SwipeScenario(
+      icon: Icons.lock_rounded,
       type: _ScenarioType.email,
-      sender: 'security@bank-alerts.example',
+      sender: 'security_alerts@bank.com',
       message:
           'Your account will close today. Open the attached form and enter your password to keep it active.',
       accent: 'enter your password',
@@ -73,8 +160,9 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           'Threats of immediate account closure and requests for passwords are common phishing signs. Check through the official bank app.',
     ),
     _SwipeScenario(
+      icon: Icons.sports_esports_rounded,
       type: _ScenarioType.email,
-      sender: 'rewards@game-prizes.example',
+      sender: 'game_prizes@rewards.com',
       message:
           'You have been selected for free game credits! Reply with your account password to receive them.',
       accent: 'Reply with your account password',
@@ -83,8 +171,9 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           'A real service will not need your password by email to award a prize. Do not reply or share account details.',
     ),
     _SwipeScenario(
+      icon: Icons.menu_book_rounded,
       type: _ScenarioType.email,
-      sender: 'library@school.example',
+      sender: 'library@school.com',
       message:
           'Hello, your library book is due next Wednesday. You can renew it at the school library desk.',
       accent: 'due next Wednesday',
@@ -93,8 +182,9 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           'This ordinary reminder names a clear action that can be completed in person, without asking for sensitive details.',
     ),
     _SwipeScenario(
+      icon: Icons.science_rounded,
       type: _ScenarioType.email,
-      sender: 'Ms. Lee <lee@school.example>',
+      sender: 'mslee@school.com>',
       message:
           'The science fair is on Friday in the main hall. Please bring your project poster. See you there!',
       accent: 'science fair is on Friday',
@@ -103,8 +193,9 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           'This expected school notice gives useful event details and does not pressure you to follow a link or reveal information.',
     ),
     _SwipeScenario(
+      icon: Icons.cloud_rounded,
       type: _ScenarioType.email,
-      sender: 'support@cloud-storage.example',
+      sender: 'cloud_storage@support.com',
       message:
           'Your storage is full. Sign in using the attached page within one hour or your photos will be deleted.',
       accent: 'within one hour',
@@ -113,6 +204,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           'A short deadline and threat of losing files can rush you into a fake sign-in page. Check storage in the official app.',
     ),
     _SwipeScenario(
+      icon: Icons.security_rounded,
       type: _ScenarioType.browser,
       sender: 'security-check.example',
       message: 'Your device is infected! Tap to scan and remove viruses now.',
@@ -122,6 +214,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           'A web ad cannot reliably diagnose your device this way. Close it and use security tools you already trust.',
     ),
     _SwipeScenario(
+      icon: Icons.download_rounded,
       type: _ScenarioType.browser,
       sender: 'free-gems.example',
       message: 'Get unlimited game gems! Install this file to unlock them.',
@@ -131,6 +224,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           'A free-currency offer asking you to install an unknown file may expose your device or account. Use the official store.',
     ),
     _SwipeScenario(
+      icon: Icons.card_giftcard_rounded,
       type: _ScenarioType.browser,
       sender: 'prize-draw.example',
       message:
@@ -141,6 +235,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           'Unrequested prizes that collect personal details are suspicious. Do not enter your address.',
     ),
     _SwipeScenario(
+      icon: Icons.code_rounded,
       type: _ScenarioType.browser,
       sender: 'learn.school.example',
       message:
@@ -151,6 +246,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           'The promotion points to a known school portal and does not request private information or rush you.',
     ),
     _SwipeScenario(
+      icon: Icons.shopping_bag_rounded,
       type: _ScenarioType.browser,
       sender: 'store.example',
       message:
@@ -161,6 +257,12 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           'This is a normal sale notice from a recognizable store. If unsure, open the store’s official site yourself.',
     ),
   ];
+
+  final List<_SwipeScenario> _scenarios = SwipeScenarioSchedule.indicesForDate(
+    DateTime.now(),
+    _allScenarios.length,
+    categories: _allScenarios.map((scenario) => scenario.type.name).toList(),
+  ).map((index) => _allScenarios[index]).toList(growable: false);
 
   int _currentIndex = 0;
   final List<bool> _answers = [];
@@ -179,7 +281,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
 
   Color get _decisionColor {
     if (_answerRevealed) {
-      return _isAnswerCorrect ? _safeColor : _suspiciousColor;
+      return _selectedSuspicious! ? _suspiciousColor : _safeColor;
     }
     if (_isSubmitting && _selectedSuspicious != null) {
       return _selectedSuspicious! ? _suspiciousColor : _safeColor;
@@ -299,7 +401,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       constraints: BoxConstraints(maxHeight: screenSize.height * 0.96),
       child: Container(
         decoration: const BoxDecoration(
-          color: Color(0xFF17171C),
+          color: AppColors.colorFF17171C,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: SafeArea(
@@ -327,15 +429,16 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
+                        final cardHeight = math
+                            .min(constraints.maxHeight, 400.0)
+                            .toDouble();
                         final cardWidth = math
-                            .min(
-                              constraints.maxWidth,
-                              constraints.maxHeight * 0.78,
-                            )
+                            .min(constraints.maxWidth, cardHeight * 0.78)
                             .toDouble();
                         return Center(
                           child: SizedBox(
                             width: cardWidth,
+                            height: cardHeight,
                             child: _buildSwipeableCard(
                               _scenarios[_currentIndex],
                               constraints.maxWidth,
@@ -346,32 +449,32 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  if (_answerRevealed)
-                    _buildAnswerFeedback()
-                  else if (_isSubmitting)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 14),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                          SizedBox(width: 10),
-                          Text(
-                            'Checking your answer…',
-                            style: TextStyle(color: Colors.white70),
-                          ),
-                        ],
-                      ),
-                    )
-                  else ...[
-                    _buildDirectionHint(),
-                    const SizedBox(height: 12),
-                    _buildActions(),
-                  ],
+                  SizedBox(
+                    height: 190,
+                    child: Center(
+                      child: _answerRevealed
+                          ? _buildAnswerFeedback()
+                          : _isSubmitting
+                          ? const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                                SizedBox(width: 10),
+                                Text(
+                                  'Checking your answer…',
+                                  style: TextStyle(color: Colors.white70),
+                                ),
+                              ],
+                            )
+                          : _buildActions(),
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -389,12 +492,12 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           width: 42,
           height: 42,
           decoration: BoxDecoration(
-            color: const Color(0xFFFFC400).withValues(alpha: 0.14),
+            color: AppColors.colorFFFFC400.withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(13),
           ),
           child: const Icon(
             Icons.swipe_rounded,
-            color: Color(0xFFFFC400),
+            color: AppColors.colorFFFFC400,
             size: 23,
           ),
         ),
@@ -406,7 +509,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
               Text(
                 'SWIPE SAFETY',
                 style: TextStyle(
-                  color: Color(0xFFFFC400),
+                  color: AppColors.colorFFFFC400,
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.2,
@@ -443,7 +546,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
               value: _currentIndex / _scenarios.length,
               minHeight: 5,
               backgroundColor: Colors.white12,
-              valueColor: const AlwaysStoppedAnimation(Color(0xFFFFC400)),
+              valueColor: const AlwaysStoppedAnimation(AppColors.colorFFFFC400),
             ),
           ),
         ),
@@ -462,25 +565,24 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
 
   Widget _buildSwipeableCard(_SwipeScenario scenario, double availableWidth) {
     final dragProgress = (_dragOffset.abs() / 150).clamp(0.0, 1.0).toDouble();
-    final isDeciding =
-        _dragOffset.abs() > 22 || _isSubmitting || _answerRevealed;
-    final borderColor = _answerRevealed
-        ? _decisionColor
-        : isDeciding
-        ? _decisionColor.withValues(alpha: 0.55 + dragProgress * 0.4)
-        : const Color(0xFF9B9B9E);
     final highlightColor = _answerRevealed || _isSubmitting
         ? _decisionColor
+        : Color.lerp(_highlightColor, _decisionColor, dragProgress)!;
+    final highlightSurface = _answerRevealed
+        ? _selectedSuspicious!
+              ? AppColors.swipeSuspiciousSurfaceColor
+              : AppColors.swipeSafeSurfaceColor
+        : _isSubmitting
+        ? _selectedSuspicious == true
+              ? AppColors.swipeSuspiciousSurfaceColor
+              : AppColors.swipeSafeSurfaceColor
         : Color.lerp(
-            _highlightColor,
-            _decisionColor,
-            _dragOffset.abs() > 22 ? dragProgress : 0,
+            AppColors.swipeNeutralSurfaceColor,
+            _dragOffset < 0
+                ? AppColors.swipeSafeSurfaceColor
+                : AppColors.swipeSuspiciousSurfaceColor,
+            dragProgress,
           )!;
-    final highlightSurface = Color.lerp(
-      const Color(0xFF625000),
-      highlightColor,
-      isDeciding ? 0.65 : 0,
-    )!;
     final translation = _dragOffset
         .clamp(-availableWidth, availableWidth)
         .toDouble();
@@ -498,9 +600,9 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           ..rotateZ(_dragOffset.clamp(-100, 100).toDouble() * 0.0008),
         transformAlignment: Alignment.center,
         decoration: BoxDecoration(
-          color: const Color(0xFF3B3B3D),
+          color: highlightSurface,
           borderRadius: BorderRadius.circular(46),
-          border: Border.all(color: borderColor, width: 1.5),
+          border: Border.all(color: highlightColor, width: 1.5),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.28),
@@ -509,26 +611,61 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
             ),
           ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
-              vertical: 16.0,
-            ),
-            child: Container(
-              decoration: BoxDecoration(
-                color: const Color(0xFF3B3B3D),
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: borderColor, width: 1.5),
+        child: Stack(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 16.0,
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: highlightSurface,
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: Colors.white54, width: 1),
+                  ),
+                  child: _buildPhoneContent(
+                    scenario,
+                    highlightColor,
+                    highlightSurface,
+                  ),
+                ),
               ),
-              child: _buildPhoneContent(
-                scenario,
-                highlightColor,
-                highlightSurface,
-              ),
             ),
-          ),
+            if (dragProgress > 0)
+              Positioned(
+                top: 24,
+                left: _dragOffset < 0 ? 24 : null,
+                right: _dragOffset > 0 ? 24 : null,
+                child: IgnorePointer(
+                  child: Opacity(
+                    opacity: dragProgress,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _decisionColor.withValues(alpha: 0.18),
+                        border: Border.all(color: _decisionColor, width: 2),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Text(
+                        _dragOffset < 0 ? 'SAFE' : 'SUSPICIOUS',
+                        style: TextStyle(
+                          color: _decisionColor,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -577,7 +714,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       height: 62,
       padding: const EdgeInsets.symmetric(horizontal: 18),
       decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFF858589))),
+        border: Border(bottom: BorderSide(color: AppColors.colorFF858589)),
       ),
       child: Row(
         children: [
@@ -588,8 +725,8 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
               color: highlightSurface,
               borderRadius: BorderRadius.circular(10),
             ),
+            child: Icon(scenario.icon, color: highlightColor, size: 18),
           ),
-          //add icon inside the container here
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -620,6 +757,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
             'From: ${scenario.sender}',
             highlightColor,
             highlightSurface,
+            leadingIcon: scenario.icon,
             highlighted: true,
           ),
           const SizedBox(height: 9),
@@ -633,27 +771,41 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
     String text,
     Color highlightColor,
     Color highlightSurface, {
+    IconData? leadingIcon,
     bool highlighted = false,
   }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
-        color: highlighted ? highlightSurface : const Color(0xFF555557),
+        color: highlighted ? highlightSurface : AppColors.colorFF555557,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: highlighted ? highlightColor : const Color(0xFF9B9B9E),
+          color: highlighted ? highlightColor : AppColors.colorFF9B9B9E,
           width: 1.2,
         ),
       ),
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: highlighted ? highlightColor : Colors.white70,
-          fontSize: 13,
-        ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: highlighted ? highlightColor : Colors.white70,
+                fontSize: 13,
+              ),
+            ),
+          ),
+          if (leadingIcon != null) ...[
+            Icon(
+              leadingIcon,
+              color: highlighted ? highlightColor : Colors.white70,
+              size: 16,
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -667,9 +819,9 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             decoration: BoxDecoration(
-              color: const Color(0xFF555557),
+              color: AppColors.colorFF555557,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF9B9B9E), width: 1.2),
+              border: Border.all(color: AppColors.colorFF9B9B9E, width: 1.2),
             ),
             child: Row(
               children: [
@@ -725,7 +877,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                     height: 1.35,
                   ),
                   children: _highlightMessage(
-                    scenario.message,
+                    'Hi Copilot,\n\n${scenario.message}\n\nYour friend,\nNicholas',
                     scenario.accent,
                     highlightColor,
                   ),
@@ -743,7 +895,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
       decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Color(0xFF858589))),
+        border: Border(top: BorderSide(color: AppColors.colorFF858589)),
       ),
       child: SingleChildScrollView(
         child: Text.rich(
@@ -797,7 +949,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
             ),
             child: Column(
               children: [
-                Icon(Icons.campaign_rounded, color: highlightColor, size: 52),
+                Icon(scenario.icon, color: highlightColor, size: 52),
                 const SizedBox(height: 13),
                 Text(
                   scenario.message,
@@ -834,7 +986,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       height: 66,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Color(0xFF858589))),
+        border: Border(top: BorderSide(color: AppColors.colorFF858589)),
       ),
       child: Row(
         children: [
@@ -844,7 +996,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
               padding: const EdgeInsets.symmetric(horizontal: 12),
               alignment: Alignment.centerLeft,
               decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xFF9B9B9E)),
+                border: Border.all(color: AppColors.colorFF9B9B9E),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: const Text(
@@ -867,32 +1019,42 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
       child: Row(
         children: [
-          _emailAction('Reply'),
+          _emailAction('Reply', Icons.reply_rounded),
           const SizedBox(width: 10),
-          _emailAction('Forward'),
+          _emailAction('Forward', Icons.forward_rounded),
         ],
       ),
     );
   }
 
-  Widget _emailAction(String label) {
+  Widget _emailAction(String label, [IconData? icon]) {
     return Expanded(
       child: Container(
         height: 40,
         decoration: BoxDecoration(
-          border: Border.all(color: const Color(0xFF9B9B9E), width: 1.2),
+          border: Border.all(color: AppColors.colorFF9B9B9E, width: 1.2),
           borderRadius: BorderRadius.circular(24),
         ),
         alignment: Alignment.center,
-        child: Text(
-          label,
-          style: const TextStyle(color: Colors.white70, fontSize: 13),
+        child: Row(
+          children: [
+            if (icon != null) ...[
+              Icon(icon, color: Colors.white54, size: 16),
+              const SizedBox(
+                width: 6,
+              ), // Adds a nice small gap between the icon and text
+            ],
+            Text(
+              label,
+              style: const TextStyle(color: Colors.white70, fontSize: 13),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildDirectionHint() {
+  /*Widget _buildDirectionHint() {
     const double labelWidth = 70.0;
     return Row(
       children: [
@@ -932,7 +1094,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
         ),
       ],
     );
-  }
+  }*/
 
   Widget _buildActions() {
     return Row(
@@ -941,7 +1103,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           child: _decisionButton(
             label: 'Safe',
             icon: Icons.check_rounded,
-            color: const Color(0xFF70C943),
+            color: AppColors.colorFF70C943,
             onPressed: () => _submit(false),
           ),
         ),
@@ -950,7 +1112,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           child: _decisionButton(
             label: 'Suspicious',
             icon: Icons.warning_amber_rounded,
-            color: const Color(0xFFE24B4B),
+            color: AppColors.colorFFE24B4B,
             onPressed: () => _submit(true),
           ),
         ),
@@ -1049,7 +1211,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
             onPressed: _isSavingAnswer ? null : _advance,
             style: ElevatedButton.styleFrom(
               backgroundColor: answerColor,
-              foregroundColor: const Color(0xFF17171C),
+              foregroundColor: AppColors.colorFF17171C,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
@@ -1072,21 +1234,21 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
     required Color color,
     required VoidCallback onPressed,
   }) {
-    return SizedBox(
-      height: 48,
-      child: ElevatedButton.icon(
-        onPressed: _isSubmitting ? null : onPressed,
-        icon: Icon(icon, size: 18),
-        label: Text(label),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: color.withValues(alpha: 0.34),
-          foregroundColor: color,
-          elevation: 0,
-          side: BorderSide(color: color, width: 1.3),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+    return Tooltip(
+      message: label,
+      child: SizedBox.square(
+        dimension: 58,
+        child: ElevatedButton(
+          onPressed: _isSubmitting ? null : onPressed,
+          style: ElevatedButton.styleFrom(
+            padding: EdgeInsets.zero,
+            backgroundColor: color.withValues(alpha: 0.25),
+            foregroundColor: color,
+            elevation: 0,
+            side: BorderSide(color: color, width: 1.5),
+            shape: const CircleBorder(),
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800),
+          child: Icon(icon, size: 25),
         ),
       ),
     );
@@ -1101,7 +1263,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
         width: double.infinity,
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: const Color(0xFF303034),
+          color: AppColors.colorFF303034,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: Colors.white24),
         ),
@@ -1110,7 +1272,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           children: [
             const Icon(
               Icons.check_circle_outline_rounded,
-              color: Color(0xFFFFC400),
+              color: AppColors.colorFFFFC400,
               size: 54,
             ),
             const SizedBox(height: 14),
@@ -1120,7 +1282,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
             ),
             const SizedBox(height: 8),
             Text(
-              'You reviewed all ${_scenarios.length} scenarios.',
+              "You completed today's ${_scenarios.length} scenarios.",
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white70, height: 1.4),
             ),
@@ -1149,10 +1311,10 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
               child: ElevatedButton.icon(
                 onPressed: _restart,
                 icon: const Icon(Icons.replay_rounded),
-                label: const Text('Play again'),
+                label: const Text("Replay today's set"),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFFFC400),
-                  foregroundColor: const Color(0xFF25220F),
+                  backgroundColor: AppColors.colorFFFFC400,
+                  foregroundColor: AppColors.colorFF25220F,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -1189,6 +1351,7 @@ enum _ScenarioType { message, email, browser }
 
 class _SwipeScenario {
   const _SwipeScenario({
+    required this.icon,
     required this.type,
     required this.sender,
     required this.message,
@@ -1197,6 +1360,7 @@ class _SwipeScenario {
     required this.explanation,
   });
 
+  final IconData icon;
   final _ScenarioType type;
   final String sender;
   final String message;

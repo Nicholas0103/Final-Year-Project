@@ -41,9 +41,9 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
   final GlobalKey _dateButtonKey = GlobalKey();
   late Stream<DatabaseEvent> _alertsStream;
 
-  static const _surfaceColor = Color(0xFF1E1E24);
+  static const _surfaceColor = AppColors.colorFF1E1E24;
   static const _accentColor = AppColors.refreshIndicatorColor;
-  static const _borderColor = Color(0xFF3D3D61);
+  static const _borderColor = AppColors.colorFF3D3D61;
   static const _threatTypes = [
     'Device scanning',
     'Port scanning',
@@ -156,7 +156,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Color(0xFFF1F2FF),
+                        color: AppColors.colorFFF1F2FF,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
@@ -250,12 +250,12 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
           .clamp(180.0, isTablet ? 520.0 : 360.0)
           .toDouble(),
       decoration: BoxDecoration(
-        color: const Color(0xFF20243A),
+        color: AppColors.colorFF20243A,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: _accentColor.withValues(alpha: 0.2)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x66000000),
+            color: AppColors.color66000000,
             blurRadius: 26,
             offset: Offset(0, 12),
           ),
@@ -344,7 +344,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     final screen = MediaQuery.sizeOf(context);
     final maxHeight = (screen.height - 48).clamp(180.0, 560.0).toDouble();
     return Dialog(
-      backgroundColor: const Color(0xFF20243A),
+      backgroundColor: AppColors.colorFF20243A,
       insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: SizedBox(
@@ -360,7 +360,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     child: Text(
       title,
       style: const TextStyle(
-        color: Color(0xFFF2F2F7),
+        color: AppColors.colorFFF2F2F7,
         fontSize: 20,
         fontWeight: FontWeight.w800,
       ),
@@ -375,7 +375,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
       height: 42,
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: const Color(0xFF151827),
+        color: AppColors.colorFF151827,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
@@ -390,7 +390,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: mode == option
-                        ? const Color(0xFF3B3B63)
+                        ? AppColors.colorFF3B3B63
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(20),
                   ),
@@ -447,7 +447,10 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
             decoration: BoxDecoration(
               gradient: primary
                   ? const LinearGradient(
-                      colors: [Color(0xFF7189F4), Color(0xFF526DDA)],
+                      colors: [
+                        AppColors.colorFF7189F4,
+                        AppColors.colorFF526DDA,
+                      ],
                     )
                   : null,
               shape: expanded ? BoxShape.rectangle : BoxShape.circle,
@@ -456,7 +459,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
               boxShadow: primary
                   ? [
                       BoxShadow(
-                        color: const Color(0xFF6079E8).withValues(alpha: 0.2),
+                        color: AppColors.colorFF6079E8.withValues(alpha: 0.2),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -497,9 +500,9 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
           label: 'Cancel',
           icon: Icons.close_rounded,
           onPressed: onCancel,
-          foreground: const Color(0xFFD0D5E3),
-          background: const Color(0xFF292D3B),
-          border: const Color(0xFF474D60),
+          foreground: AppColors.colorFFD0D5E3,
+          background: AppColors.colorFF292D3B,
+          border: AppColors.colorFF474D60,
           expanded: true,
         ),
         const SizedBox(width: 10),
@@ -509,9 +512,9 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
             label: '',
             icon: Icons.restart_alt_rounded,
             onPressed: onReset,
-            foreground: const Color(0xFF9BE1D0),
-            background: const Color(0xFF203A37),
-            border: const Color(0xFF3D756C),
+            foreground: AppColors.colorFF9BE1D0,
+            background: AppColors.colorFF203A37,
+            border: AppColors.colorFF3D756C,
             expanded: false,
           ),
         ),
@@ -521,8 +524,8 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
           icon: Icons.check_rounded,
           onPressed: onApply,
           foreground: Colors.white,
-          background: const Color(0xFF526DDA),
-          border: const Color(0xFF8295FF),
+          background: AppColors.colorFF526DDA,
+          border: AppColors.colorFF8295FF,
           expanded: true,
           primary: true,
         ),
@@ -744,7 +747,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
               '${_monthName(month.month)} ${month.year}',
               style: TextStyle(
                 color: distance == 0
-                    ? const Color(0xFFF2F2F7)
+                    ? AppColors.colorFFF2F2F7
                     : Colors.white.withValues(
                         alpha: distance == 1 ? 0.55 : 0.25,
                       ),
@@ -781,8 +784,8 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
           child: Theme(
             data: Theme.of(context).copyWith(
               datePickerTheme: DatePickerThemeData(
-                backgroundColor: const Color(0xFF1E1E2E),
-                headerBackgroundColor: const Color(0xFF22263A),
+                backgroundColor: AppColors.colorFF1E1E2E,
+                headerBackgroundColor: AppColors.colorFF22263A,
                 headerForegroundColor: Colors.white,
                 weekdayStyle: const TextStyle(
                   color: Colors.white54,
@@ -797,16 +800,16 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                 }),
                 dayBackgroundColor: WidgetStateProperty.resolveWith((states) {
                   if (states.contains(WidgetState.selected)) {
-                    return const Color(0xFF3B3B63);
+                    return AppColors.colorFF3B3B63;
                   }
                   return Colors.transparent;
                 }),
                 todayBorder: const BorderSide(
-                  color: Color(0xFF9AA7FF),
+                  color: AppColors.colorFF9AA7FF,
                   width: 1.5,
                 ),
                 todayForegroundColor: WidgetStateProperty.all(
-                  const Color(0xFF9AA7FF),
+                  AppColors.colorFF9AA7FF,
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -1090,7 +1093,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                           FilledButton(
                             style: FilledButton.styleFrom(
                               backgroundColor: _accentColor,
-                              foregroundColor: const Color(0xFF171A2A),
+                              foregroundColor: AppColors.colorFF171A2A,
                             ),
                             onPressed: () => Navigator.pop(
                               menuContext,
@@ -1270,7 +1273,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                                 Text(
                                   _dayHeading(row),
                                   style: const TextStyle(
-                                    color: Color(0xFFE7E8F1),
+                                    color: AppColors.colorFFE7E8F1,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -1525,9 +1528,9 @@ class _DateWheelPickerState extends State<_DateWheelPicker> {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E2E),
+        color: AppColors.colorFF1E1E2E,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFF3D3D61)),
+        border: Border.all(color: AppColors.colorFF3D3D61),
       ),
       child: Column(
         children: [
@@ -1554,7 +1557,7 @@ class _DateWheelPickerState extends State<_DateWheelPicker> {
                     '${_months[_date.month - 1]} ${_date.year}',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      color: Color(0xFFF2F2F7),
+                      color: AppColors.colorFFF2F2F7,
                       fontSize: 15,
                     ),
                   ),
@@ -1622,10 +1625,10 @@ class _DateWheelPickerState extends State<_DateWheelPicker> {
                       height: 34,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: selected ? const Color(0xFF3B3B63) : null,
+                        color: selected ? AppColors.colorFF3B3B63 : null,
                         shape: BoxShape.circle,
                         border: isToday && !selected
-                            ? Border.all(color: const Color(0xFF9AA7FF))
+                            ? Border.all(color: AppColors.colorFF9AA7FF)
                             : null,
                       ),
                       child: Text(
@@ -1935,7 +1938,7 @@ class _ThreatLogTile extends StatelessWidget {
           gradient: LinearGradient(
             colors: [
               AppColors.tierSecondaryColors[tier - 1],
-              const Color(0xFF0E0E16),
+              AppColors.colorFF0E0E16,
             ],
             begin: const Alignment(-0.6, -1.0),
             end: const Alignment(0.6, 1.0),
@@ -2000,7 +2003,7 @@ class _ThreatLogTile extends StatelessWidget {
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1F1F1F),
+                              color: AppColors.colorFF1F1F1F,
                               borderRadius: BorderRadius.circular(25),
                               border: Border.all(
                                 color: AppColors.tierColors[tier - 1]
@@ -2024,7 +2027,7 @@ class _ThreatLogTile extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1F1F1F),
+                              color: AppColors.colorFF1F1F1F,
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
                                 color: AppColors.tierColors[tier - 1]

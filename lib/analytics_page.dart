@@ -229,7 +229,7 @@ class _AnalyticsContent extends StatelessWidget {
                           child: LinearProgressIndicator(
                             value: alerts.isEmpty ? 0 : count / alerts.length,
                             minHeight: 13,
-                            backgroundColor: const Color(0xFF34343A),
+                            backgroundColor: AppColors.colorFF34343A,
                             color: AppColors.tierColors[index],
                           ),
                         ),
@@ -390,7 +390,7 @@ class _ChartCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E24),
+        color: AppColors.colorFF1E1E24,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),
@@ -491,14 +491,14 @@ class _SwipeGameAccuracy extends StatelessWidget {
           label: 'Correct',
           count: correct,
           total: total,
-          color: const Color(0xFF75C84A),
+          color: AppColors.colorFF75C84A,
         ),
         const SizedBox(height: 12),
         _OutcomeRow(
           label: 'Incorrect',
           count: incorrect,
           total: total,
-          color: const Color(0xFFE24B4B),
+          color: AppColors.colorFFE24B4B,
         ),
       ],
     );
@@ -536,7 +536,7 @@ class _OutcomeRow extends StatelessWidget {
             child: LinearProgressIndicator(
               value: ratio,
               minHeight: 12,
-              backgroundColor: const Color(0xFF34343A),
+              backgroundColor: AppColors.colorFF34343A,
               color: color,
             ),
           ),
@@ -576,7 +576,7 @@ class _WeekdayWeekendSummary extends StatelessWidget {
                 days: 'Mon - Fri',
                 count: weekdays,
                 total: total,
-                color: const Color(0xFFB388FF),
+                color: AppColors.colorFFB388FF,
                 icon: Icons.work_outline_rounded,
               ),
             ),
@@ -587,7 +587,7 @@ class _WeekdayWeekendSummary extends StatelessWidget {
                 days: 'Sat - Sun',
                 count: weekends,
                 total: total,
-                color: const Color(0xFFFF80AB),
+                color: AppColors.colorFFFF80AB,
                 icon: Icons.weekend_rounded,
               ),
             ),
@@ -597,7 +597,7 @@ class _WeekdayWeekendSummary extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: total == 0
-              ? Container(height: 10, color: const Color(0xFF34343A))
+              ? Container(height: 10, color: AppColors.colorFF34343A)
               : Row(
                   children: [
                     if (weekdays > 0)
@@ -605,7 +605,7 @@ class _WeekdayWeekendSummary extends StatelessWidget {
                         flex: weekdays,
                         child: Container(
                           height: 10,
-                          color: const Color(0xFFB388FF),
+                          color: AppColors.colorFFB388FF,
                         ),
                       ),
                     if (weekends > 0)
@@ -613,7 +613,7 @@ class _WeekdayWeekendSummary extends StatelessWidget {
                         flex: weekends,
                         child: Container(
                           height: 10,
-                          color: const Color(0xFFFF80AB),
+                          color: AppColors.colorFFFF80AB,
                         ),
                       ),
                   ],
@@ -706,7 +706,7 @@ class _ThreatDistribution extends StatelessWidget {
       if (index < AppColors.chartColors.length) {
         return AppColors.chartColors[index];
       } else {
-        return const Color(0xFF577590);
+        return AppColors.colorFF577590;
       }
     }).toList();
 
@@ -1058,8 +1058,8 @@ class _DailyChartPainter extends CustomPainter {
         Paint()
           ..shader = LinearGradient(
             colors: [
-              const Color(0xFFFF5D68).withValues(alpha: 0.3),
-              const Color(0xFFFF5D68).withValues(alpha: 0.01),
+              AppColors.colorFFFF5D68.withValues(alpha: 0.3),
+              AppColors.colorFFFF5D68.withValues(alpha: 0.01),
             ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -1075,7 +1075,7 @@ class _DailyChartPainter extends CustomPainter {
       canvas.drawPath(
         linePath,
         Paint()
-          ..color = const Color(0xFFFF5D68)
+          ..color = AppColors.colorFFFF5D68
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.5
           ..strokeJoin = StrokeJoin.round,
@@ -1087,21 +1087,21 @@ class _DailyChartPainter extends CustomPainter {
       peak,
       5,
       Paint()
-        ..color = const Color(0xFFFF5D68)
+        ..color = AppColors.colorFFFF5D68
         ..style = PaintingStyle.fill,
     );
     canvas.drawCircle(
       peak,
       8,
       Paint()
-        ..color = const Color(0xFFFF5D68).withValues(alpha: 0.25)
+        ..color = AppColors.colorFFFF5D68.withValues(alpha: 0.25)
         ..style = PaintingStyle.fill,
     );
     canvas.drawCircle(
       peak,
       4,
       Paint()
-        ..color = const Color(0xFF1E1E24)
+        ..color = AppColors.colorFF1E1E24
         ..style = PaintingStyle.fill,
     );
 
@@ -1151,13 +1151,13 @@ class _PeakBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFFF5D68).withValues(alpha: 0.12),
+        color: AppColors.colorFFFF5D68.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
         'Peak ${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}/${date.year} · $count',
         style: const TextStyle(
-          color: Color(0xFFFF5D68),
+          color: AppColors.colorFFFF5D68,
           fontSize: 10,
           fontWeight: FontWeight.w600,
         ),
