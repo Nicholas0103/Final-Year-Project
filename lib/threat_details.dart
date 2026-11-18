@@ -1,13 +1,15 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 import 'app_tooltip.dart';
+import 'badge_progress.dart';
+import 'experience_progress.dart';
 import 'threat_questions.dart';
 import 'alert_date_utils.dart';
-import 'badge_progress.dart';
 
 class BlockUnblockButton extends StatefulWidget {
   final String alertKey;
@@ -441,6 +443,10 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   final Set<String> _expandedSections = {};
   int? _selectedOption;
   bool _hasAnswered = false;
+  late String _quickLearningAttemptId;
+  bool _isSavingQuickLearningXp = false;
+  bool _quickLearningXpSaved = false;
+  Object? _quickLearningXpError;
 
   @override
   void initState() {
@@ -451,6 +457,8 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     );
     _currentQuestion = _eduData.getRandomQuestion();
     _isBlocked = widget.initialBlocked;
+    _quickLearningAttemptId =
+        '${DateTime.now().microsecondsSinceEpoch}_${math.Random().nextInt(1 << 32)}';
   }
 
   Color get _tierColor => AppColors.tierColors[widget.tier - 1];
@@ -1599,6 +1607,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: _cardDecoration(color: color),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: List.generate(
           entries.length,
           (index) => _buildDetailRow(
@@ -1739,7 +1748,12 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
             (index) => _buildQuizOption(index),
           ),
           if (_hasAnswered) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: _buildQuizExperienceStatus(),
+            ),
+            const SizedBox(height: 12),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
@@ -1762,6 +1776,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                   Expanded(
                     child: Text(
                       _currentQuestion.explanation,
+                      textAlign: TextAlign.justify,
                       style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 12,
@@ -1775,6 +1790,90 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
           ],
         ],
       ),
+    );
+  }
+
+  ExperienceAnswerResult get _quickLearningXpResult =>
+      _selectedOption == _currentQuestion.correctIndex
+      ? ExperienceAnswerResult.correct
+      : ExperienceAnswerResult.incorrect;
+
+  Future<void> _saveQuickLearningExperience() async {
+    if (_selectedOption == null || _isSavingQuickLearningXp) return;
+    setState(() {
+      _isSavingQuickLearningXp = true;
+      _quickLearningXpError = null;
+    });
+    try {
+      await ExperienceProgress.recordAnswer(
+        answerId: 'threat-quick-learning:$_quickLearningAttemptId',
+        result: _quickLearningXpResult,
+      );
+      if (!mounted) return;
+      setState(() => _quickLearningXpSaved = true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _quickLearningXpError = error);
+    } finally {
+      if (mounted) setState(() => _isSavingQuickLearningXp = false);
+    }
+  }
+
+  Widget _buildQuizExperienceStatus() {
+    if (_isSavingQuickLearningXp) {
+      return const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 13,
+            height: 13,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          SizedBox(width: 7),
+          Text(
+            'Saving XP…',
+            style: TextStyle(color: Colors.white70, fontSize: 11),
+          ),
+        ],
+      );
+    }
+    if (_quickLearningXpSaved) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(
+          color: AppColors.colorFFFFC857.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(
+            color: AppColors.colorFFFFC857.withValues(alpha: 0.48),
+          ),
+        ),
+        child: Text(
+          '+${ExperienceProgress.pointsFor(_quickLearningXpResult)} XP earned',
+          style: const TextStyle(
+            color: AppColors.colorFFFFC857,
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      );
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_quickLearningXpError != null)
+          Flexible(
+            child: Text(
+              'XP not saved: $_quickLearningXpError',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.orangeAccent, fontSize: 10),
+            ),
+          ),
+        TextButton(
+          onPressed: _saveQuickLearningExperience,
+          child: const Text('Retry XP'),
+        ),
+      ],
     );
   }
 
@@ -1804,6 +1903,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                     _selectedOption = index;
                     _hasAnswered = true;
                   });
+                  await _saveQuickLearningExperience();
                   try {
                     await BadgeProgress.recordQuizAnswer();
                   } catch (error) {

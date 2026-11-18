@@ -9,6 +9,9 @@ import 'app_colors.dart';
 import 'alert_date_utils.dart';
 import 'badge_page.dart';
 import 'settings_page.dart';
+import 'daily_task_progress.dart';
+import 'experience_progress.dart';
+import 'app_tooltip.dart';
 
 class SecurityDashboardApp extends StatelessWidget {
   const SecurityDashboardApp({super.key});
@@ -43,14 +46,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Timer? _homeLoadTimeout;
   int _selectedIndex = 0;
   bool _homeLoadTimedOut = false;
+  late final Future<void> _experienceProgressReady;
+  late Future<void> _dailyTasksReady;
+  late String _dailyTaskDateKey;
 
   @override
   void initState() {
     super.initState();
+    _experienceProgressReady = ExperienceProgress.load();
+    _dailyTaskDateKey = DailyTaskProgress.dateKey(DateTime.now());
+    _dailyTasksReady = DailyTaskProgress.load();
     _alertsStream = _alertsRef.onValue;
     _startHomeLoadTimeout();
     _securityScoreTimer = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted && _selectedIndex == 0) setState(() {});
+      if (!mounted || _selectedIndex != 0) return;
+      final today = DailyTaskProgress.dateKey(DateTime.now());
+      if (_dailyTaskDateKey != today) {
+        setState(() {
+          _dailyTaskDateKey = today;
+          _dailyTasksReady = DailyTaskProgress.load();
+        });
+      } else {
+        setState(() {});
+      }
     });
   }
 
@@ -120,6 +138,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void _onBottomNavTapped(int index) {
     setState(() {
       _selectedIndex = index;
+      final today = DailyTaskProgress.dateKey(DateTime.now());
+      if (index == 0 && _dailyTaskDateKey != today) {
+        _dailyTaskDateKey = today;
+        _dailyTasksReady = DailyTaskProgress.load();
+      }
     });
   }
 
@@ -145,10 +168,156 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('NetAware'),
-        centerTitle: true,
         backgroundColor: AppColors.colorFF0E0E16,
         elevation: 2,
+        leadingWidth: 156,
+        flexibleSpace: SafeArea(
+          child: Center(
+            child: Text(
+              'NetAware',
+              style:
+                  Theme.of(context).appBarTheme.titleTextStyle ??
+                  const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+          ),
+        ),
+        leading: FutureBuilder<void>(
+          future: _experienceProgressReady,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Tooltip(
+                message: 'Unable to load experience: ${snapshot.error}',
+                child: const Icon(
+                  Icons.error_outline_rounded,
+                  color: Colors.redAccent,
+                ),
+              );
+            }
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: EdgeInsets.only(left: 16),
+                  child: SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                ),
+              );
+            }
+            return ValueListenableBuilder<int>(
+              valueListenable: ExperienceProgress.totalXp,
+              builder: (context, xp, child) {
+                final level = ExperienceProgress.levelForXp(xp);
+                final xpIntoLevel = xp % ExperienceProgress.xpPerLevel;
+                final remainingXp = ExperienceProgress.xpPerLevel - xpIntoLevel;
+                return AppTooltip(
+                  message:
+                      'Level $level · $xp total XP · $remainingXp XP to next level',
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 12),
+                      child: Container(
+                        width: 110,
+                        height: 42,
+                        padding: const EdgeInsets.only(
+                          left: 7,
+                          right: 14,
+                          top: 1,
+                          bottom: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.tierColors[0].withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(25),
+                          border: Border.all(
+                            color: AppColors.tierColors[0],
+                            width: 1,
+                          ),
+                        ),
+                        child: Stack(
+                          alignment: Alignment.centerLeft,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(left: 18),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: Text(
+                                      '$xpIntoLevel / ${ExperienceProgress.xpPerLevel}',
+                                      style: const TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 5),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(6),
+                                    child: LinearProgressIndicator(
+                                      value:
+                                          xpIntoLevel /
+                                          ExperienceProgress.xpPerLevel,
+                                      minHeight: 7,
+                                      backgroundColor: AppColors.tierColors[0]
+                                          .withValues(alpha: 0.2),
+                                      valueColor: AlwaysStoppedAnimation(
+                                        AppColors.tierColors[0],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              width: 30,
+                              height: 30,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: Color.alphaBlend(
+                                  AppColors.tierColors[0].withValues(
+                                    alpha: 0.25,
+                                  ),
+                                  AppColors.colorFF17171C,
+                                ),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.tierColors[0],
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 1.5),
+                                child: Text(
+                                  '$level',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        ),
         actions: [
           IconButton(
             tooltip: 'Settings',
@@ -266,171 +435,397 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: StreamBuilder<DatabaseEvent>(
-          stream: _alertsStream,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              _homeLoadTimeout?.cancel();
-              return SizedBox(
-                height: MediaQuery.sizeOf(context).height * 0.6,
-                child: Center(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 14),
+            StreamBuilder<DatabaseEvent>(
+              stream: _alertsStream,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  _homeLoadTimeout?.cancel();
+                  return SizedBox(
+                    height: MediaQuery.sizeOf(context).height * 0.6,
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.error_outline_rounded,
+                            color: Colors.orangeAccent,
+                            size: 32,
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            'Unable to load alerts: ${snapshot.error}',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Colors.white70),
+                          ),
+                          const SizedBox(height: 10),
+                          TextButton.icon(
+                            onPressed: _refreshAlerts,
+                            icon: const Icon(Icons.refresh_rounded),
+                            label: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  if (_homeLoadTimedOut) {
+                    return SizedBox(
+                      height: MediaQuery.sizeOf(context).height * 0.6,
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.cloud_off_rounded,
+                              color: Colors.white54,
+                              size: 32,
+                            ),
+                            const SizedBox(height: 10),
+                            const Text(
+                              'Still waiting for alert data',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Check your connection, then try again.',
+                              style: TextStyle(
+                                color: Colors.white54,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            TextButton.icon(
+                              onPressed: _refreshAlerts,
+                              icon: const Icon(Icons.refresh_rounded),
+                              label: const Text('Retry'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                _homeLoadTimeout?.cancel();
+                final data = snapshot.data?.snapshot.value;
+                final alertList = <Map<String, dynamic>>[];
+                int blockedCount = 0;
+
+                if (data != null && data is Map) {
+                  data.forEach((_, value) {
+                    if (value is Map) {
+                      final item = Map<String, dynamic>.from(
+                        value.map(
+                          (key, fieldValue) =>
+                              MapEntry(key.toString(), fieldValue),
+                        ),
+                      );
+                      alertList.add(item);
+                      if (_isBlocked(item)) blockedCount++;
+                    }
+                  });
+                }
+
+                final now = DateTime.now();
+                final sortedAlerts = alertList.toList()
+                  ..sort((first, second) {
+                    final firstDate = _alertDate(first);
+                    final secondDate = _alertDate(second);
+                    if (firstDate == null) return secondDate == null ? 0 : 1;
+                    if (secondDate == null) return -1;
+                    return secondDate.compareTo(firstDate);
+                  });
+                final recentAlerts = sortedAlerts.where((alert) {
+                  final date = _alertDate(alert);
+                  if (date == null) return false;
+                  final age = now.difference(date);
+                  return !age.isNegative && age <= const Duration(minutes: 10);
+                }).toList();
+
+                var riskPenalty = 0.0;
+                for (final alert in recentAlerts) {
+                  final tier =
+                      int.tryParse(alert['tier']?.toString() ?? '') ?? 1;
+                  final blocked =
+                      _isBlocked(alert) || (alert['blocked'] == true);
+
+                  if (tier == 1) {
+                    if (blocked) {
+                      riskPenalty += 2.0;
+                    } else {
+                      riskPenalty += 4.0;
+                    }
+                  } else if (tier == 2) {
+                    if (blocked) {
+                      riskPenalty += 5.0;
+                    } else {
+                      riskPenalty += 10.0;
+                    }
+                  } else if (tier >= 3) {
+                    if (blocked) {
+                      riskPenalty += 10.0;
+                    } else {
+                      riskPenalty += 21.0;
+                    }
+                  }
+                }
+                final securityScore = (100 - riskPenalty).clamp(0, 100).toInt();
+                final latestAlert = sortedAlerts.isEmpty
+                    ? null
+                    : sortedAlerts.first;
+
+                return Padding(
+                  padding: const EdgeInsets.all(16.0),
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.error_outline_rounded,
-                        color: Colors.orangeAccent,
-                        size: 32,
+                      const Text(
+                        'Network overview',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Your network security at a glance',
+                        style: TextStyle(color: Colors.white60, fontSize: 13),
+                      ),
+                      const SizedBox(height: 18),
+                      _buildSecurityScoreCard(
+                        securityScore,
+                        recentAlerts.length,
+                      ),
+                      const SizedBox(height: 16),
+                      _buildMetricsRow(alertList.length, blockedCount),
+                      const SizedBox(height: 16),
+                      _buildLatestThreatCard(latestAlert),
+                      const SizedBox(height: 16),
+                      _buildDailyTaskCard(),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDailyTaskCard() {
+    return ValueListenableBuilder<DailyTaskStatus>(
+      valueListenable: DailyTaskProgress.status,
+      builder: (context, status, child) {
+        return FutureBuilder<void>(
+          future: _dailyTasksReady,
+          builder: (context, snapshot) {
+            final now = DateTime.now();
+            final timeLeft = DateTime(
+              now.year,
+              now.month,
+              now.day + 1,
+            ).difference(now);
+            final timeLabel =
+                '${timeLeft.inHours}h ${timeLeft.inMinutes.remainder(60)}m left';
+            final summary = status.bonusAwarded
+                ? 'Both tasks done · +500 XP earned'
+                : status.allTasksCompleted
+                ? 'Both tasks done · bonus ready to claim'
+                : '${status.completedTaskCount}/2 complete · finish both for +500 XP';
+
+            return Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFF211F34),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: const Color(0xFF34314F)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF36531D),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.checklist_rounded,
+                          color: Color(0xFF9BE15D),
+                          size: 23,
+                        ),
+                      ),
+                      const SizedBox(width: 11),
+                      const Expanded(
+                        child: Text(
+                          'Daily Task',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
                       Text(
-                        'Unable to load alerts: ${snapshot.error}',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white70),
-                      ),
-                      const SizedBox(height: 10),
-                      TextButton.icon(
-                        onPressed: _refreshAlerts,
-                        icon: const Icon(Icons.refresh_rounded),
-                        label: const Text('Retry'),
+                        timeLabel,
+                        style: const TextStyle(
+                          color: Colors.white60,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
-                ),
-              );
-            }
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              if (_homeLoadTimedOut) {
-                return SizedBox(
-                  height: MediaQuery.sizeOf(context).height * 0.6,
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.cloud_off_rounded,
-                          color: Colors.white54,
-                          size: 32,
-                        ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'Still waiting for alert data',
+                  const SizedBox(height: 14),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final swipeTile = _buildDailyTaskTile(
+                        'Swipe Game',
+                        status.swipeGameCompleted,
+                      );
+                      final quickSpotTile = _buildDailyTaskTile(
+                        'Quick Spot Challenge',
+                        status.quickSpotCompleted,
+                      );
+                      if (constraints.maxWidth < 370) {
+                        return Column(
+                          children: [
+                            swipeTile,
+                            const SizedBox(height: 9),
+                            quickSpotTile,
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          Expanded(child: swipeTile),
+                          const SizedBox(width: 10),
+                          Expanded(child: quickSpotTile),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          summary,
                           style: TextStyle(
-                            color: Colors.white70,
-                            fontWeight: FontWeight.w700,
+                            color: status.bonusAwarded
+                                ? const Color(0xFF9BE15D)
+                                : Colors.white60,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Check your connection, then try again.',
-                          style: TextStyle(color: Colors.white54, fontSize: 12),
+                      ),
+                      if (status.allTasksCompleted && !status.bonusAwarded)
+                        TextButton(
+                          onPressed: _retryDailyBonus,
+                          child: const Text('Retry bonus'),
                         ),
-                        const SizedBox(height: 10),
-                        TextButton.icon(
-                          onPressed: _refreshAlerts,
-                          icon: const Icon(Icons.refresh_rounded),
-                          label: const Text('Retry'),
-                        ),
-                      ],
+                    ],
+                  ),
+                  if (snapshot.hasError) ...[
+                    const SizedBox(height: 5),
+                    Text(
+                      'Could not load daily progress: ${snapshot.error}',
+                      style: const TextStyle(
+                        color: Colors.orangeAccent,
+                        fontSize: 10,
+                      ),
                     ),
-                  ),
-                );
-              }
-              return const Center(child: CircularProgressIndicator());
-            }
-
-            _homeLoadTimeout?.cancel();
-            final data = snapshot.data?.snapshot.value;
-            final alertList = <Map<String, dynamic>>[];
-            int blockedCount = 0;
-
-            if (data != null && data is Map) {
-              data.forEach((_, value) {
-                if (value is Map) {
-                  final item = Map<String, dynamic>.from(
-                    value.map(
-                      (key, fieldValue) => MapEntry(key.toString(), fieldValue),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () {
+                          setState(() {
+                            _dailyTasksReady = DailyTaskProgress.load();
+                          });
+                        },
+                        child: const Text('Retry loading'),
+                      ),
                     ),
-                  );
-                  alertList.add(item);
-                  if (_isBlocked(item)) blockedCount++;
-                }
-              });
-            }
-
-            final now = DateTime.now();
-            final sortedAlerts = alertList.toList()
-              ..sort((first, second) {
-                final firstDate = _alertDate(first);
-                final secondDate = _alertDate(second);
-                if (firstDate == null) return secondDate == null ? 0 : 1;
-                if (secondDate == null) return -1;
-                return secondDate.compareTo(firstDate);
-              });
-            final recentAlerts = sortedAlerts.where((alert) {
-              final date = _alertDate(alert);
-              if (date == null) return false;
-              final age = now.difference(date);
-              return !age.isNegative && age <= const Duration(minutes: 10);
-            }).toList();
-
-            var riskPenalty = 0.0;
-            for (final alert in recentAlerts) {
-              final tier = int.tryParse(alert['tier']?.toString() ?? '') ?? 1;
-              final blocked = _isBlocked(alert) || (alert['blocked'] == true);
-
-              if (tier == 1) {
-                if (blocked) {
-                  riskPenalty += 2.0;
-                } else {
-                  riskPenalty += 4.0;
-                }
-              } else if (tier == 2) {
-                if (blocked) {
-                  riskPenalty += 5.0;
-                } else {
-                  riskPenalty += 10.0;
-                }
-              } else if (tier >= 3) {
-                if (blocked) {
-                  riskPenalty += 10.0;
-                } else {
-                  riskPenalty += 21.0;
-                }
-              }
-            }
-            final securityScore = (100 - riskPenalty).clamp(0, 100).toInt();
-            final latestAlert = sortedAlerts.isEmpty
-                ? null
-                : sortedAlerts.first;
-
-            return Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Network overview',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Your network security at a glance',
-                    style: TextStyle(color: Colors.white60, fontSize: 13),
-                  ),
-                  const SizedBox(height: 18),
-                  _buildSecurityScoreCard(securityScore, recentAlerts.length),
-                  const SizedBox(height: 16),
-                  _buildMetricsRow(alertList.length, blockedCount),
-                  const SizedBox(height: 16),
-                  _buildLatestThreatCard(latestAlert),
+                  ],
                 ],
               ),
             );
           },
+        );
+      },
+    );
+  }
+
+  Widget _buildDailyTaskTile(String title, bool completed) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(13),
+        onTap: () => _onBottomNavTapped(3),
+        child: Ink(
+          height: 54,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFF351638),
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: const Color(0xFFB32CA6), width: 1.4),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Icon(
+                completed
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                color: completed ? const Color(0xFF9BE15D) : Colors.white54,
+                size: 27,
+              ),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  Future<void> _retryDailyBonus() async {
+    try {
+      await DailyTaskProgress.retryBonus();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not claim the daily bonus: $error'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   Widget _buildSecurityScoreCard(int score, int recentAlertCount) {

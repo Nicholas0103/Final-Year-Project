@@ -1,7 +1,12 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_modern_animated_loader/flutter_animated_loader.dart';
+
+import 'daily_task_progress.dart';
+import 'experience_progress.dart';
 import 'swipe_game_progress.dart';
 import 'app_colors.dart';
+import 'app_tooltip.dart';
 
 class SwipeSafetyGame extends StatefulWidget {
   const SwipeSafetyGame({super.key});
@@ -272,12 +277,27 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
   bool _isAnswerCorrect = false;
   bool _isSavingAnswer = false;
   bool _answerSaved = false;
+  bool _experienceSaved = false;
   bool? _selectedSuspicious;
   Object? _saveError;
+  late String _roundId;
 
   static final _safeColor = AppColors.tierColors[0];
   static final _suspiciousColor = AppColors.tierColors[2];
   static final _highlightColor = AppColors.tierColors[1];
+
+  @override
+  void initState() {
+    super.initState();
+    _roundId = _newRoundId();
+  }
+
+  String _newRoundId() =>
+      '${DateTime.now().microsecondsSinceEpoch}_${math.Random().nextInt(1 << 32)}';
+
+  ExperienceAnswerResult get _experienceResult => _isAnswerCorrect
+      ? ExperienceAnswerResult.correct
+      : ExperienceAnswerResult.incorrect;
 
   Color get _decisionColor {
     if (_answerRevealed) {
@@ -312,12 +332,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
 
     setState(() => _isSavingAnswer = true);
     try {
-      await SwipeGameProgress.recordAnswer(correct: isCorrect);
-      if (!mounted) return;
-      setState(() {
-        _answerSaved = true;
-        _saveError = null;
-      });
+      await _saveAnswerProgress();
     } catch (error) {
       if (!mounted) return;
       setState(() => _saveError = error);
@@ -330,6 +345,23 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
         });
       }
     }
+  }
+
+  Future<void> _saveAnswerProgress() async {
+    if (!_answerSaved) {
+      await SwipeGameProgress.recordAnswer(correct: _isAnswerCorrect);
+      if (!mounted) return;
+      setState(() => _answerSaved = true);
+    }
+    if (!_experienceSaved) {
+      await ExperienceProgress.recordAnswer(
+        answerId: 'swipe:$_roundId:$_currentIndex',
+        result: _experienceResult,
+      );
+      if (!mounted) return;
+      setState(() => _experienceSaved = true);
+    }
+    if (mounted) setState(() => _saveError = null);
   }
 
   void _handleDragUpdate(DragUpdateDetails details) {
@@ -356,20 +388,25 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       _isSubmitting = false;
       _answerRevealed = false;
       _selectedSuspicious = null;
+      _answerSaved = false;
+      _experienceSaved = false;
       _saveError = null;
+      _roundId = _newRoundId();
     });
   }
 
   Future<void> _retrySave() async {
-    if (_isSavingAnswer || _answerSaved || _selectedSuspicious == null) return;
-    setState(() => _isSavingAnswer = true);
+    if (_isSavingAnswer ||
+        (_answerSaved && _experienceSaved) ||
+        _selectedSuspicious == null) {
+      return;
+    }
+    setState(() {
+      _isSavingAnswer = true;
+      _saveError = null;
+    });
     try {
-      await SwipeGameProgress.recordAnswer(correct: _isAnswerCorrect);
-      if (!mounted) return;
-      setState(() {
-        _answerSaved = true;
-        _saveError = null;
-      });
+      await _saveAnswerProgress();
     } catch (error) {
       if (!mounted) return;
       setState(() => _saveError = error);
@@ -378,8 +415,14 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
     }
   }
 
-  void _advance() {
-    if (_isSavingAnswer || !_answerRevealed) return;
+  Future<void> _advance() async {
+    if (_isSavingAnswer ||
+        !_answerRevealed ||
+        !_answerSaved ||
+        !_experienceSaved) {
+      return;
+    }
+    final completedRound = _currentIndex + 1 == _scenarios.length;
     setState(() {
       _answers.add(_isAnswerCorrect);
       _currentIndex++;
@@ -387,8 +430,25 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       _answerRevealed = false;
       _selectedSuspicious = null;
       _answerSaved = false;
+      _experienceSaved = false;
       _saveError = null;
     });
+    if (completedRound) {
+      try {
+        await DailyTaskProgress.completeSwipeGame();
+      } catch (error) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Your game is complete, but daily task progress could not be saved: $error',
+            ),
+            backgroundColor: AppColors.colorFF303038,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -397,8 +457,8 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
     final isComplete = _currentIndex >= _scenarios.length;
 
     // Checking Answer
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: screenSize.height * 0.96),
+    return SizedBox(
+      height: screenSize.height * 0.96,
       child: Container(
         decoration: const BoxDecoration(
           color: AppColors.colorFF17171C,
@@ -408,29 +468,31 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
-            child: Column(
-              children: [
-                Container(
-                  width: 42,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: Colors.white30,
-                    borderRadius: BorderRadius.circular(5),
+            child: SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 42,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: Colors.white30,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                _buildHeader(),
-                const SizedBox(height: 12),
-                if (isComplete)
-                  Expanded(child: _buildCompletion())
-                else ...[
-                  _buildProgress(),
+                  const SizedBox(height: 16),
+                  _buildHeader(),
                   const SizedBox(height: 12),
-                  Expanded(
-                    child: LayoutBuilder(
+                  if (isComplete)
+                    _buildCompletion()
+                  else ...[
+                    _buildProgress(),
+                    const SizedBox(height: 12),
+                    LayoutBuilder(
                       builder: (context, constraints) {
                         final cardHeight = math
-                            .min(constraints.maxHeight, 450.0)
+                            .min(screenSize.height * 0.62, 560.0)
                             .toDouble();
                         final cardWidth = math
                             .min(constraints.maxWidth, cardHeight * 0.78)
@@ -447,39 +509,38 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                         );
                       },
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    height: 190,
-                    child: Padding(
+                    const SizedBox(height: 20),
+                    Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 5),
                       child: Center(
                         child: _answerRevealed
                             ? _buildAnswerFeedback()
                             : _isSubmitting
-                            ? const Row(
+                            ? Row(
+                                mainAxisSize: MainAxisSize.min,
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
+                                  FlutterAnimatedLoader.staggerWave(
+                                    color: AppColors.tierColors[1],
+                                    size: 32,
                                   ),
-                                  SizedBox(width: 10),
+                                  const SizedBox(width: 10),
                                   Text(
                                     'Checking your answer…',
-                                    style: TextStyle(color: Colors.white70),
+                                    style: TextStyle(
+                                      color: AppColors.colorFF9B9B9E.withValues(
+                                        alpha: 0.8,
+                                      ),
+                                    ),
                                   ),
                                 ],
                               )
                             : _buildActions(),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -1247,6 +1308,37 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
+                  const Spacer(),
+                  if (_experienceSaved)
+                    AppTooltip(
+                      message:
+                          '${ExperienceProgress.pointsFor(_experienceResult)} XP earned',
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.colorFFFFC857.withValues(
+                            alpha: 0.14,
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.colorFFFFC857.withValues(
+                              alpha: 0.48,
+                            ),
+                          ),
+                        ),
+                        child: Text(
+                          '+${ExperienceProgress.pointsFor(_experienceResult)} XP',
+                          style: const TextStyle(
+                            color: AppColors.colorFFFFC857,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
               const SizedBox(height: 15),
@@ -1276,7 +1368,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Could not save your score: $_saveError',
+                        'Could not save your answer or XP: $_saveError',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -1315,7 +1407,9 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
             ),
           ),
           child: ElevatedButton(
-            onPressed: _isSavingAnswer ? null : _advance,
+            onPressed: _isSavingAnswer || !_answerSaved || !_experienceSaved
+                ? null
+                : _advance,
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.transparent,
               shadowColor: Colors.transparent,

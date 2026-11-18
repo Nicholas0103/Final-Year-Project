@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_colors.dart';
 import 'badge_progress.dart';
+import 'daily_task_progress.dart';
+import 'experience_progress.dart';
 import 'swipe_game.dart';
 import 'threat_questions.dart';
 
@@ -201,22 +203,25 @@ class _ThreatLibraryLauncher extends StatelessWidget {
       child: Ink(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.colorFF31345C, AppColors.colorFF202B43],
+            colors: [
+              AppColors.colorFFC68CFF.withValues(alpha: 0.3),
+              AppColors.colorFFC68CFF.withValues(alpha: 0.15),
+            ],
           ),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: AppColors.colorFF9AA7FF.withValues(alpha: 0.4),
+            color: AppColors.colorFFC68CFF.withValues(alpha: 0.4),
           ),
-          boxShadow: [
+          /*boxShadow: [
             BoxShadow(
-              color: AppColors.colorFF7189F4.withValues(alpha: 0.12),
-              blurRadius: 18,
+              color: AppColors.colorFFC68CFF.withValues(alpha: 0.10),
+              blurRadius: 10,
               offset: const Offset(0, 7),
             ),
-          ],
+          ],*/
         ),
         child: Row(
           children: [
@@ -224,12 +229,12 @@ class _ThreatLibraryLauncher extends StatelessWidget {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                color: AppColors.colorFF9AA7FF.withValues(alpha: 0.16),
+                color: AppColors.colorFFC68CFF.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Icon(
                 Icons.menu_book_rounded,
-                color: AppColors.colorFFB9C3FF,
+                color: AppColors.colorFFC68CFF,
                 size: 24,
               ),
             ),
@@ -346,11 +351,7 @@ class _QuickSpotChallengeLauncherState
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.colorFF31345C, AppColors.colorFF202B43],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: AppColors.colorFF151A25,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: AppColors.colorFF9AA7FF.withValues(alpha: 0.55),
@@ -362,61 +363,77 @@ class _QuickSpotChallengeLauncherState
         child: Column(
           children: [
             InkWell(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: _isExpanded
+                  ? const BorderRadius.vertical(top: Radius.circular(20))
+                  : BorderRadius.circular(20),
               onTap: () => setState(() => _isExpanded = !_isExpanded),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 15,
+              child: Ink(
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppColors.colorFF31345C, AppColors.colorFF202B43],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: _isExpanded
+                      ? const BorderRadius.vertical(top: Radius.circular(20))
+                      : BorderRadius.circular(20),
                 ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: AppColors.colorFF9AA7FF.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.visibility_rounded,
-                        color: AppColors.colorFFB9C3FF,
-                        size: 24,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Quick spot challenge',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                            ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 15,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: AppColors.colorFF9AA7FF.withValues(
+                            alpha: 0.16,
                           ),
-                          SizedBox(height: 3),
-                          Text(
-                            'Practice spotting threats in 3 questions',
-                            style: TextStyle(
-                              color: Colors.white60,
-                              fontSize: 11,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(
+                          Icons.visibility_rounded,
+                          color: AppColors.colorFFB9C3FF,
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Quick spot challenge',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
-                          ),
-                        ],
+                            SizedBox(height: 3),
+                            Text(
+                              'Practice spotting threats in 3 questions',
+                              style: TextStyle(
+                                color: Colors.white60,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    AnimatedRotation(
-                      turns: _isExpanded ? -0.25 : 0,
-                      duration: const Duration(milliseconds: 180),
-                      child: const Icon(
-                        Icons.chevron_left_rounded,
-                        color: AppColors.colorFFB9C3FF,
-                        size: 22,
+                      AnimatedRotation(
+                        turns: _isExpanded ? -0.25 : 0,
+                        duration: const Duration(milliseconds: 180),
+                        child: const Icon(
+                          Icons.chevron_left_rounded,
+                          color: AppColors.colorFFB9C3FF,
+                          size: 22,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -967,6 +984,22 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
       if (saved != null) {
         final decoded = jsonDecode(saved);
         if (decoded is Map<String, dynamic> && _restoreSavedState(decoded)) {
+          if (_dailyComplete) {
+            try {
+              await DailyTaskProgress.completeQuickSpotChallenge();
+            } catch (error) {
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Your challenge is complete, but daily task progress could not be saved: $error',
+                    ),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              }
+            }
+          }
           if (mounted) setState(() => _isLoading = false);
           return;
         }
@@ -1107,11 +1140,18 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
   Future<void> _selectDailyAnswer(int answerIndex) async {
     if (_isSaving || _dailyAnswers[_dailyIndex] != null) return;
     final answers = List<int?>.of(_dailyAnswers)..[_dailyIndex] = answerIndex;
+    final result = _experienceResultFor(
+      _choicesAt(_dailyIndex)[answerIndex].level,
+    );
     setState(() {
       _isSaving = true;
       _error = null;
     });
     try {
+      await ExperienceProgress.recordAnswer(
+        answerId: 'quickspot:daily:$_today:$_dailyIndex',
+        result: result,
+      );
       await _writeDailyState(
         selectedIndices: _questionIndices,
         choiceOrders: _choiceOrders,
@@ -1128,7 +1168,8 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
       if (!mounted) return;
       setState(() {
         _isSaving = false;
-        _error = 'Your answer was not saved. Please try again. ($error)';
+        _error =
+            'Your answer or XP could not be saved. Please try again. ($error)';
       });
     }
   }
@@ -1152,6 +1193,9 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
         currentIndex: nextIndex,
         completed: completed,
       );
+      if (completed) {
+        await DailyTaskProgress.completeQuickSpotChallenge();
+      }
       if (!mounted) return;
       setState(() {
         _dailyIndex = nextIndex;
@@ -1179,10 +1223,49 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
     });
   }
 
-  void _selectReplayAnswer(int answerIndex) {
-    if (_replayAnswer != null) return;
-    setState(() => _replayAnswer = answerIndex);
+  Future<void> _selectReplayAnswer(int answerIndex) async {
+    if (_isSaving || _replayAnswer != null) return;
+    final completionId = _replayCompletionId;
+    if (completionId == null) {
+      setState(() {
+        _error = 'Could not identify this review. Please restart it.';
+      });
+      return;
+    }
+
+    final result = _experienceResultFor(
+      _choicesAt(_replayIndex)[answerIndex].level,
+    );
+    setState(() {
+      _isSaving = true;
+      _error = null;
+    });
+    try {
+      await ExperienceProgress.recordAnswer(
+        answerId: 'quickspot:review:$completionId:$_replayIndex',
+        result: result,
+      );
+      if (!mounted) return;
+      setState(() {
+        _replayAnswer = answerIndex;
+        _isSaving = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isSaving = false;
+        _error =
+            'Your answer or XP could not be saved. Please try again. ($error)';
+      });
+    }
   }
+
+  ExperienceAnswerResult _experienceResultFor(QuickSpotAnswerLevel level) =>
+      switch (level) {
+        QuickSpotAnswerLevel.correct => ExperienceAnswerResult.correct,
+        QuickSpotAnswerLevel.partial => ExperienceAnswerResult.partial,
+        QuickSpotAnswerLevel.incorrect => ExperienceAnswerResult.incorrect,
+      };
 
   Future<void> _nextReplayQuestion() async {
     if (_isSaving || _replayAnswer == null) return;
@@ -1561,6 +1644,18 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 5),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      '+${ExperienceProgress.pointsFor(_experienceResultFor(selectedLevel))} XP earned',
+                      style: const TextStyle(
+                        color: AppColors.colorFFFFC857,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 9),
                     child: Divider(height: 1, color: Colors.white24),
@@ -1775,6 +1870,7 @@ class _QuickSpotActionButton extends StatelessWidget {
 
 class _ThreatLesson {
   const _ThreatLesson({
+    required this.id,
     required this.title,
     required this.icon,
     required this.summary,
@@ -1785,6 +1881,7 @@ class _ThreatLesson {
     required this.platformNote,
   });
 
+  final String id;
   final String title;
   final IconData icon;
   final String summary;
@@ -1798,6 +1895,7 @@ class _ThreatLesson {
 const _threatLessonsByTier = <int, List<_ThreatLesson>>{
   1: [
     _ThreatLesson(
+      id: 'device-scanning',
       title: 'Device Scanning',
       icon: Icons.devices_rounded,
       summary: 'Someone is looking for active devices on a network.',
@@ -1813,6 +1911,7 @@ const _threatLessonsByTier = <int, List<_ThreatLesson>>{
           'The project treats device discovery as a lower-severity Tier 1 signal for monitoring. The exact Snort rule and response depend on the configured rules.',
     ),
     _ThreatLesson(
+      id: 'port-scanning',
       title: 'Port Scanning',
       icon: Icons.settings_ethernet_rounded,
       summary: 'Repeated checks look for network services that may be exposed.',
@@ -1830,6 +1929,7 @@ const _threatLessonsByTier = <int, List<_ThreatLesson>>{
   ],
   2: [
     _ThreatLesson(
+      id: 'phishing-scam-link',
       title: 'Phishing Scam Link',
       icon: Icons.link_rounded,
       summary:
@@ -1846,6 +1946,7 @@ const _threatLessonsByTier = <int, List<_ThreatLesson>>{
           'The project’s current learning classification groups phishing-link alerts with Tier 2 social-engineering threats. Detection depends on configured rules and data.',
     ),
     _ThreatLesson(
+      id: 'text-based-scam',
       title: 'Text-Based Scam',
       icon: Icons.sms_rounded,
       summary:
@@ -1864,6 +1965,7 @@ const _threatLessonsByTier = <int, List<_ThreatLesson>>{
   ],
   3: [
     _ThreatLesson(
+      id: 'dos-attack',
       title: 'DoS Attack',
       icon: Icons.speed_rounded,
       summary: 'A flood of traffic can make a service slow or unavailable.',
@@ -1879,6 +1981,7 @@ const _threatLessonsByTier = <int, List<_ThreatLesson>>{
           'The project’s training material treats severe flood events as Tier 3 and may apply IPS blocking. A blocked alert means the configured control reported a block; it is not a guarantee that all traffic was stopped.',
     ),
     _ThreatLesson(
+      id: 'password-guessing-attack',
       title: 'Password Guessing Attack',
       icon: Icons.password_rounded,
       summary: 'Repeated sign-in attempts try to guess or reuse a password.',
@@ -1904,22 +2007,117 @@ class _ThreatLearningLibrary extends StatefulWidget {
 }
 
 class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
+  static const _learnedLessonsKey = 'learned_threat_lessons_v1';
+
   int? _selectedTier;
   _ThreatLesson? _selectedLesson;
+  final Set<String> _learnedLessonIds = {};
+  bool _isLoadingLearnedLessons = true;
+  bool _isSavingLearnedLesson = false;
+  Object? _loadError;
+  Object? _saveError;
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreLearnedLessons();
+  }
+
+  Future<void> _restoreLearnedLessons() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final saved = preferences.getString(_learnedLessonsKey);
+      final learnedIds = <String>{};
+      if (saved != null) {
+        final decoded = jsonDecode(saved);
+        if (decoded is! List || decoded.any((value) => value is! String)) {
+          throw const FormatException(
+            'Saved threat lesson progress has an invalid format.',
+          );
+        }
+        final knownIds = _threatLessonsByTier.values
+            .expand((lessons) => lessons)
+            .map((lesson) => lesson.id)
+            .toSet();
+        learnedIds.addAll(decoded.cast<String>().where(knownIds.contains));
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _learnedLessonIds
+          ..clear()
+          ..addAll(learnedIds);
+        _isLoadingLearnedLessons = false;
+        _loadError = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingLearnedLessons = false;
+        _loadError = error;
+      });
+    }
+  }
+
+  Future<void> _retryLoadLearnedLessons() async {
+    setState(() {
+      _isLoadingLearnedLessons = true;
+      _loadError = null;
+    });
+    await _restoreLearnedLessons();
+  }
+
+  Future<void> _markLessonLearned(_ThreatLesson lesson) async {
+    if (_isSavingLearnedLesson) return;
+    final updatedIds = {..._learnedLessonIds, lesson.id};
+    setState(() {
+      _isSavingLearnedLesson = true;
+      _saveError = null;
+    });
+
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final saved = await preferences.setString(
+        _learnedLessonsKey,
+        jsonEncode(updatedIds.toList()),
+      );
+      if (!saved) {
+        throw StateError('Could not save threat lesson progress.');
+      }
+      if (!mounted) return;
+      setState(() {
+        _learnedLessonIds
+          ..clear()
+          ..addAll(updatedIds);
+        _selectedLesson = null;
+        _isSavingLearnedLesson = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isSavingLearnedLesson = false;
+        _saveError = error;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final tier = _selectedTier;
     final lesson = _selectedLesson;
-    final tierColor = tier == null ? null : AppColors.tierColors[tier - 1];
+    final subtitle = lesson != null
+        ? 'Tier $tier · lesson details'
+        : tier == null
+        ? 'Choose a tier to start'
+        : 'Tier $tier · choose a threat';
 
     return SafeArea(
       top: false,
       child: FractionallySizedBox(
-        heightFactor: 0.88,
+        heightFactor: 0.9,
         child: Container(
           decoration: const BoxDecoration(
-            color: AppColors.colorFF171A24,
+            color: AppColors.colorFF1F1E31,
             borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
           ),
           child: Column(
@@ -1934,7 +2132,7 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 14, 12, 12),
+                padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
                 child: Row(
                   children: [
                     if (tier != null)
@@ -1946,33 +2144,51 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
                           } else {
                             _selectedTier = null;
                           }
+                          _saveError = null;
                         }),
                         icon: const Icon(Icons.arrow_back_rounded),
                       ),
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: AppColors.colorFFC68CFF.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: const Icon(
+                        Icons.menu_book_rounded,
+                        color: AppColors.colorFFC68CFF,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 11),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            lesson?.title ??
-                                (tier == null
-                                    ? 'Threat learning library'
-                                    : 'Tier $tier threats'),
+                            'THREAT LIBRARY',
                             style: const TextStyle(
-                              fontSize: 19,
+                              color: AppColors.colorFFC68CFF,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                          Text(
+                            'Threat Lessons',
+                            style: const TextStyle(
+                              fontSize: 18,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          const SizedBox(height: 3),
-                          Text(
-                            lesson == null
-                                ? 'Explore common alerts and safe responses'
-                                : 'Learn the signs and what to do',
+                          /*Text(
+                            subtitle,
                             style: const TextStyle(
                               color: Colors.white54,
-                              fontSize: 12,
+                              fontSize: 11,
                             ),
-                          ),
+                          ),*/
                         ],
                       ),
                     ),
@@ -1987,12 +2203,8 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
               const Divider(height: 1, color: Colors.white12),
               Expanded(
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 180),
-                  child: lesson != null
-                      ? _buildLessonDetail(lesson, tierColor!)
-                      : tier != null
-                      ? _buildTierLessons(tier, tierColor!)
-                      : _buildTierList(),
+                  duration: const Duration(milliseconds: 220),
+                  child: _buildLibraryContent(tier, lesson),
                 ),
               ),
             ],
@@ -2002,21 +2214,73 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
     );
   }
 
+  Widget _buildLibraryContent(int? tier, _ThreatLesson? lesson) {
+    if (_isLoadingLearnedLessons) {
+      return const Center(
+        key: ValueKey('threat-lessons-loading'),
+        child: CircularProgressIndicator(color: AppColors.colorFFB9C3FF),
+      );
+    }
+    if (_loadError != null) {
+      return Center(
+        key: const ValueKey('threat-lessons-load-error'),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.error_outline_rounded,
+                color: AppColors.colorFFFFB547,
+                size: 30,
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Could not load your lesson progress.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '$_loadError',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white54, fontSize: 11),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: _retryLoadLearnedLessons,
+                child: const Text('Try again'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (lesson != null) {
+      return _buildLessonDetail(lesson, AppColors.tierColors[tier! - 1]);
+    }
+    if (tier != null) {
+      return _buildTierLessons(tier, AppColors.tierColors[tier - 1]);
+    }
+    return _buildTierList();
+  }
+
   Widget _buildTierList() => ListView(
     key: const ValueKey('tier-list'),
     padding: const EdgeInsets.all(16),
     children: [
       const Text(
-        'Start with a tier',
-        style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w700),
+        'Choose a tier',
+        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
       ),
-      const SizedBox(height: 10),
-      for (var tier = 1; tier <= 3; tier++)
-        _TierLearningCard(
-          tier: tier,
-          lessons: _threatLessonsByTier[tier]!,
-          onTap: () => setState(() => _selectedTier = tier),
-        ),
+      const SizedBox(height: 4),
+      const Text(
+        'Learn about threats and track what you have covered.',
+        style: TextStyle(color: Colors.white60, fontSize: 12),
+      ),
+      const SizedBox(height: 14),
+      for (var tier = 1; tier <= 3; tier++) _buildTierCard(tier),
       const SizedBox(height: 4),
       Container(
         padding: const EdgeInsets.all(13),
@@ -2032,7 +2296,8 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
             SizedBox(width: 9),
             Expanded(
               child: Text(
-                'These six lessons cover the current project examples. Snort can also generate alerts from other configured rules. Tier names and responses are determined by the active rules and project configuration.',
+                'Some lessons cover the current project examples. Snort can also generate alerts from other configured rules. Tier names and responses are determined by the active rules and project configuration.',
+                textAlign: TextAlign.justify,
                 style: TextStyle(
                   color: Colors.white60,
                   fontSize: 11,
@@ -2046,59 +2311,86 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
     ],
   );
 
+  Widget _buildTierCard(int tier) {
+    final lessons = _threatLessonsByTier[tier]!;
+    final completedCount = lessons
+        .where((lesson) => _learnedLessonIds.contains(lesson.id))
+        .length;
+    return _TierLearningCard(
+      key: ValueKey('threat-tier-$tier'),
+      tier: tier,
+      lessons: lessons,
+      completedCount: completedCount,
+      onTap: () => setState(() => _selectedTier = tier),
+    );
+  }
+
   Widget _buildTierLessons(int tier, Color color) {
     final lessons = _threatLessonsByTier[tier]!;
+    final learnedCount = lessons
+        .where((lesson) => _learnedLessonIds.contains(lesson.id))
+        .length;
+    final progress = learnedCount / lessons.length;
     return ListView(
       key: ValueKey('tier-$tier'),
       padding: const EdgeInsets.all(16),
       children: [
-        Text(
-          tier == 1
-              ? 'Lower-severity activity to notice and monitor.'
-              : tier == 2
-              ? 'Suspicious activity that deserves careful attention.'
-              : 'Higher-impact activity that may need an immediate response.',
+        /*Text(
+          _tierDescription(tier),
           style: const TextStyle(color: Colors.white60, height: 1.4),
+        ),*/
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(13),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: color.withValues(alpha: 0.25)),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$learnedCount of ${lessons.length} lessons learned',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 6,
+                        backgroundColor: Colors.white12,
+                        valueColor: AlwaysStoppedAnimation<Color>(color),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              _LessonProgressPill(
+                text: '${(progress * 100).round()}%',
+                color: color,
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 14),
         for (final lesson in lessons)
-          Card(
-            color: AppColors.colorFF222633,
-            margin: const EdgeInsets.only(bottom: 9),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: color.withValues(alpha: 0.2)),
-            ),
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 7,
-              ),
-              leading: CircleAvatar(
-                backgroundColor: color.withValues(alpha: 0.13),
-                child: Icon(lesson.icon, color: color, size: 21),
-              ),
-              title: Text(
-                lesson.title,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  lesson.summary,
-                  style: const TextStyle(
-                    color: Colors.white60,
-                    fontSize: 12,
-                    height: 1.35,
-                  ),
-                ),
-              ),
-              trailing: const Icon(
-                Icons.chevron_right_rounded,
-                color: Colors.white54,
-              ),
-              onTap: () => setState(() => _selectedLesson = lesson),
-            ),
+          _ThreatLessonCard(
+            key: ValueKey('threat-lesson-${lesson.id}'),
+            lesson: lesson,
+            isLearned: _learnedLessonIds.contains(lesson.id),
+            onTap: () => setState(() {
+              _selectedLesson = lesson;
+              _saveError = null;
+            }),
           ),
         const SizedBox(height: 5),
         Text(
@@ -2113,126 +2405,409 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
     );
   }
 
-  Widget _buildLessonDetail(_ThreatLesson lesson, Color color) => ListView(
-    key: ValueKey(lesson.title),
-    padding: const EdgeInsets.all(16),
-    children: [
-      Container(
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.09),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color.withValues(alpha: 0.24)),
-        ),
-        child: Row(
-          children: [
-            Icon(lesson.icon, color: color, size: 27),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Text(
-                lesson.summary,
+  Widget _buildLessonDetail(_ThreatLesson lesson, Color color) {
+    final isLearned = _learnedLessonIds.contains(lesson.id);
+    return ListView(
+      key: ValueKey('lesson-${lesson.id}'),
+      padding: const EdgeInsets.all(16),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                color.withValues(alpha: 0.24),
+                color.withValues(alpha: 0.06),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: color.withValues(alpha: 0.5)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(lesson.icon, color: color, size: 24),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      'TIER ${_selectedTier ?? ''}',
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ),
+                  if (isLearned)
+                    _LessonProgressPill(
+                      text: 'LEARNED',
+                      color: AppColors.colorFF70C943,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                lesson.title,
                 style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  height: 1.4,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 5),
+              Text(
+                lesson.summary,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-      const SizedBox(height: 15),
-      _ThreatLessonSection(
-        title: 'What it is',
-        icon: Icons.help_outline_rounded,
-        color: color,
-        content: lesson.whatItIs,
-      ),
-      _ThreatLessonSection(
-        title: 'How to recognize it',
-        icon: Icons.visibility_rounded,
-        color: color,
-        content: lesson.howToRecognize,
-      ),
-      _ThreatLessonSection(
-        title: 'Why it matters',
-        icon: Icons.lightbulb_outline_rounded,
-        color: color,
-        content: lesson.whyItMatters,
-      ),
-      _ThreatLessonSection(
-        title: 'Safer response',
-        icon: Icons.shield_outlined,
-        color: color,
-        content: lesson.safeResponse,
-      ),
-      _ThreatLessonSection(
-        title: 'In this platform',
-        icon: Icons.radar_rounded,
-        color: color,
-        content: lesson.platformNote,
-      ),
-    ],
-  );
+        const SizedBox(height: 15),
+        _ThreatLessonSection(
+          title: 'What it is',
+          icon: Icons.help_outline_rounded,
+          color: color,
+          content: lesson.whatItIs,
+        ),
+        _ThreatLessonSection(
+          title: 'How to recognize it',
+          icon: Icons.visibility_rounded,
+          color: color,
+          content: lesson.howToRecognize,
+        ),
+        _ThreatLessonSection(
+          title: 'Why it matters',
+          icon: Icons.lightbulb_outline_rounded,
+          color: color,
+          content: lesson.whyItMatters,
+        ),
+        _ThreatLessonSection(
+          title: 'Safer response',
+          icon: Icons.shield_outlined,
+          color: color,
+          content: lesson.safeResponse,
+        ),
+        _ThreatLessonSection(
+          title: 'In this platform',
+          icon: Icons.radar_rounded,
+          color: color,
+          content: lesson.platformNote,
+        ),
+        if (_saveError != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            'Could not save progress: $_saveError',
+            style: const TextStyle(
+              color: AppColors.colorFFFFB547,
+              fontSize: 12,
+            ),
+          ),
+        ],
+        const SizedBox(height: 8),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            key: ValueKey('learned-button-${lesson.id}'),
+            onPressed: _isSavingLearnedLesson
+                ? null
+                : isLearned
+                ? () => setState(() {
+                    _selectedLesson = null;
+                    _saveError = null;
+                  })
+                : () => _markLessonLearned(lesson),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.colorFF70C943,
+              foregroundColor: AppColors.colorFF171A24,
+              disabledBackgroundColor: AppColors.colorFF70C943.withValues(
+                alpha: 0.6,
+              ),
+              minimumSize: const Size.fromHeight(52),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            icon: _isSavingLearnedLesson
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.colorFF171A24,
+                    ),
+                  )
+                : Icon(
+                    isLearned ? Icons.check_rounded : Icons.school_rounded,
+                    size: 19,
+                  ),
+            label: Text(
+              _isSavingLearnedLesson
+                  ? 'Saving progress...'
+                  : isLearned
+                  ? 'Learned · back to threats'
+                  : 'I learned this',
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
 }
 
 class _TierLearningCard extends StatelessWidget {
   const _TierLearningCard({
+    super.key,
     required this.tier,
     required this.lessons,
+    required this.completedCount,
     required this.onTap,
   });
 
   final int tier;
   final List<_ThreatLesson> lessons;
+  final int completedCount;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final color = AppColors.tierColors[tier - 1];
-    return Card(
-      color: AppColors.colorFF222633,
-      margin: const EdgeInsets.only(bottom: 10),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: color.withValues(alpha: 0.3)),
-      ),
-      child: ListTile(
-        onTap: onTap,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        leading: Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(13),
-          ),
-          child: Icon(Icons.layers_rounded, color: color),
-        ),
-        title: Text(
-          'Tier $tier',
-          style: TextStyle(color: color, fontWeight: FontWeight.w800),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            '${lessons.length} lessons · ${lessons.map((lesson) => lesson.title).join(', ')}',
-            style: const TextStyle(
-              color: Colors.white60,
-              fontSize: 11,
-              height: 1.35,
+    final progress = lessons.isEmpty ? 0.0 : completedCount / lessons.length;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(19),
+        child: InkWell(
+          key: key,
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(19),
+          child: Ink(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.lerp(AppColors.colorFF202033, color, 0.24)!,
+                  AppColors.colorFF202033,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(25),
+              border: Border.all(color: color.withValues(alpha: 0.85)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(Icons.layers_rounded, color: color, size: 21),
+                    ),
+                    const Spacer(),
+                    _LessonProgressPill(
+                      text: '${(progress * 100).round()}%',
+                      color: color,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'TIER $tier',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  _tierDescription(tier),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white60, fontSize: 11),
+                ),
+                const SizedBox(height: 9),
+                Row(
+                  children: [
+                    Text(
+                      '$completedCount of ${lessons.length} lessons learned',
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Spacer(),
+                    Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      color: color,
+                      size: 14,
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-        ),
-        trailing: const Icon(
-          Icons.chevron_right_rounded,
-          color: Colors.white54,
         ),
       ),
     );
   }
 }
+
+class _ThreatLessonCard extends StatelessWidget {
+  const _ThreatLessonCard({
+    super.key,
+    required this.lesson,
+    required this.isLearned,
+    required this.onTap,
+  });
+
+  final _ThreatLesson lesson;
+  final bool isLearned;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final statusColor = isLearned ? AppColors.colorFF70C943 : Colors.white54;
+    final cardColor = isLearned
+        ? AppColors.colorFF153D2C.withValues(alpha: 0.72)
+        : AppColors.colorFF222633;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: Material(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          key: key,
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isLearned
+                    ? AppColors.colorFF70C943
+                    : Colors.white.withValues(alpha: 0.3),
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    lesson.icon,
+                    color: isLearned ? AppColors.colorFF70C943 : Colors.white54,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        lesson.title,
+                        style: TextStyle(
+                          color: isLearned ? Colors.white : Colors.white70,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        lesson.summary,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white54,
+                          fontSize: 10,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 7),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isLearned
+                          ? Icons.check_circle_rounded
+                          : Icons.chevron_right_rounded,
+                      color: isLearned ? statusColor : Colors.white54,
+                      size: 21,
+                    ),
+                    if (isLearned) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        'Learned',
+                        style: TextStyle(
+                          color: statusColor,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LessonProgressPill extends StatelessWidget {
+  const _LessonProgressPill({required this.text, required this.color});
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: color),
+    ),
+    child: Text(
+      text,
+      style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w800),
+    ),
+  );
+}
+
+String _tierDescription(int tier) => switch (tier) {
+  1 => 'Lower-severity activity to notice and monitor.',
+  2 => 'Suspicious activity that deserves careful attention.',
+  3 => 'Higher-impact activity that may need an immediate response.',
+  _ => 'Explore common threat examples and safe responses.',
+};
 
 class _ThreatLessonSection extends StatelessWidget {
   const _ThreatLessonSection({

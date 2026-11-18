@@ -59,23 +59,39 @@ void main() {
       final displayedChoices = choiceOrders[index]
           .map((choiceIndex) => question.choices[choiceIndex])
           .toList();
-      final correctChoice = find.text(
+      final levelToSelect = index == 1
+          ? QuickSpotAnswerLevel.partial
+          : QuickSpotAnswerLevel.correct;
+      final selectedChoice = find.text(
         displayedChoices
-            .firstWhere(
-              (choice) => choice.level == QuickSpotAnswerLevel.correct,
-            )
+            .firstWhere((choice) => choice.level == levelToSelect)
             .text,
       );
-      expect(correctChoice, findsOneWidget, reason: question.question);
+      expect(selectedChoice, findsOneWidget, reason: question.question);
       await tester.scrollUntilVisible(
-        correctChoice,
+        selectedChoice,
         100,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.tap(correctChoice);
+      await tester.tap(selectedChoice);
       await tester.pumpAndSettle();
       expect(find.text('Your answer is:'), findsOneWidget);
-      expect(find.text('Correct answer'), findsOneWidget);
+      expect(
+        find.text(
+          levelToSelect == QuickSpotAnswerLevel.correct
+              ? 'Correct answer'
+              : 'Partly correct',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          levelToSelect == QuickSpotAnswerLevel.correct
+              ? '+100 XP earned'
+              : '+50 XP earned',
+        ),
+        findsOneWidget,
+      );
       expect(find.byIcon(Icons.check_circle_rounded), findsWidgets);
 
       final nextLabel = index == 2
@@ -134,6 +150,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Your answer is:'), findsOneWidget);
       expect(find.text('Incorrect answer'), findsOneWidget);
+      expect(find.text('+10 XP earned'), findsOneWidget);
       expect(find.byIcon(Icons.cancel_rounded), findsWidgets);
 
       final nextLabel = index == 2 ? 'Finish review' : 'Next question';
