@@ -171,7 +171,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             clipBehavior: Clip.none,
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 15),
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 15),
                   height: 90,

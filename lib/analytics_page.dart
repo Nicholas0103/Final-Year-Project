@@ -486,21 +486,121 @@ class _SwipeGameAccuracy extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: 16),
-        _OutcomeRow(
-          label: 'Correct',
-          count: correct,
-          total: total,
-          color: AppColors.colorFF75C84A,
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: _SwipeOutcomeTile(
+                label: 'Correct',
+                count: correct,
+                total: total,
+                color: AppColors.tierColors[0],
+                icon: Icons.check_circle_rounded,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _SwipeOutcomeTile(
+                label: 'Incorrect',
+                count: incorrect,
+                total: total,
+                color: AppColors.tierColors[2],
+                icon: Icons.cancel_rounded,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
-        _OutcomeRow(
-          label: 'Incorrect',
-          count: incorrect,
-          total: total,
-          color: AppColors.colorFFE24B4B,
+        const SizedBox(height: 14),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: total == 0
+              ? Container(height: 10, color: AppColors.colorFF34343A)
+              : Row(
+                  children: [
+                    if (correct > 0)
+                      Expanded(
+                        flex: correct,
+                        child: Container(
+                          height: 10,
+                          color: AppColors.tierColors[0],
+                        ),
+                      ),
+                    if (incorrect > 0)
+                      Expanded(
+                        flex: incorrect,
+                        child: Container(
+                          height: 10,
+                          color: AppColors.tierColors[2],
+                        ),
+                      ),
+                  ],
+                ),
         ),
       ],
+    );
+  }
+}
+
+class _SwipeOutcomeTile extends StatelessWidget {
+  const _SwipeOutcomeTile({
+    required this.label,
+    required this.count,
+    required this.total,
+    required this.color,
+    required this.icon,
+  });
+
+  final String label;
+  final int count;
+  final int total;
+  final Color color;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final share = total == 0 ? 0 : count / total * 100;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.22)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                '$count',
+                style: TextStyle(
+                  color: color,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              SizedBox(width: 7),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+
+          Text(
+            '${share.toStringAsFixed(0)}% of answers',
+            style: const TextStyle(color: Colors.white54, fontSize: 10),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -11,6 +11,8 @@ class BadgePage extends StatelessWidget {
   static final DatabaseReference _progressRef = FirebaseDatabase.instance.ref(
     'app_stats/badges',
   );
+  static final DatabaseReference _swipeProgressRef = FirebaseDatabase.instance
+      .ref('app_stats/swipe_game');
 
   static const _badges = [
     _BadgeDefinition(
@@ -134,6 +136,70 @@ class BadgePage extends StatelessWidget {
       target: 50,
     ),
     _BadgeDefinition(
+      title: 'Sharp Eye',
+      description: 'Answer 10 Swipe Safety scenarios correctly.',
+      icon: Icons.visibility_rounded,
+      color: AppColors.colorFF69D6A8,
+      progressKey: 'correctSwipes',
+      target: 10,
+    ),
+    _BadgeDefinition(
+      title: 'Trust Tracker',
+      description: 'Answer 30 Swipe Safety scenarios correctly.',
+      icon: Icons.fact_check_rounded,
+      color: AppColors.colorFF79C8FF,
+      progressKey: 'correctSwipes',
+      target: 30,
+    ),
+    _BadgeDefinition(
+      title: 'Safety Expert',
+      description: 'Answer 50 Swipe Safety scenarios correctly.',
+      icon: Icons.verified_user_rounded,
+      color: AppColors.colorFFB49BFF,
+      progressKey: 'correctSwipes',
+      target: 50,
+    ),
+    _BadgeDefinition(
+      title: 'Swipe Champion',
+      description: 'Answer 100 Swipe Safety scenarios correctly.',
+      icon: Icons.military_tech_rounded,
+      color: AppColors.colorFFFFC66D,
+      progressKey: 'correctSwipes',
+      target: 100,
+    ),
+    _BadgeDefinition(
+      title: 'Getting Started',
+      description: 'Swipe 10 Swipe Safety scenarios.',
+      icon: Icons.swipe_rounded,
+      color: AppColors.colorFF8BE0D0,
+      progressKey: 'totalSwipes',
+      target: 10,
+    ),
+    _BadgeDefinition(
+      title: 'Swipe Regular',
+      description: 'Answer 50 Swipe Safety scenarios.',
+      icon: Icons.touch_app_rounded,
+      color: AppColors.colorFF64B5F6,
+      progressKey: 'totalSwipes',
+      target: 50,
+    ),
+    _BadgeDefinition(
+      title: 'Swipe Veteran',
+      description: 'Answer 100 Swipe Safety scenarios.',
+      icon: Icons.workspace_premium_rounded,
+      color: AppColors.colorFFFFB74D,
+      progressKey: 'totalSwipes',
+      target: 100,
+    ),
+    _BadgeDefinition(
+      title: 'Swipe Legend',
+      description: 'Swipe 500 Swipe Safety scenarios.',
+      icon: Icons.all_inclusive_rounded,
+      color: AppColors.colorFFB39DDB,
+      progressKey: 'totalSwipes',
+      target: 500,
+    ),
+    _BadgeDefinition(
       title: 'Quick Spot Starter',
       description: 'Finish the daily Quick Spot Challenge once.',
       icon: Icons.visibility_rounded,
@@ -210,106 +276,136 @@ class BadgePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<DatabaseEvent>(
-      stream: _progressRef.onValue,
-      builder: (context, progressSnapshot) {
-        if (progressSnapshot.hasError) {
-          return _loadError('Unable to load badge progress');
+      stream: _swipeProgressRef.onValue,
+      builder: (context, swipeSnapshot) {
+        if (swipeSnapshot.hasError) {
+          return _loadError('Unable to load Swipe Safety progress');
         }
-        if (progressSnapshot.connectionState == ConnectionState.waiting) {
+        if (swipeSnapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        final progress = _readProgress(progressSnapshot.data?.snapshot.value);
-        final actions =
-            (progress['blockActions'] ?? 0) + (progress['unblockActions'] ?? 0);
+        final swipeProgress = _readProgress(swipeSnapshot.data?.snapshot.value);
+        final correctSwipes = swipeProgress['correctAnswers'] ?? 0;
+        final totalSwipes =
+            correctSwipes + (swipeProgress['incorrectAnswers'] ?? 0);
 
         return StreamBuilder<DatabaseEvent>(
-          stream: _alertsRef.onValue,
-          builder: (context, alertsSnapshot) {
-            if (alertsSnapshot.hasError) {
-              return _loadError('Unable to load alert count');
+          stream: _progressRef.onValue,
+          builder: (context, progressSnapshot) {
+            if (progressSnapshot.hasError) {
+              return _loadError('Unable to load badge progress');
             }
-            if (alertsSnapshot.connectionState == ConnectionState.waiting) {
+            if (progressSnapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
             }
 
-            final alertCount = _countAlerts(
-              alertsSnapshot.data?.snapshot.value,
+            final progress = _readProgress(
+              progressSnapshot.data?.snapshot.value,
             );
-            final counts = {
-              ...progress,
-              'actions': actions,
-              'alerts': alertCount,
-            };
-            final unlockedCount = _badges
-                .where(
-                  (badge) => (counts[badge.progressKey] ?? 0) >= badge.target,
-                )
-                .length;
+            final actions =
+                (progress['blockActions'] ?? 0) +
+                (progress['unblockActions'] ?? 0);
 
-            return SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 112),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Your achievements',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Earn badges as you protect your network and grow your threat knowledge.',
-                    style: TextStyle(
-                      color: Colors.white60,
-                      fontSize: 13,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  _ProgressCard(unlocked: unlockedCount, total: _badges.length),
-                  const SizedBox(height: 18),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final columns = constraints.maxWidth >= 700
-                          ? 4
-                          : constraints.maxWidth >= 460
-                          ? 3
-                          : 2;
-                      return GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: _badges.length,
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: columns,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          childAspectRatio: 0.8,
+            return StreamBuilder<DatabaseEvent>(
+              stream: _alertsRef.onValue,
+              builder: (context, alertsSnapshot) {
+                if (alertsSnapshot.hasError) {
+                  return _loadError('Unable to load alert count');
+                }
+                if (alertsSnapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                final alertCount = _countAlerts(
+                  alertsSnapshot.data?.snapshot.value,
+                );
+                final counts = {
+                  ...progress,
+                  'actions': actions,
+                  'alerts': alertCount,
+                  'correctSwipes': correctSwipes,
+                  'totalSwipes': totalSwipes,
+                };
+                final unlockedCount = _badges
+                    .where(
+                      (badge) =>
+                          (counts[badge.progressKey] ?? 0) >= badge.target,
+                    )
+                    .length;
+
+                return SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 112),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Your achievements',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
                         ),
-                        itemBuilder: (context, index) {
-                          final badge = _badges[index];
-                          final current = counts[badge.progressKey] ?? 0;
-                          final unlocked = current >= badge.target;
-                          return _BadgeCard(
-                            badge: badge,
-                            current: current,
-                            unlocked: unlocked,
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Earn badges as you protect your network, grow your threat knowledge, and practice Swipe Safety.',
+                        style: TextStyle(
+                          color: Colors.white60,
+                          fontSize: 13,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      _ProgressCard(
+                        unlocked: unlockedCount,
+                        total: _badges.length,
+                      ),
+                      const SizedBox(height: 18),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final columns = constraints.maxWidth >= 700
+                              ? 4
+                              : constraints.maxWidth >= 460
+                              ? 3
+                              : 2;
+                          return GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: _badges.length,
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: columns,
+                                  crossAxisSpacing: 12,
+                                  mainAxisSpacing: 12,
+                                  childAspectRatio: 0.8,
+                                ),
+                            itemBuilder: (context, index) {
+                              final badge = _badges[index];
+                              final current = counts[badge.progressKey] ?? 0;
+                              final unlocked = current >= badge.target;
+                              return _BadgeCard(
+                                badge: badge,
+                                current: current,
+                                unlocked: unlocked,
+                              );
+                            },
                           );
                         },
-                      );
-                    },
+                      ),
+                      const SizedBox(height: 14),
+                      const Text(
+                        'Achievement progress is shared across this Firebase project because the app does not currently have individual user profiles.',
+                        style: TextStyle(
+                          color: Colors.white38,
+                          fontSize: 11,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 14),
-                  const Text(
-                    'Achievement progress is shared across this Firebase project because the app does not currently have individual user profiles.',
-                    style: TextStyle(
-                      color: Colors.white38,
-                      fontSize: 11,
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ),
+                );
+              },
             );
           },
         );

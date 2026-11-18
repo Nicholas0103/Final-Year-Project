@@ -63,12 +63,9 @@ class LearnPage extends StatelessWidget {
           const SizedBox(height: 18),
           _ThreatLibraryLauncher(onTap: () => _openThreatLibrary(context)),
           const SizedBox(height: 18),
-          
           _SwipeSafetyGameLauncher(onTap: () => _openSwipeSafetyGame(context)),
           const SizedBox(height: 18),
-          const _LearnSectionTitle(title: 'Quick spot challenge'),
-          const SizedBox(height: 8),
-          const _QuickSpotChallenge(),
+          const _QuickSpotChallengeLauncher(),
           const SizedBox(height: 14),
           /*
           const _LearnSectionTitle(title: 'Your learning path'),
@@ -331,6 +328,115 @@ class _SwipeSafetyGameLauncher extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _QuickSpotChallengeLauncher extends StatefulWidget {
+  const _QuickSpotChallengeLauncher();
+
+  @override
+  State<_QuickSpotChallengeLauncher> createState() =>
+      _QuickSpotChallengeLauncherState();
+}
+
+class _QuickSpotChallengeLauncherState
+    extends State<_QuickSpotChallengeLauncher> {
+  bool _isExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.colorFF31345C, AppColors.colorFF202B43],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.colorFF9AA7FF.withValues(alpha: 0.55),
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        child: Column(
+          children: [
+            InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => setState(() => _isExpanded = !_isExpanded),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 15,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.colorFF9AA7FF.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.visibility_rounded,
+                        color: AppColors.colorFFB9C3FF,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Quick spot challenge',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          SizedBox(height: 3),
+                          Text(
+                            'Practice spotting threats in 3 questions',
+                            style: TextStyle(
+                              color: Colors.white60,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    AnimatedRotation(
+                      turns: _isExpanded ? -0.25 : 0,
+                      duration: const Duration(milliseconds: 180),
+                      child: const Icon(
+                        Icons.chevron_left_rounded,
+                        color: AppColors.colorFFB9C3FF,
+                        size: 22,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeInOut,
+              alignment: Alignment.topCenter,
+              child: Offstage(
+                offstage: !_isExpanded,
+                child: const Padding(
+                  padding: EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  child: _QuickSpotChallenge(),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _SwipeSafetyGame extends StatefulWidget {
@@ -1198,16 +1304,8 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
     return _buildQuestion(replay: false);
   }
 
-  Widget _challengeCard(Widget child) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: AppColors.colorFF1E2432,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: AppColors.colorFF8AA6FF.withValues(alpha: 0.3)),
-    ),
-    child: child,
-  );
+  Widget _challengeCard(Widget child) =>
+      Padding(padding: const EdgeInsets.all(14), child: child);
 
   Widget _buildCompletionCard() => _challengeCard(
     Column(

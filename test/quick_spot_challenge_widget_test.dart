@@ -31,6 +31,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Quick spot challenge').first);
+    await tester.pumpAndSettle();
+
     final preferences = await SharedPreferences.getInstance();
     var saved =
         jsonDecode(preferences.getString('quick_spot_daily_state_v2')!)
@@ -180,6 +183,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Quick spot challenge').first);
+    await tester.pumpAndSettle();
     expect(find.text('You did it!'), findsOneWidget);
 
     await tester.pumpWidget(
@@ -187,6 +192,8 @@ void main() {
         home: Scaffold(body: LearnPage(key: ValueKey('rebuilt'))),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Quick spot challenge').first);
     await tester.pumpAndSettle();
     expect(find.text("Repeat today's questions"), findsOneWidget);
   });
@@ -209,6 +216,9 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: Scaffold(body: LearnPage())),
     );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Quick spot challenge').first);
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
