@@ -25,7 +25,7 @@ class AppTooltip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: AppColors.colorFF303038,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(12),
         border: Border.fromBorderSide(
           BorderSide(color: Colors.white.withValues(alpha: 0.14)),
         ),

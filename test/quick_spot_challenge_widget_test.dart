@@ -31,7 +31,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Quick spot challenge').first);
+    final replayLauncher = find.text('Quick spot challenge').first;
+    await tester.ensureVisible(replayLauncher);
+    await tester.tap(replayLauncher);
     await tester.pumpAndSettle();
 
     final preferences = await SharedPreferences.getInstance();
@@ -200,7 +202,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Quick spot challenge').first);
+    final challengeLauncher = find.text('Quick spot challenge').first;
+    await tester.ensureVisible(challengeLauncher);
+    await tester.tap(challengeLauncher);
     await tester.pumpAndSettle();
     expect(find.text('You did it!'), findsOneWidget);
 
@@ -210,7 +214,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Quick spot challenge').first);
+    final rebuiltLauncher = find.text('Quick spot challenge').first;
+    await tester.ensureVisible(rebuiltLauncher);
+    await tester.tap(rebuiltLauncher);
     await tester.pumpAndSettle();
     expect(find.text("Repeat today's questions"), findsOneWidget);
   });
@@ -235,7 +241,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Quick spot challenge').first);
+    final challengeLauncher = find.text('Quick spot challenge').first;
+    await tester.ensureVisible(challengeLauncher);
+    await tester.tap(challengeLauncher);
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);

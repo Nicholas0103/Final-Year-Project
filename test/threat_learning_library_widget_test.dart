@@ -9,21 +9,23 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('marking a lesson learned updates and persists tier progress', (
+  testWidgets('learned lessons can be marked not learned and stay undone', (
     tester,
   ) async {
     await tester.pumpWidget(
       const MaterialApp(home: Scaffold(body: LearnPage())),
     );
+    await tester.pumpAndSettle();
 
+    expect(find.text('YOUR KNOWLEDGE'), findsOneWidget);
     await tester.tap(find.text('Explore threat lessons'));
     await tester.pumpAndSettle();
 
     expect(find.text('Threat Lessons'), findsOneWidget);
-    expect(find.byKey(const ValueKey('threat-tier-1')), findsOneWidget);
-    expect(find.text('0%'), findsNWidgets(3));
+    expect(find.byKey(const ValueKey('threat-tier-1')).first, findsOneWidget);
+    expect(find.text('0%'), findsNWidgets(4));
 
-    await tester.tap(find.byKey(const ValueKey('threat-tier-1')));
+    await tester.tap(find.byKey(const ValueKey('threat-tier-1')).first);
     await tester.pumpAndSettle();
     final deviceScanningCard = find.byKey(
       const ValueKey('threat-lesson-device-scanning'),
@@ -64,12 +66,36 @@ void main() {
     await tester.tap(find.byTooltip('All tiers'));
     await tester.pumpAndSettle();
     expect(find.text('50%'), findsOneWidget);
-
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
+
     await tester.tap(find.text('Explore threat lessons'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('threat-tier-1')).first);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('threat-lesson-device-scanning')),
+    );
+    await tester.pumpAndSettle();
 
-    expect(find.text('50%'), findsOneWidget);
+    final undoButton = find.byKey(
+      const ValueKey('learned-button-device-scanning'),
+    );
+    expect(find.text('Undo · mark not learned'), findsOneWidget);
+    await tester.ensureVisible(undoButton);
+    await tester.tap(undoButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('I learned this'), findsOneWidget);
+    expect(find.text('0 of 2 lessons learned'), findsOneWidget);
+    await tester.tap(find.byTooltip('Threats'));
+    await tester.pumpAndSettle();
+    expect(find.text('0%'), findsNWidgets(4));
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Explore threat lessons'));
+    await tester.pumpAndSettle();
+    expect(find.text('0%'), findsNWidgets(4));
   });
 }

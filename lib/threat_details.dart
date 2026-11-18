@@ -8,6 +8,7 @@ import 'app_colors.dart';
 import 'app_tooltip.dart';
 import 'badge_progress.dart';
 import 'experience_progress.dart';
+import 'knowledge_progress.dart';
 import 'threat_questions.dart';
 import 'alert_date_utils.dart';
 
@@ -1600,7 +1601,36 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
             'first_seen': widget.firstSeen,
             'last_seen': widget.lastSeen,
           };
-    final entries = fields.entries.toList();
+    const fieldOrder = [
+      'threat_name',
+      'attack_type',
+      'alert_type',
+      'tier',
+      'status_action',
+      'blocked',
+      'source_ip',
+      'source_port',
+      'dest_ip',
+      'destination_ip',
+      'dest_port',
+      'destination_port',
+      'protocol',
+      'hit_count',
+      'timestamp',
+      'first_seen',
+      'last_seen',
+      'sid',
+      'classification',
+      'snort_priority',
+      'created_at',
+      'date_utc',
+      'time_utc',
+    ];
+    final entries = <MapEntry<String, dynamic>>[
+      for (final field in fieldOrder)
+        if (fields.containsKey(field)) MapEntry(field, fields[field]),
+      ...fields.entries.where((entry) => !fieldOrder.contains(entry.key)),
+    ];
 
     return Container(
       width: double.infinity,
@@ -1613,7 +1643,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
           (index) => _buildDetailRow(
             icon: _detailIcon(entries[index].key),
             label: _formatFieldName(entries[index].key),
-            value: _formatFieldValue(entries[index].value),
+            value: _formatFieldValue(entries[index].key, entries[index].value),
             isLast: index == entries.length - 1,
           ),
         ),
@@ -1658,7 +1688,10 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
         .join(' ');
   }
 
-  String _formatFieldValue(dynamic value) {
+  String _formatFieldValue(String field, dynamic value) {
+    if (const {'timestamp', 'first_seen', 'last_seen'}.contains(field)) {
+      return formatAlertDateTime(value) ?? value?.toString() ?? 'null';
+    }
     if (value is Map || value is List) {
       return const JsonEncoder.withIndent('  ').convert(value);
     }
@@ -1694,6 +1727,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
             const SizedBox(width: 11),
             Expanded(
               child: Text(
+                textAlign: TextAlign.left,
                 label,
                 style: const TextStyle(
                   color: Colors.white70,
@@ -1705,7 +1739,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
             Flexible(
               child: Text(
                 value,
-                textAlign: TextAlign.end,
+                textAlign: TextAlign.left,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13,
@@ -1805,6 +1839,11 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
       _quickLearningXpError = null;
     });
     try {
+      await KnowledgeProgress.recordAnswer(
+        activity: KnowledgeActivity.quickLearning,
+        answerId: 'threat-quick-learning:$_quickLearningAttemptId',
+        result: _quickLearningXpResult,
+      );
       await ExperienceProgress.recordAnswer(
         answerId: 'threat-quick-learning:$_quickLearningAttemptId',
         result: _quickLearningXpResult,

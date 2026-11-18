@@ -8,11 +8,70 @@ import 'app_colors.dart';
 import 'badge_progress.dart';
 import 'daily_task_progress.dart';
 import 'experience_progress.dart';
+import 'knowledge_progress.dart';
 import 'swipe_game.dart';
 import 'threat_questions.dart';
 
-class LearnPage extends StatelessWidget {
+class LearnPage extends StatefulWidget {
   const LearnPage({super.key});
+
+  @override
+  State<LearnPage> createState() => _LearnPageState();
+}
+
+class _LearnPageState extends State<LearnPage> {
+  KnowledgeProgressSnapshot? _knowledgeProgress;
+  int _learnedLessonCount = 0;
+  int _level = 1;
+  bool _isLoadingKnowledge = true;
+  Object? _knowledgeLoadError;
+  int _loadGeneration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    KnowledgeProgress.revision.addListener(_refreshKnowledgeStatus);
+    ExperienceProgress.totalXp.addListener(_refreshKnowledgeStatus);
+    _refreshKnowledgeStatus();
+  }
+
+  @override
+  void dispose() {
+    KnowledgeProgress.revision.removeListener(_refreshKnowledgeStatus);
+    ExperienceProgress.totalXp.removeListener(_refreshKnowledgeStatus);
+    super.dispose();
+  }
+
+  Future<void> _refreshKnowledgeStatus() async {
+    final generation = ++_loadGeneration;
+    try {
+      final progressFuture = KnowledgeProgress.load();
+      final learnedIdsFuture = KnowledgeProgress.loadLearnedLessonIds();
+      await ExperienceProgress.load();
+      final progress = await progressFuture;
+      final learnedIds = await learnedIdsFuture;
+      final knownLessonIds = _threatLessonsByTier.values
+          .expand((lessons) => lessons)
+          .map((lesson) => lesson.id)
+          .toSet();
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() {
+        _knowledgeProgress = progress;
+        _learnedLessonCount = learnedIds.intersection(knownLessonIds).length;
+        _level = ExperienceProgress.levelForXp(
+          ExperienceProgress.totalXp.value,
+        );
+        _isLoadingKnowledge = false;
+        _knowledgeLoadError = null;
+      });
+    } catch (error) {
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() {
+        _isLoadingKnowledge = false;
+        _knowledgeLoadError = error;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +89,11 @@ class LearnPage extends StatelessWidget {
             'Build the skills to spot scams, understand alerts, and respond safely online.',
             style: TextStyle(color: Colors.white60, fontSize: 13, height: 1.4),
           ),
-          const SizedBox(height: 18),
-          Container(
+          const SizedBox(height: 16),
+          _buildKnowledgeStatus(),
+          const SizedBox(height: 10),
+
+          /*Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -61,11 +123,11 @@ class LearnPage extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 18),
-          _ThreatLibraryLauncher(onTap: () => _openThreatLibrary(context)),
+          ),*/
           const SizedBox(height: 18),
           _SwipeSafetyGameLauncher(onTap: () => _openSwipeSafetyGame(context)),
+          const SizedBox(height: 18),
+          _ThreatLibraryLauncher(onTap: () => _openThreatLibrary(context)),
           const SizedBox(height: 18),
           const _QuickSpotChallengeLauncher(),
           const SizedBox(height: 14),
@@ -170,23 +232,384 @@ class LearnPage extends StatelessWidget {
     );
   }
 
-  void _openThreatLibrary(BuildContext context) {
-    showModalBottomSheet<void>(
+  Widget _buildKnowledgeStatus() {
+    if (_isLoadingKnowledge) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(18),
+          child: CircularProgressIndicator(color: AppColors.colorFFB9C3FF),
+        ),
+      );
+    }
+    if (_knowledgeLoadError != null) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.colorFF25220F,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.colorFFFFB547.withValues(alpha: 0.5),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Could not load your knowledge status.',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '$_knowledgeLoadError',
+              style: const TextStyle(color: Colors.white60, fontSize: 11),
+            ),
+            TextButton(
+              onPressed: () {
+                setState(() => _isLoadingKnowledge = true);
+                _refreshKnowledgeStatus();
+              },
+              child: const Text('Try again'),
+            ),
+          ],
+        ),
+      );
+    }
+    final progress = _knowledgeProgress;
+    if (progress == null) return const SizedBox.shrink();
+    final totalLessons = _threatLessonsByTier.values.fold<int>(
+      0,
+      (total, lessons) => total + lessons.length,
+    );
+    return _KnowledgeStatusCard(
+      progress: progress,
+      learnedLessons: _learnedLessonCount,
+      totalLessons: totalLessons,
+      level: _level,
+    );
+  }
+
+  Future<void> _openThreatLibrary(BuildContext context) async {
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => const _ThreatLearningLibrary(),
     );
+    await _refreshKnowledgeStatus();
   }
 
-  void _openSwipeSafetyGame(BuildContext context) {
-    showModalBottomSheet<void>(
+  Future<void> _openSwipeSafetyGame(BuildContext context) async {
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => const SwipeSafetyGame(),
     );
+    await _refreshKnowledgeStatus();
   }
+}
+
+class _KnowledgeStatusCard extends StatelessWidget {
+  const _KnowledgeStatusCard({
+    required this.progress,
+    required this.learnedLessons,
+    required this.totalLessons,
+    required this.level,
+  });
+
+  final KnowledgeProgressSnapshot progress;
+  final int learnedLessons;
+  final int totalLessons;
+  final int level;
+
+  static const _ranks = [
+    (
+      'Newbie',
+      'A fresh start. Keep practicing and learn one warning sign at a time.',
+    ),
+    (
+      'Beginner',
+      'You are building safer habits. A little practice goes a long way.',
+    ),
+    (
+      'Learner',
+      'You are making progress. Keep checking the clues before you act.',
+    ),
+    (
+      'Apprentice',
+      'You are learning to spot common risks. Stay curious and keep going.',
+    ),
+    (
+      'Aware',
+      'You are noticing more warning signs. Practice helps make them stick.',
+    ),
+    (
+      'Defender',
+      'Your skills are growing. Keep verifying messages before responding.',
+    ),
+    (
+      'Skilled',
+      'You are showing solid awareness. Keep learning about new tactics.',
+    ),
+    ('Expert', 'You are making strong decisions. Keep your knowledge fresh.'),
+    ('Guardian', 'You are close to mastery. Stay alert and keep practicing.'),
+    (
+      'Veteran',
+      'Excellent work. Keep using these skills and help others stay safe.',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final score = progress.score(
+      learnedLessons: learnedLessons,
+      totalLessons: totalLessons,
+      level: level,
+    );
+    final rankIndex = (score ~/ 10).clamp(0, _ranks.length - 1);
+    final rank = _ranks[rankIndex];
+    final color = Color.lerp(
+      const Color(0xFFFF5B61),
+      const Color(0xFF70C943),
+      score / 100,
+    )!;
+    final levelProgress = ((level - 1) / 9).clamp(0.0, 1.0);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.colorFF1F1E31,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: color.withValues(alpha: 0.55)),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.08),
+            blurRadius: 22,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(17, 16, 17, 14),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'YOUR KNOWLEDGE',
+                            style: TextStyle(
+                              color: Colors.white54,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          Text(
+                            rank.$1,
+                            style: TextStyle(
+                              color: color,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            rank.$2,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    SizedBox(
+                      width: 82,
+                      height: 82,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          SizedBox.expand(
+                            child: CircularProgressIndicator(
+                              value: score / 100,
+                              strokeWidth: 8,
+                              strokeCap: StrokeCap.round,
+                              backgroundColor: Colors.white12,
+                              valueColor: AlwaysStoppedAnimation<Color>(color),
+                            ),
+                          ),
+                          Text(
+                            '$score%',
+                            style: const TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: score / 100,
+                    minHeight: 7,
+                    backgroundColor: Colors.white12,
+                    valueColor: AlwaysStoppedAnimation<Color>(color),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Theme(
+            data: Theme.of(context).copyWith(
+              dividerColor: Colors.transparent,
+              colorScheme: Theme.of(context).colorScheme.copyWith(
+                primary: Colors.white,
+                onSurface: Colors.white,
+              ),
+            ),
+            child: ExpansionTile(
+              key: const ValueKey('knowledge-breakdown'),
+              tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              collapsedShape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              backgroundColor: Colors.white.withValues(alpha: 0.035),
+              collapsedBackgroundColor: Colors.white.withValues(alpha: 0.035),
+              title: const Text(
+                'Score breakdown',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'How your knowledge score is calculated',
+                style: TextStyle(color: Colors.white54, fontSize: 11),
+              ),
+              children: [
+                _KnowledgeBreakdownRow(
+                  label: 'Threat lessons',
+                  detail: '$learnedLessons of $totalLessons learned',
+                  percent: totalLessons == 0
+                      ? 0
+                      : (learnedLessons / totalLessons * 100).round(),
+                  color: color,
+                ),
+                _KnowledgeBreakdownRow(
+                  label: 'Swipe game',
+                  detail: _statsDetail(progress.swipeGame),
+                  percent: (progress.swipeGame.accuracy * 100).round(),
+                  color: color,
+                ),
+                _KnowledgeBreakdownRow(
+                  label: 'Quick spot',
+                  detail: _statsDetail(progress.quickSpot),
+                  percent: (progress.quickSpot.accuracy * 100).round(),
+                  color: color,
+                ),
+                _KnowledgeBreakdownRow(
+                  label: 'Quick learning',
+                  detail: _statsDetail(progress.quickLearning),
+                  percent: (progress.quickLearning.accuracy * 100).round(),
+                  color: color,
+                ),
+                _KnowledgeBreakdownRow(
+                  label: 'Experience level',
+                  detail: 'Level $level of 10',
+                  percent: (levelProgress * 100).round(),
+                  color: color,
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text(
+                    'Score: 70% activity accuracy + 20% lessons learned + 10% level progress. Partial quick-spot answers count as half credit; level progress is capped at level 10.',
+                    style: TextStyle(
+                      color: Colors.white54,
+                      fontSize: 10,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _statsDetail(KnowledgeAnswerStats stats) {
+    if (stats.total == 0) return 'Not played yet';
+    final partialDetail = stats.partial == 0
+        ? ''
+        : ', ${stats.partial} partial';
+    return '${stats.correct} correct$partialDetail of ${stats.total}';
+  }
+}
+
+class _KnowledgeBreakdownRow extends StatelessWidget {
+  const _KnowledgeBreakdownRow({
+    required this.label,
+    required this.detail,
+    required this.percent,
+    required this.color,
+  });
+
+  final String label;
+  final String detail;
+  final int percent;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                detail,
+                style: const TextStyle(color: Colors.white54, fontSize: 10),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          '$percent%',
+          style: TextStyle(
+            color: color,
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _ThreatLibraryLauncher extends StatelessWidget {
@@ -201,20 +624,18 @@ class _ThreatLibraryLauncher extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Ink(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
+          gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              AppColors.colorFFC68CFF.withValues(alpha: 0.3),
-              AppColors.colorFFC68CFF.withValues(alpha: 0.15),
-            ],
+            colors: [AppColors.colorFF35305D, AppColors.colorFF24243A],
           ),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: AppColors.colorFFC68CFF.withValues(alpha: 0.4),
+            color: AppColors.colorFFB9A2FF.withValues(alpha: 0.3),
           ),
+
           /*boxShadow: [
             BoxShadow(
               color: AppColors.colorFFC68CFF.withValues(alpha: 0.10),
@@ -226,16 +647,16 @@ class _ThreatLibraryLauncher extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 46,
-              height: 46,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
-                color: AppColors.colorFFC68CFF.withValues(alpha: 0.2),
+                color: AppColors.colorFFB9A2FF.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Icon(
                 Icons.menu_book_rounded,
-                color: AppColors.colorFFC68CFF,
-                size: 24,
+                color: AppColors.colorFFB9A2FF,
+                size: 25,
               ),
             ),
             const SizedBox(width: 13),
@@ -257,8 +678,8 @@ class _ThreatLibraryLauncher extends StatelessWidget {
             ),
             const Icon(
               Icons.arrow_forward_ios_rounded,
-              color: AppColors.colorFFB9C3FF,
-              size: 17,
+              size: 15,
+              color: Colors.white60,
             ),
           ],
         ),
@@ -277,18 +698,21 @@ class _SwipeSafetyGameLauncher extends StatelessWidget {
     color: Colors.transparent,
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(20),
       child: Ink(
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.colorFF35305D, AppColors.colorFF24243A],
+            colors: [
+              AppColors.tierColors[1].withValues(alpha: 0.3),
+              AppColors.tierColors[1].withValues(alpha: 0.1),
+            ],
           ),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: AppColors.colorFFB9A2FF.withValues(alpha: 0.3),
+            color: AppColors.tierColors[1].withValues(alpha: 0.3),
           ),
         ),
         child: Row(
@@ -297,12 +721,12 @@ class _SwipeSafetyGameLauncher extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: AppColors.colorFFB9A2FF.withValues(alpha: 0.14),
+                color: AppColors.tierColors[1].withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.swipe_rounded,
-                color: AppColors.colorFFCFBDFF,
+                color: AppColors.tierColors[1],
                 size: 25,
               ),
             ),
@@ -354,7 +778,7 @@ class _QuickSpotChallengeLauncherState
         color: AppColors.colorFF151A25,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: AppColors.colorFF9AA7FF.withValues(alpha: 0.55),
+          color: AppColors.colorFFFF6B9C.withValues(alpha: 0.6),
         ),
       ),
       child: Material(
@@ -369,8 +793,11 @@ class _QuickSpotChallengeLauncherState
               onTap: () => setState(() => _isExpanded = !_isExpanded),
               child: Ink(
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.colorFF31345C, AppColors.colorFF202B43],
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.colorFFFF6B9C.withValues(alpha: 0.3),
+                      AppColors.colorFFFF6B9C.withValues(alpha: 0.1),
+                    ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -389,14 +816,14 @@ class _QuickSpotChallengeLauncherState
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: AppColors.colorFF9AA7FF.withValues(
+                          color: AppColors.colorFFFF6B9C.withValues(
                             alpha: 0.16,
                           ),
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.visibility_rounded,
-                          color: AppColors.colorFFB9C3FF,
+                          color: AppColors.colorFFFF6B9C,
                           size: 24,
                         ),
                       ),
@@ -424,12 +851,12 @@ class _QuickSpotChallengeLauncherState
                         ),
                       ),
                       AnimatedRotation(
-                        turns: _isExpanded ? -0.25 : 0,
+                        turns: _isExpanded ? 0.25 : 0,
                         duration: const Duration(milliseconds: 180),
                         child: const Icon(
-                          Icons.chevron_left_rounded,
-                          color: AppColors.colorFFB9C3FF,
-                          size: 22,
+                          Icons.chevron_right_rounded,
+                          color: Colors.white60,
+                          size: 25,
                         ),
                       ),
                     ],
@@ -443,9 +870,22 @@ class _QuickSpotChallengeLauncherState
               alignment: Alignment.topCenter,
               child: Offstage(
                 offstage: !_isExpanded,
-                child: const Padding(
-                  padding: EdgeInsets.fromLTRB(12, 0, 12, 12),
-                  child: _QuickSpotChallenge(),
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.topRight,
+                      colors: [
+                        AppColors.colorFFFF6B9C.withValues(alpha: 0.3),
+                        AppColors.colorFFFF6B9C.withValues(alpha: 0.1),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.vertical(
+                      bottom: Radius.circular(20),
+                    ),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  child: const _QuickSpotChallenge(),
                 ),
               ),
             ),
@@ -1148,6 +1588,11 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
       _error = null;
     });
     try {
+      await KnowledgeProgress.recordAnswer(
+        activity: KnowledgeActivity.quickSpot,
+        answerId: 'quickspot:daily:$_today:$_dailyIndex',
+        result: result,
+      );
       await ExperienceProgress.recordAnswer(
         answerId: 'quickspot:daily:$_today:$_dailyIndex',
         result: result,
@@ -1241,6 +1686,11 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
       _error = null;
     });
     try {
+      await KnowledgeProgress.recordAnswer(
+        activity: KnowledgeActivity.quickSpot,
+        answerId: 'quickspot:review:$completionId:$_replayIndex',
+        result: result,
+      );
       await ExperienceProgress.recordAnswer(
         answerId: 'quickspot:review:$completionId:$_replayIndex',
         result: result,
@@ -1387,8 +1837,21 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
     return _buildQuestion(replay: false);
   }
 
-  Widget _challengeCard(Widget child) =>
-      Padding(padding: const EdgeInsets.all(14), child: child);
+  Widget _challengeCard(Widget child) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        colors: [
+          AppColors.colorFF0E0E16.withValues(alpha: 0.3),
+          AppColors.colorFF0E0E16.withValues(alpha: 0.5),
+        ],
+      ),
+      borderRadius: BorderRadius.circular(20),
+
+      border: Border.all(color: AppColors.colorFFFF6B9C.withValues(alpha: 0.2)),
+    ),
+    child: child,
+  );
 
   Widget _buildCompletionCard() => _challengeCard(
     Column(
@@ -1398,7 +1861,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
           children: [
             Icon(
               Icons.celebration_rounded,
-              color: AppColors.colorFFFFC857,
+              color: AppColors.colorFFFF6B9C,
               size: 24,
             ),
             SizedBox(width: 9),
@@ -1440,7 +1903,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          /*Row(
             children: [
               const Icon(
                 Icons.visibility_rounded,
@@ -1454,42 +1917,46 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                 ),
               ),
+            ],
+          ),*/
+          const SizedBox(height: 5),
+          Row(
+            children: [
+              ...List.generate(_questionsPerDay, (segmentIndex) {
+                final isComplete =
+                    segmentIndex < index || (segmentIndex == index && answered);
+                return Expanded(
+                  child: Container(
+                    height: 7,
+                    margin: EdgeInsets.only(
+                      right: segmentIndex == _questionsPerDay - 1 ? 0 : 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isComplete ? tierColor : Colors.white12,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                );
+              }),
+              const SizedBox(width: 8),
               Text(
                 progressText,
                 style: const TextStyle(
                   color: Colors.white60,
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: List.generate(_questionsPerDay, (segmentIndex) {
-              final isComplete =
-                  segmentIndex < index || (segmentIndex == index && answered);
-              return Expanded(
-                child: Container(
-                  height: 7,
-                  margin: EdgeInsets.only(
-                    right: segmentIndex == _questionsPerDay - 1 ? 0 : 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isComplete ? tierColor : Colors.white12,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                ),
-              );
-            }),
-          ),
+
           const SizedBox(height: 12),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.colorFF151A25,
-              borderRadius: BorderRadius.circular(14),
+              color: tierColor.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: tierColor.withValues(alpha: 0.4)),
             ),
             child: Column(
@@ -1504,9 +1971,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
                       children: [
                         CircleAvatar(
                           radius: 15,
-                          backgroundColor: AppColors.colorFF8AA6FF.withValues(
-                            alpha: 0.16,
-                          ),
+                          backgroundColor: tierColor.withValues(alpha: 0.16),
                           child: Icon(
                             _iconForThreat(question.threatType),
                             color: tierColor,
@@ -1572,7 +2037,9 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 15),
+          Divider(height: 1, color: Colors.white24),
+          const SizedBox(height: 15),
           Text(
             question.question,
             style: const TextStyle(
@@ -1603,12 +2070,14 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
             ),
           ],
           if (answered) ...[
-            const SizedBox(height: 11),
+            const SizedBox(height: 15),
+            Divider(height: 1, color: Colors.white24),
+            const SizedBox(height: 15),
             Container(
               padding: const EdgeInsets.all(11),
               decoration: BoxDecoration(
                 color: _levelColor(selectedLevel!).withValues(alpha: 0.07),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: _levelColor(selectedLevel).withValues(alpha: 0.3),
                 ),
@@ -1817,17 +2286,24 @@ class _QuickSpotActionButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(14),
       child: Ink(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.colorFF7189F4, AppColors.colorFF526DDA],
+          gradient: LinearGradient(
+            colors: [
+              AppColors.colorFFFF6B9C.withValues(alpha: 0.5),
+              AppColors.colorFFFF6B9C.withValues(alpha: 0.2),
+            ],
           ),
           borderRadius: BorderRadius.circular(14),
-          boxShadow: [
+
+          border: Border.all(
+            color: AppColors.colorFFFF6B9C.withValues(alpha: 0.5),
+          ),
+          /*boxShadow: [
             BoxShadow(
               color: AppColors.colorFF6079E8.withValues(alpha: 0.2),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
-          ],
+          ],*/
         ),
         child: InkWell(
           onTap: onPressed,
@@ -2007,8 +2483,6 @@ class _ThreatLearningLibrary extends StatefulWidget {
 }
 
 class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
-  static const _learnedLessonsKey = 'learned_threat_lessons_v1';
-
   int? _selectedTier;
   _ThreatLesson? _selectedLesson;
   final Set<String> _learnedLessonIds = {};
@@ -2025,22 +2499,12 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
 
   Future<void> _restoreLearnedLessons() async {
     try {
-      final preferences = await SharedPreferences.getInstance();
-      final saved = preferences.getString(_learnedLessonsKey);
-      final learnedIds = <String>{};
-      if (saved != null) {
-        final decoded = jsonDecode(saved);
-        if (decoded is! List || decoded.any((value) => value is! String)) {
-          throw const FormatException(
-            'Saved threat lesson progress has an invalid format.',
-          );
-        }
-        final knownIds = _threatLessonsByTier.values
-            .expand((lessons) => lessons)
-            .map((lesson) => lesson.id)
-            .toSet();
-        learnedIds.addAll(decoded.cast<String>().where(knownIds.contains));
-      }
+      final learnedIds = await KnowledgeProgress.loadLearnedLessonIds();
+      final knownIds = _threatLessonsByTier.values
+          .expand((lessons) => lessons)
+          .map((lesson) => lesson.id)
+          .toSet();
+      learnedIds.removeWhere((id) => !knownIds.contains(id));
 
       if (!mounted) return;
       setState(() {
@@ -2067,29 +2531,30 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
     await _restoreLearnedLessons();
   }
 
-  Future<void> _markLessonLearned(_ThreatLesson lesson) async {
+  Future<void> _setLessonLearned(
+    _ThreatLesson lesson, {
+    required bool isLearned,
+  }) async {
     if (_isSavingLearnedLesson) return;
-    final updatedIds = {..._learnedLessonIds, lesson.id};
+    final updatedIds = {..._learnedLessonIds};
+    if (isLearned) {
+      updatedIds.add(lesson.id);
+    } else {
+      updatedIds.remove(lesson.id);
+    }
     setState(() {
       _isSavingLearnedLesson = true;
       _saveError = null;
     });
 
     try {
-      final preferences = await SharedPreferences.getInstance();
-      final saved = await preferences.setString(
-        _learnedLessonsKey,
-        jsonEncode(updatedIds.toList()),
-      );
-      if (!saved) {
-        throw StateError('Could not save threat lesson progress.');
-      }
+      await KnowledgeProgress.saveLearnedLessonIds(updatedIds);
       if (!mounted) return;
       setState(() {
         _learnedLessonIds
           ..clear()
           ..addAll(updatedIds);
-        _selectedLesson = null;
+        if (isLearned) _selectedLesson = null;
         _isSavingLearnedLesson = false;
       });
     } catch (error) {
@@ -2152,12 +2617,12 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: AppColors.colorFFC68CFF.withValues(alpha: 0.2),
+                        color: AppColors.colorFFB9A2FF.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(13),
                       ),
                       child: const Icon(
                         Icons.menu_book_rounded,
-                        color: AppColors.colorFFC68CFF,
+                        color: AppColors.colorFFB9A2FF,
                         size: 22,
                       ),
                     ),
@@ -2169,7 +2634,7 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
                           Text(
                             'THREAT LIBRARY',
                             style: const TextStyle(
-                              color: AppColors.colorFFC68CFF,
+                              color: AppColors.colorFFB9A2FF,
                               fontSize: 9,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 0.8,
@@ -2286,7 +2751,7 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.045),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
         ),
         child: const Row(
@@ -2308,6 +2773,7 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
           ],
         ),
       ),
+      const SizedBox(height: 10),
     ],
   );
 
@@ -2341,11 +2807,18 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
         ),*/
         const SizedBox(height: 12),
         Container(
-          padding: const EdgeInsets.all(13),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: color.withValues(alpha: 0.25)),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                color.withValues(alpha: 0.24),
+                color.withValues(alpha: 0.06),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: color.withValues(alpha: 0.4)),
           ),
           child: Row(
             children: [
@@ -2356,11 +2829,11 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
                     Text(
                       '$learnedCount of ${lessons.length} lessons learned',
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 15),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(6),
                       child: LinearProgressIndicator(
@@ -2381,9 +2854,12 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 17),
+        Divider(height: 1, color: Colors.white24),
+        const SizedBox(height: 17),
         for (final lesson in lessons)
           _ThreatLessonCard(
+            color: color,
             key: ValueKey('threat-lesson-${lesson.id}'),
             lesson: lesson,
             isLearned: _learnedLessonIds.contains(lesson.id),
@@ -2393,14 +2869,14 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
             }),
           ),
         const SizedBox(height: 5),
-        Text(
+        /*Text(
           'Tier assignment is a project learning guide; follow the tier shown by the actual alert.',
           style: TextStyle(
             color: color.withValues(alpha: 0.9),
             fontSize: 11,
             height: 1.4,
           ),
-        ),
+        ),*/
       ],
     );
   }
@@ -2519,11 +2995,8 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
             onPressed: _isSavingLearnedLesson
                 ? null
                 : isLearned
-                ? () => setState(() {
-                    _selectedLesson = null;
-                    _saveError = null;
-                  })
-                : () => _markLessonLearned(lesson),
+                ? () => _setLessonLearned(lesson, isLearned: false)
+                : () => _setLessonLearned(lesson, isLearned: true),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.colorFF70C943,
               foregroundColor: AppColors.colorFF171A24,
@@ -2552,7 +3025,7 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
               _isSavingLearnedLesson
                   ? 'Saving progress...'
                   : isLearned
-                  ? 'Learned · back to threats'
+                  ? 'Undo · mark not learned'
                   : 'I learned this',
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
@@ -2626,33 +3099,41 @@ class _TierLearningCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 30),
                 Text(
                   'TIER $tier',
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 20,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 3),
-                Text(
-                  _tierDescription(tier),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white60, fontSize: 11),
-                ),
-                const SizedBox(height: 9),
+
                 Row(
                   children: [
-                    Text(
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 1),
+                        child: Text(
+                          _tierDescription(tier),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white60,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                    ),
+                    //const SizedBox(height: 9),
+                    /*Text(
                       '$completedCount of ${lessons.length} lessons learned',
                       style: TextStyle(
                         color: color,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
-                    ),
-                    const Spacer(),
+                    ),*/
                     Icon(
                       Icons.arrow_forward_ios_rounded,
                       color: color,
@@ -2675,36 +3156,55 @@ class _ThreatLessonCard extends StatelessWidget {
     required this.lesson,
     required this.isLearned,
     required this.onTap,
+    required this.color,
   });
 
   final _ThreatLesson lesson;
   final bool isLearned;
   final VoidCallback onTap;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = isLearned ? AppColors.colorFF70C943 : Colors.white54;
-    final cardColor = isLearned
-        ? AppColors.colorFF153D2C.withValues(alpha: 0.72)
-        : AppColors.colorFF222633;
+    final statusColor = isLearned
+        ? color.withValues(alpha: 0.7)
+        : Colors.white54;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 9),
+      padding: const EdgeInsets.only(bottom: 15),
       child: Material(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(16),
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
         child: InkWell(
           key: key,
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: isLearned
-                    ? AppColors.colorFF70C943
-                    : Colors.white.withValues(alpha: 0.3),
+                    ? color.withValues(alpha: 0.5)
+                    : Colors.white.withValues(alpha: 0.2),
+                width: 1,
               ),
+              gradient: isLearned
+                  ? LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        color.withValues(alpha: 0.3),
+                        color.withValues(alpha: 0.1),
+                      ],
+                    )
+                  : LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.2),
+                        Colors.white.withValues(alpha: 0.05),
+                      ],
+                    ),
             ),
             child: Row(
               children: [
@@ -2712,12 +3212,12 @@ class _ThreatLessonCard extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.14),
+                    color: statusColor.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
                     lesson.icon,
-                    color: isLearned ? AppColors.colorFF70C943 : Colors.white54,
+                    color: isLearned ? color : Colors.white54,
                     size: 20,
                   ),
                 ),
@@ -2730,18 +3230,18 @@ class _ThreatLessonCard extends StatelessWidget {
                         lesson.title,
                         style: TextStyle(
                           color: isLearned ? Colors.white : Colors.white70,
-                          fontSize: 13,
+                          fontSize: 15,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 5),
                       Text(
                         lesson.summary,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Colors.white54,
-                          fontSize: 10,
+                          fontSize: 12,
                           height: 1.3,
                         ),
                       ),

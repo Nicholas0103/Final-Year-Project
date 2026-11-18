@@ -4,6 +4,7 @@ import 'package:flutter_modern_animated_loader/flutter_animated_loader.dart';
 
 import 'daily_task_progress.dart';
 import 'experience_progress.dart';
+import 'knowledge_progress.dart';
 import 'swipe_game_progress.dart';
 import 'app_colors.dart';
 import 'app_tooltip.dart';
@@ -354,6 +355,11 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       setState(() => _answerSaved = true);
     }
     if (!_experienceSaved) {
+      await KnowledgeProgress.recordAnswer(
+        activity: KnowledgeActivity.swipeGame,
+        answerId: 'swipe:$_roundId:$_currentIndex',
+        result: _experienceResult,
+      );
       await ExperienceProgress.recordAnswer(
         answerId: 'swipe:$_roundId:$_currentIndex',
         result: _experienceResult,

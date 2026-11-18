@@ -23,6 +23,31 @@ void main() {
       );
     });
 
+    test('converts UTC ISO timestamps to local time', () {
+      final expected = DateTime.utc(2026, 11, 18, 12, 19, 59, 422).toLocal();
+
+      expect(
+        parseAlertDate({'timestamp': '2026-11-18T12:19:59.422Z'}),
+        expected,
+      );
+    });
+
+    test('formats UTC timestamps as local date and time on separate lines', () {
+      final local = DateTime.utc(2026, 11, 18, 12, 42, 14).toLocal();
+      final expected =
+          '${local.year.toString().padLeft(4, '0')}-'
+          '${local.month.toString().padLeft(2, '0')}-'
+          '${local.day.toString().padLeft(2, '0')}\n'
+          '${local.hour.toString().padLeft(2, '0')}:'
+          '${local.minute.toString().padLeft(2, '0')}:'
+          '${local.second.toString().padLeft(2, '0')}';
+
+      expect(
+        formatAlertDateTime('2026-11-18T12:42:14.000Z'),
+        expected,
+      );
+    });
+
     test('uses created_at when timestamp cannot be parsed', () {
       final date = DateTime(2026, 9, 18, 14);
       expect(

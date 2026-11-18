@@ -6,6 +6,19 @@ DateTime? parseAlertDate(Map<String, dynamic> alert) {
   return _parseDateValue(alert['created_at']);
 }
 
+String? formatAlertDateTime(Object? value) {
+  final date = _parseDateValue(value);
+  if (date == null) return null;
+
+  final year = date.year.toString().padLeft(4, '0');
+  final month = date.month.toString().padLeft(2, '0');
+  final day = date.day.toString().padLeft(2, '0');
+  final hour = date.hour.toString().padLeft(2, '0');
+  final minute = date.minute.toString().padLeft(2, '0');
+  final second = date.second.toString().padLeft(2, '0');
+  return '$year-$month-$day\n$hour:$minute:$second';
+}
+
 DateTime? _parseDateValue(Object? value) {
   if (value is num) return _dateFromEpoch(value);
   if (value is! String) return null;

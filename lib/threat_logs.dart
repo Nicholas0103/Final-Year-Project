@@ -1824,7 +1824,7 @@ class _ThreatLogTile extends StatelessWidget {
             epoch.abs() < 100000000000 ? epoch * 1000 : epoch,
           );
         } else {
-          date = DateTime.tryParse(raw);
+          date = parseAlertDate({'timestamp': raw});
         }
       }
 

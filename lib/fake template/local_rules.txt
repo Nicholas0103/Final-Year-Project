@@ -1,0 +1,25 @@
+# This acts as the "local.rules" in the Linux virtual machine (Snort).
+
+# =========================================================
+# Custom Snort 2.9 Local Rules for Youth Digital Intelligence Testbed
+# Path: /etc/snort/rules/local.rules
+# These rules only generate alerts. The middleware applies iptables actions.
+# =========================================================
+
+# ---------------------------------------------------------
+# Tier 1: SCAN
+# ---------------------------------------------------------
+alert icmp any any -> $HOME_NET any (msg:"Device Scanning"; itype:8; sid:1000001; rev:3;)
+alert tcp any any -> $HOME_NET ![22,80] (msg:"Port Scanning"; flags:S; threshold: type threshold, track by_src, count 5>
+
+# ---------------------------------------------------------
+# Tier 2: SCAM
+# ---------------------------------------------------------
+alert tcp any any -> $HOME_NET 80 (msg:"Phishing Scam Link"; content:"scam-link"; http_uri; nocase; sid:1000003; rev:4;)
+alert tcp any any -> $HOME_NET 80 (msg:"Text-Based Scam"; content:"malicious"; nocase; sid:1000004; rev:2;)
+
+# ---------------------------------------------------------
+# Tier 3: ATTACK
+# ---------------------------------------------------------
+alert tcp any any -> $HOME_NET any (msg:"DoS Attack"; flags:S; threshold: type threshold, track by_src, count 20, secon>
+alert tcp any any -> $HOME_NET 22 (msg:"Password Guessing Attack"; flags:S; threshold: type threshold, track by_src, co>
