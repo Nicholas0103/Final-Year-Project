@@ -10,7 +10,7 @@
 # Tier 1: SCAN
 # ---------------------------------------------------------
 alert icmp any any -> $HOME_NET any (msg:"Device Scanning"; itype:8; sid:1000001; rev:3;)
-alert tcp any any -> $HOME_NET ![22,80] (msg:"Port Scanning"; flags:S; threshold: type threshold, track by_src, count 5>
+alert tcp any any -> $HOME_NET ![22,80] (msg:"Port Scanning"; flags:S; threshold: type threshold, track by_src, count 5, seconds 60; sid:1000002; rev:1;)
 
 # ---------------------------------------------------------
 # Tier 2: SCAM
@@ -21,5 +21,5 @@ alert tcp any any -> $HOME_NET 80 (msg:"Text-Based Scam"; content:"malicious"; n
 # ---------------------------------------------------------
 # Tier 3: ATTACK
 # ---------------------------------------------------------
-alert tcp any any -> $HOME_NET any (msg:"DoS Attack"; flags:S; threshold: type threshold, track by_src, count 20, secon>
-alert tcp any any -> $HOME_NET 22 (msg:"Password Guessing Attack"; flags:S; threshold: type threshold, track by_src, co>
+alert tcp any any -> $HOME_NET any (msg:"DoS Attack"; flags:S; threshold: type threshold, track by_src, count 20, seconds 10; sid:1000005; rev:1;)
+alert tcp any any -> $HOME_NET 22 (msg:"Password Guessing Attack"; flags:S; threshold: type threshold, track by_src, count 5, seconds 60; sid:1000006; rev:1;)

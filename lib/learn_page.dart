@@ -126,9 +126,9 @@ class _LearnPageState extends State<LearnPage> {
           ),*/
           const SizedBox(height: 18),
           _SwipeSafetyGameLauncher(onTap: () => _openSwipeSafetyGame(context)),
-          const SizedBox(height: 18),
+          const SizedBox(height: 10),
           _ThreatLibraryLauncher(onTap: () => _openThreatLibrary(context)),
-          const SizedBox(height: 18),
+          const SizedBox(height: 10),
           const _QuickSpotChallengeLauncher(),
           const SizedBox(height: 14),
           /*

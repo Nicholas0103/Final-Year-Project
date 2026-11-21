@@ -1379,6 +1379,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
               ),
             ),
           ),
+          Spacer(),
           for (final (label, color, icon) in statuses)
             _buildPill(
               icon: icon,
@@ -1581,56 +1582,76 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   }
 
   Widget _buildEventDetails(Color color) {
+    final eventTime = parseAlertDate({'timestamp': widget.timestamp});
+    String twoDigits(int value) => value.toString().padLeft(2, '0');
+
     final fields = widget.alertData.isNotEmpty
         ? widget.alertData
         : <String, dynamic>{
-            'threat_name': widget.threatName,
-            'attack_type': widget.attackType,
-            'alert_type': widget.alertType,
             'sid': widget.sid,
-            'source_ip': widget.srcIp,
-            'source_port': widget.sourcePort,
-            'destination_ip': widget.destinationIp,
-            'destination_port': widget.destinationPort,
-            'protocol': widget.protocol,
+            'threat_name': widget.threatName,
+            'alert_type': widget.alertType,
             'tier': widget.tier,
             'status_action': widget.statusAction,
             'blocked': _isBlocked,
-            'timestamp': widget.timestamp,
+            'date_local': eventTime == null
+                ? ''
+                : '${eventTime.year.toString().padLeft(4, '0')}-'
+                      '${twoDigits(eventTime.month)}-'
+                      '${twoDigits(eventTime.day)}',
+            'time_local': eventTime == null
+                ? ''
+                : '${twoDigits(eventTime.hour)}:'
+                      '${twoDigits(eventTime.minute)}:'
+                      '${twoDigits(eventTime.second)}.'
+                      '${eventTime.millisecond.toString().padLeft(3, '0')}',
             'hit_count': widget.hitCount,
+            'source_ip': widget.srcIp,
+            'dest_ip': widget.destinationIp,
+            'protocol': widget.protocol,
+            'source_port': widget.sourcePort,
+            'dest_port': widget.destinationPort,
+            'timestamp': widget.timestamp,
             'first_seen': widget.firstSeen,
             'last_seen': widget.lastSeen,
           };
     const fieldOrder = [
+      'sid',
       'threat_name',
-      'attack_type',
       'alert_type',
       'tier',
       'status_action',
       'blocked',
-      'source_ip',
-      'source_port',
-      'dest_ip',
-      'destination_ip',
-      'dest_port',
-      'destination_port',
-      'protocol',
+      'date_local',
+      'time_local',
       'hit_count',
+      'source_ip',
+      'dest_ip',
+      'protocol',
+      'source_port',
+      'dest_port',
       'timestamp',
       'first_seen',
       'last_seen',
-      'sid',
-      'classification',
-      'snort_priority',
-      'created_at',
-      'date_utc',
-      'time_utc',
     ];
-    final entries = <MapEntry<String, dynamic>>[
-      for (final field in fieldOrder)
-        if (fields.containsKey(field)) MapEntry(field, fields[field]),
-      ...fields.entries.where((entry) => !fieldOrder.contains(entry.key)),
-    ];
+    const legacyAliases = {
+      'dest_ip': ['destination_ip', 'dst_ip'],
+      'dest_port': ['destination_port', 'dst_port'],
+    };
+    final entries = <MapEntry<String, dynamic>>[];
+    for (final field in fieldOrder) {
+      if (fields.containsKey(field)) {
+        entries.add(MapEntry(field, fields[field]));
+        continue;
+      }
+
+      for (final alias in legacyAliases[field] ?? const <String>[]) {
+        if (fields.containsKey(alias)) {
+          entries.add(MapEntry(field, fields[alias]));
+          break;
+        }
+      }
+    }
 
     return Container(
       width: double.infinity,

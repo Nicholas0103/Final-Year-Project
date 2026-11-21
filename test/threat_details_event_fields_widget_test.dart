@@ -28,13 +28,28 @@ void main() {
             timestamp: timestamp,
             initialBlocked: false,
             alertData: const {
+              'sid': 1000002,
+              'attack_type': 'legacy duplicate type',
+              'alert_type': 'Attack',
+              'date_local': '2026-11-18',
+              'time_local': '12:42:14.000',
+              'hit_count': 3,
               'timestamp': timestamp,
               'last_seen': timestamp,
               'first_seen': timestamp,
               'source_ip': '192.168.56.1',
+              'dest_ip': '192.168.56.2',
+              'protocol': 'TCP',
+              'source_port': '12345',
+              'dest_port': '80',
               'blocked': false,
               'tier': 3,
               'threat_name': 'DoS Attack',
+              'classification': 'legacy value',
+              'snort_priority': 1,
+              'created_at': 1795005734,
+              'destination_ip': 'legacy destination',
+              'destination_port': 'legacy port',
             },
           ),
         ),
@@ -54,9 +69,14 @@ void main() {
     expect(labels.indexOf('Threat Name'), lessThan(labels.indexOf('Tier')));
     expect(labels.indexOf('Tier'), lessThan(labels.indexOf('Blocked')));
     expect(labels.indexOf('Blocked'), lessThan(labels.indexOf('Source Ip')));
-    expect(
-      labels.indexOf('Source Ip'),
-      lessThan(labels.indexOf('Timestamp')),
-    );
+    expect(labels.indexOf('Source Ip'), lessThan(labels.indexOf('Timestamp')));
+    expect(find.text('Attack Type'), findsNothing);
+    expect(find.text('Dest Ip'), findsOneWidget);
+    expect(find.text('Dest Port'), findsOneWidget);
+    expect(find.text('Classification'), findsNothing);
+    expect(find.text('Snort Priority'), findsNothing);
+    expect(find.text('Created At'), findsNothing);
+    expect(find.text('Destination Ip'), findsNothing);
+    expect(find.text('Destination Port'), findsNothing);
   });
 }
