@@ -98,16 +98,16 @@ def get_threat_info(sid, snort_priority, msg_raw):
 # =========================================================
 
 def block_ip(ip_address, tier):
-    if tier == 1:
-        print(f"[Tier 1 Info] Low severity event from IP: {ip_address}. Logging only.")
-        return False, "LOGGED"
-
     if ip_address in blocked_ips:
         return True, "BLOCKED"
 
+    if tier == 1:
+        print(f"[Tier 1 Info] Low severity event from IP: {ip_address}. Logging only.")
+        return False, "UNBLOCKED"
+
     if ip_address in ["127.0.0.1", "192.168.56.106"]:
         print(f"[Whitelist] Protection triggered. Skipping block for IP: {ip_address}")
-        return False, "WHITELISTED"
+        return False, "UNBLOCKED"
 
     try:
         check_cmd = ["sudo", "iptables", "-C", "INPUT", "-s", ip_address, "-j", "DROP"]
@@ -124,7 +124,7 @@ def block_ip(ip_address, tier):
         return True, "BLOCKED"
     except subprocess.CalledProcessError as e:
         print(f"[IPS Failure] Failed to block IP: {e.stderr}")
-        return False, "BLOCK_FAILED"
+        return False, "UNBLOCKED"
 
 
 def unblock_ip(ip_address):

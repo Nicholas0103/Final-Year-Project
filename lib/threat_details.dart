@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -441,6 +442,9 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   late ThreatGuidance _threatGuidance;
   late QuizQuestion _currentQuestion;
   late bool _isBlocked;
+  late String _statusAction;
+  late Map<String, dynamic> _alertData;
+  StreamSubscription<DatabaseEvent>? _alertSubscription;
   final Set<String> _expandedSections = {};
   int? _selectedOption;
   bool _hasAnswered = false;
@@ -452,14 +456,128 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   @override
   void initState() {
     super.initState();
+    _alertData = Map<String, dynamic>.from(widget.alertData);
     _eduData = _educationForThreat();
     _threatGuidance = ThreatGuidance.forThreat(
       '${widget.attackType} ${widget.alertType} ${widget.threatName}',
     );
     _currentQuestion = _eduData.getRandomQuestion();
-    _isBlocked = widget.initialBlocked;
+    _isBlocked = _readBlocked(
+      _alertData['blocked'],
+      fallback: widget.initialBlocked,
+    );
+    _statusAction = _readStatusAction(
+      _alertData['status_action'] ?? widget.statusAction,
+      blocked: _isBlocked,
+    );
     _quickLearningAttemptId =
         '${DateTime.now().microsecondsSinceEpoch}_${math.Random().nextInt(1 << 32)}';
+    if (widget.alertKey.isNotEmpty) {
+      _alertSubscription = FirebaseDatabase.instance
+          .ref('alerts')
+          .child(widget.alertKey)
+          .onValue
+          .listen(
+            _handleAlertUpdate,
+            onError: (Object error, StackTrace stackTrace) {
+              debugPrint(
+                'Failed to refresh alert ${widget.alertKey}: $error\n$stackTrace',
+              );
+            },
+          );
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_alertSubscription?.cancel());
+    super.dispose();
+  }
+
+  void _handleAlertUpdate(DatabaseEvent event) {
+    final value = event.snapshot.value;
+    if (value is! Map) return;
+
+    final updatedData = <String, dynamic>{
+      for (final entry in value.entries) entry.key.toString(): entry.value,
+    };
+    final isBlocked = _readBlocked(
+      updatedData['blocked'],
+      fallback: _isBlocked,
+    );
+    final statusAction = _readStatusAction(
+      updatedData['status_action'],
+      blocked: isBlocked,
+    );
+
+    if (!mounted) return;
+    setState(() {
+      _alertData = updatedData;
+      _isBlocked = isBlocked;
+      _statusAction = statusAction;
+    });
+  }
+
+  bool _readBlocked(Object? value, {required bool fallback}) {
+    if (value is bool) return value;
+    return switch (value?.toString().toLowerCase()) {
+      'true' => true,
+      'false' => false,
+      _ => fallback,
+    };
+  }
+
+  String _readStatusAction(Object? value, {required bool blocked}) {
+    final status = value?.toString().trim().toUpperCase();
+    if (status == 'BLOCKED' || status == 'UNBLOCKED') return status!;
+    return blocked ? 'BLOCKED' : 'UNBLOCKED';
+  }
+
+  String _currentText(
+    String field,
+    String fallback, {
+    List<String> aliases = const [],
+  }) {
+    for (final key in [field, ...aliases]) {
+      final value = _alertData[key]?.toString().trim();
+      if (value != null && value.isNotEmpty) return value;
+    }
+    return fallback;
+  }
+
+  int get _currentHitCount =>
+      int.tryParse(_alertData['hit_count']?.toString() ?? '') ??
+      widget.hitCount;
+
+  String get _currentTimestamp => _currentText('timestamp', widget.timestamp);
+
+  String get _currentFirstSeen => _currentText('first_seen', widget.firstSeen);
+
+  String get _currentLastSeen => _currentText(
+    'last_seen',
+    widget.lastSeen.isEmpty ? _currentTimestamp : widget.lastSeen,
+  );
+
+  bool get _hasCompleteAlertData {
+    final values = _alertData.isNotEmpty
+        ? _alertData.values
+        : <Object?>[
+            widget.sid,
+            widget.threatName,
+            widget.alertType,
+            widget.tier,
+            widget.srcIp,
+            widget.destinationIp,
+            widget.protocol,
+            widget.sourcePort,
+            widget.destinationPort,
+            widget.timestamp,
+            widget.firstSeen,
+            widget.lastSeen,
+          ];
+    return !values.any(
+      (value) => value?.toString().trim().toUpperCase() == 'N/A',
+    );
   }
 
   Color get _tierColor => AppColors.tierColors[widget.tier - 1];
@@ -510,15 +628,16 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final displayThreatName = widget.threatName.isNotEmpty
-        ? widget.threatName
-        : widget.attackType;
-    final displayAlertType = switch (widget.tier) {
+    final displayThreatName = _currentText(
+      'threat_name',
+      widget.threatName.isNotEmpty ? widget.threatName : widget.attackType,
+    );
+    final displayAlertType = _currentText('alert_type', switch (widget.tier) {
       1 => 'Scanning',
       2 => 'Scam',
       _ => 'Attack',
-    };
-    final detectedAt = parseAlertDate({'timestamp': widget.timestamp});
+    });
+    final detectedAt = parseAlertDate({'timestamp': _currentTimestamp});
 
     return ConstrainedBox(
       constraints: BoxConstraints(
@@ -602,7 +721,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                 _buildThreatBanner(
                   displayThreatName,
                   displayAlertType,
-                  widget.sid,
+                  _currentText('sid', widget.sid),
                 ),
                 const SizedBox(height: 12),
                 _buildMetadataCard(detectedAt, _tierColor),
@@ -611,10 +730,18 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                 const SizedBox(height: 12),
                 BlockUnblockButton(
                   alertKey: widget.alertKey,
-                  sourceIp: widget.srcIp,
-                  initialBlocked: widget.initialBlocked,
+                  sourceIp: _currentText('source_ip', widget.srcIp),
+                  initialBlocked: _isBlocked,
                   onBlockedChanged: (blocked) {
-                    setState(() => _isBlocked = blocked);
+                    setState(() {
+                      _isBlocked = blocked;
+                      _statusAction = blocked ? 'BLOCKED' : 'UNBLOCKED';
+                      _alertData = {
+                        ..._alertData,
+                        'blocked': blocked,
+                        'status_action': _statusAction,
+                      };
+                    });
                   },
                 ),
                 const SizedBox(height: 9),
@@ -624,7 +751,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                   height: 30,
                 ),
                 const SizedBox(height: 9),
-                if (widget.hitCount > 1) ...[
+                if (_currentHitCount > 1) ...[
                   _buildExpandableSection(
                     title: 'Repeated Attack',
                     icon: Icons.stacked_bar_chart_rounded,
@@ -682,25 +809,32 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   }
 
   Widget _buildMetadataCard(DateTime? detectedAt, Color color) {
+    final diff = detectedAt == null
+        ? Duration.zero
+        : DateTime.now().difference(detectedAt);
+    final ago = diff.inDays > 0
+        ? '${diff.inDays}d ago'
+        : diff.inHours > 0
+        ? '${diff.inHours}h ago'
+        : diff.inMinutes > 0
+        ? '${diff.inMinutes}m ago'
+        : '${diff.inSeconds.clamp(0, 59)}s ago';
+
     final timestamp = detectedAt == null
-        ? (widget.timestamp.trim().isEmpty ? 'Not recorded' : widget.timestamp)
+        ? (_currentTimestamp.trim().isEmpty
+              ? 'Not recorded'
+              : _currentTimestamp)
         : '${detectedAt.day.toString().padLeft(2, '0')}/'
               '${detectedAt.month.toString().padLeft(2, '0')}/'
-              '${detectedAt.year}  '
+              '${detectedAt.year} - '
               '${detectedAt.hour.toString().padLeft(2, '0')}:'
-              '${detectedAt.minute.toString().padLeft(2, '0')}';
+              '${detectedAt.minute.toString().padLeft(2, '0')}:'
+              '${detectedAt.second.toString().padLeft(2, '0')} ($ago)';
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       decoration: _cardDecoration(color: color),
-      /*decoration: BoxDecoration(
-        color: AppColors.colorFF1F1E31.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.fromBorderSide(
-          BorderSide(color: Colors.white.withValues(alpha: 0.3)),
-        ),
-      ),*/
       child: Row(
         children: [
           AppTooltip(
@@ -758,6 +892,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
             InkWell(
@@ -774,7 +909,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
-                  vertical: 15,
+                  vertical: 16,
                 ),
                 child: Row(
                   children: [
@@ -920,12 +1055,10 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   }
 
   Widget _buildAggregatedAttackBanner(Color color) {
-    final firstSeen = _formatAggregationTimestamp(widget.firstSeen);
-    final lastSeenRaw = widget.lastSeen.isNotEmpty
-        ? widget.lastSeen
-        : widget.timestamp;
+    final firstSeen = _formatAggregationTimestamp(_currentFirstSeen);
+    final lastSeenRaw = _currentLastSeen;
     final lastSeen = _formatAggregationTimestamp(lastSeenRaw);
-    final startedAt = _parseAggregationTimestamp(widget.firstSeen);
+    final startedAt = _parseAggregationTimestamp(_currentFirstSeen);
     final endedAt = _parseAggregationTimestamp(lastSeenRaw);
     final duration = startedAt == null || endedAt == null
         ? 'Not recorded'
@@ -1056,7 +1189,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
               Expanded(
                 child: _buildAggregationStat(
                   label: 'TOTAL HIT COUNT',
-                  value: '${widget.hitCount} hits',
+                  value: '$_currentHitCount hits',
                   alignEnd: true,
                   tooltip:
                       'The total number of alerts grouped into this attack.',
@@ -1331,21 +1464,31 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   }
 
   Widget _buildStatusCard(Color color) {
-    final statuses = <(String, Color, IconData)>[
-      ('LOGGED', AppColors.colorFFFFC857, Icons.receipt_long_rounded),
-      (
-        _isBlocked ? 'BLOCKED' : 'UNBLOCKED',
-        _isBlocked ? AppColors.colorFF78D9A8 : AppColors.colorFFFF7185,
-        _isBlocked ? Icons.shield_rounded : Icons.lock_open_rounded,
-      ),
+    final statusArray = <String>[
+      'MONITORED',
+      _statusAction,
+      _hasCompleteAlertData ? 'DATA COMPLETE' : 'DATA INCOMPLETE',
     ];
-    if (widget.statusAction.toLowerCase().contains('whitelist')) {
-      statuses.add((
-        'WHITELISTED',
-        AppColors.colorFF79C8FF,
-        Icons.verified_user_rounded,
-      ));
-    }
+    final statuses = <(String, Color, IconData)>[
+      for (final status in statusArray)
+        (
+          status,
+          switch (status) {
+            'MONITORED' => AppColors.colorFFFFC857,
+            'BLOCKED' => AppColors.colorFF78D9A8,
+            'UNBLOCKED' => AppColors.colorFFFF7185,
+            'DATA COMPLETE' => AppColors.colorFF79C8FF,
+            _ => AppColors.colorFFC68CFF,
+          },
+          switch (status) {
+            'MONITORED' => Icons.visibility_rounded,
+            'BLOCKED' => Icons.shield_rounded,
+            'UNBLOCKED' => Icons.lock_open_rounded,
+            'DATA COMPLETE' => Icons.check_circle_outline_rounded,
+            _ => Icons.warning_amber_rounded,
+          },
+        ),
+    ];
 
     return Container(
       width: double.infinity,
@@ -1359,40 +1502,49 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
           BorderSide(color: Colors.white.withValues(alpha: 0.3)),
         ) 
       ),*/
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      child: Row(
         children: [
-          const Padding(
-            padding: EdgeInsets.only(right: 2),
-            child: AppTooltip(
-              message: 'Current logging and source-IP blocking state.',
-              child: Text(
-                'STATUS',
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.7,
-                ),
+          const AppTooltip(
+            message: 'Current logging and source-IP blocking state.',
+            child: Text(
+              'STATUS',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.7,
               ),
             ),
           ),
-          Spacer(),
-          for (final (label, color, icon) in statuses)
-            _buildPill(
-              icon: icon,
-              label: label,
-              color: color,
-              tooltip: switch (label) {
-                'LOGGED' => 'This threat was recorded in the threat log.',
-                'BLOCKED' => 'Traffic from this source IP is blocked.',
-                'UNBLOCKED' => 'Traffic from this source IP is not blocked.',
-                'WHITELISTED' => 'This source has been marked as trusted.',
-                _ => label,
-              },
+          const SizedBox(width: 11),
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (var index = 0; index < statuses.length; index++) ...[
+                    if (index > 0) const SizedBox(width: 8),
+                    _buildPill(
+                      icon: statuses[index].$3,
+                      label: statuses[index].$1,
+                      color: statuses[index].$2,
+                      tooltip: switch (statuses[index].$1) {
+                        'MONITORED' => 'This threat was detected and recorded.',
+                        'BLOCKED' => 'Traffic from this source IP is blocked.',
+                        'UNBLOCKED' =>
+                          'Traffic from this source IP is not blocked.',
+                        'DATA COMPLETE' =>
+                          'All alert fields have recorded values.',
+                        'DATA INCOMPLETE' =>
+                          'At least one alert field is recorded as N/A.',
+                        _ => statuses[index].$1,
+                      },
+                    ),
+                  ],
+                ],
+              ),
             ),
+          ),
         ],
       ),
     );
@@ -1444,8 +1596,8 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
           _buildEndpoint(
             icon: Icons.dns_rounded,
             label: 'SOURCE',
-            address: widget.srcIp,
-            port: widget.sourcePort,
+            address: _currentText('source_ip', widget.srcIp),
+            port: _currentText('source_port', widget.sourcePort),
             color: AppColors.colorFFFFC66D,
           ),
           Row(
@@ -1467,9 +1619,10 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
               const SizedBox(width: 5),
               AppTooltip(
                 message:
-                    'Protocol used for this network connection: ${widget.protocol.toUpperCase()}.',
+                    'Protocol used for this network connection: '
+                    '${_currentText('protocol', widget.protocol).toUpperCase()}.',
                 child: Text(
-                  widget.protocol.toUpperCase(),
+                  _currentText('protocol', widget.protocol).toUpperCase(),
                   style: const TextStyle(
                     color: AppColors.colorFF9CE5D2,
                     fontSize: 11,
@@ -1483,8 +1636,16 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
           _buildEndpoint(
             icon: Icons.computer_rounded,
             label: 'DESTINATION',
-            address: widget.destinationIp,
-            port: widget.destinationPort,
+            address: _currentText(
+              'dest_ip',
+              widget.destinationIp,
+              aliases: const ['destination_ip', 'dst_ip'],
+            ),
+            port: _currentText(
+              'dest_port',
+              widget.destinationPort,
+              aliases: const ['destination_port', 'dst_port'],
+            ),
             color: AppColors.colorFF78D9C0,
           ),
         ],
@@ -1582,17 +1743,17 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   }
 
   Widget _buildEventDetails(Color color) {
-    final eventTime = parseAlertDate({'timestamp': widget.timestamp});
+    final eventTime = parseAlertDate({'timestamp': _currentTimestamp});
     String twoDigits(int value) => value.toString().padLeft(2, '0');
 
-    final fields = widget.alertData.isNotEmpty
-        ? widget.alertData
+    final fields = _alertData.isNotEmpty
+        ? _alertData
         : <String, dynamic>{
             'sid': widget.sid,
             'threat_name': widget.threatName,
             'alert_type': widget.alertType,
             'tier': widget.tier,
-            'status_action': widget.statusAction,
+            'status_action': _statusAction,
             'blocked': _isBlocked,
             'date_local': eventTime == null
                 ? ''
@@ -1605,15 +1766,15 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                       '${twoDigits(eventTime.minute)}:'
                       '${twoDigits(eventTime.second)}.'
                       '${eventTime.millisecond.toString().padLeft(3, '0')}',
-            'hit_count': widget.hitCount,
+            'hit_count': _currentHitCount,
             'source_ip': widget.srcIp,
             'dest_ip': widget.destinationIp,
             'protocol': widget.protocol,
             'source_port': widget.sourcePort,
             'dest_port': widget.destinationPort,
-            'timestamp': widget.timestamp,
-            'first_seen': widget.firstSeen,
-            'last_seen': widget.lastSeen,
+            'timestamp': _currentTimestamp,
+            'first_seen': _currentFirstSeen,
+            'last_seen': _currentLastSeen,
           };
     const fieldOrder = [
       'sid',
@@ -1664,6 +1825,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
           (index) => _buildDetailRow(
             icon: _detailIcon(entries[index].key),
             label: _formatFieldName(entries[index].key),
+            tooltipLabel: _formatTooltipFieldName(entries[index].key),
             value: _formatFieldValue(entries[index].key, entries[index].value),
             isLast: index == entries.length - 1,
           ),
@@ -1672,24 +1834,26 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     );
   }
 
-  IconData _detailIcon(String field) {
-    final name = field.toLowerCase();
-    if (name.contains('time') ||
-        name.contains('date') ||
-        name == 'created_at') {
-      return Icons.schedule_rounded;
-    }
-    if (name.contains('ip') || name.contains('port') || name == 'protocol') {
-      return Icons.lan_rounded;
-    }
-    if (name.contains('status') || name == 'blocked') {
-      return Icons.verified_user_rounded;
-    }
-    if (name.contains('name') || name == 'title' || name == 'message') {
-      return Icons.label_rounded;
-    }
-    return Icons.data_object_rounded;
-  }
+  IconData _detailIcon(String field) => switch (field) {
+    'sid' => Icons.fingerprint_rounded,
+    'threat_name' => Icons.warning_amber_rounded,
+    'alert_type' => Icons.category_rounded,
+    'tier' => Icons.layers_rounded,
+    'status_action' => Icons.rule_rounded,
+    'blocked' => Icons.shield_rounded,
+    'date_local' || 'date_utc' => Icons.calendar_month_rounded,
+    'time_local' || 'time_utc' => Icons.access_time_rounded,
+    'timestamp' => Icons.event_rounded,
+    'first_seen' => Icons.play_circle_outline_rounded,
+    'last_seen' => Icons.stop_circle_outlined,
+    'hit_count' => Icons.repeat_rounded,
+    'source_ip' => Icons.call_made_rounded,
+    'dest_ip' => Icons.call_received_rounded,
+    'protocol' => Icons.hub_rounded,
+    'source_port' => Icons.output_rounded,
+    'dest_port' => Icons.input_rounded,
+    _ => Icons.data_object_rounded,
+  };
 
   String _formatFieldName(String field) {
     final spaced = field
@@ -1709,6 +1873,14 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
         .join(' ');
   }
 
+  String _formatTooltipFieldName(String field) => switch (field) {
+    'source_ip' => 'Source IP',
+    'dest_ip' => 'Destination IP',
+    'source_port' => 'Source port',
+    'dest_port' => 'Destination port',
+    _ => _formatFieldName(field),
+  };
+
   String _formatFieldValue(String field, dynamic value) {
     if (const {'timestamp', 'first_seen', 'last_seen'}.contains(field)) {
       return formatAlertDateTime(value) ?? value?.toString() ?? 'null';
@@ -1722,6 +1894,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   Widget _buildDetailRow({
     required IconData icon,
     required String label,
+    required String tooltipLabel,
     required String value,
     bool isLast = false,
   }) {
@@ -1733,7 +1906,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
             : const Border(bottom: BorderSide(color: Colors.white10)),
       ),
       child: AppTooltip(
-        message: '$label: $value',
+        message: '$tooltipLabel: $value',
         child: Row(
           children: [
             Container(

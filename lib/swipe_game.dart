@@ -1503,70 +1503,200 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
   Widget _buildCompletion() {
     final correctCount = _answers.where((answer) => answer).length;
     final incorrectCount = _answers.length - correctCount;
+    final accuracy = _scenarios.isEmpty
+        ? 0.0
+        : correctCount / _scenarios.length;
 
     return Center(
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(24),
+        clipBehavior: Clip.antiAlias,
+        padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
-          color: AppColors.colorFF303034,
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              AppColors.colorFF21483B,
+              AppColors.colorFF202033,
+              AppColors.colorFF171725,
+            ],
+          ),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white24),
+          border: Border.all(color: _safeColor.withValues(alpha: 0.48)),
+          boxShadow: [
+            BoxShadow(
+              color: _safeColor.withValues(alpha: 0.12),
+              blurRadius: 28,
+              offset: const Offset(0, 12),
+            ),
+          ],
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: Stack(
           children: [
-            Icon(
-              Icons.check_circle_outline_rounded,
-              color: AppColors.tierColors[1],
-              size: 54,
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Round complete!',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              "You completed today's ${_scenarios.length} scenarios.",
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white70, height: 1.4),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _resultCount(
-                  icon: Icons.check_circle_rounded,
-                  label: 'Correct',
-                  count: correctCount,
-                  color: _safeColor,
-                ),
-                const SizedBox(width: 22),
-                _resultCount(
-                  icon: Icons.cancel_rounded,
-                  label: 'Incorrect',
-                  count: incorrectCount,
-                  color: _suspiciousColor,
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _restart,
-                icon: const Icon(Icons.replay_rounded),
-                label: const Text("Replay today's set"),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.tierColors[1],
-                  foregroundColor: AppColors.colorFF25220F,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+            Positioned(
+              top: -72,
+              right: -56,
+              child: IgnorePointer(
+                child: Container(
+                  width: 170,
+                  height: 170,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _safeColor.withValues(alpha: 0.07),
                   ),
-                  textStyle: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
+            ),
+            Positioned(
+              bottom: 76,
+              left: -82,
+              child: IgnorePointer(
+                child: Container(
+                  width: 150,
+                  height: 150,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.colorFF8AEFFF.withValues(alpha: 0.045),
+                  ),
+                ),
+              ),
+            ),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 58,
+                      height: 58,
+                      decoration: BoxDecoration(
+                        color: _safeColor.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: _safeColor.withValues(alpha: 0.34),
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.emoji_events_rounded,
+                        color: _safeColor,
+                        size: 31,
+                      ),
+                    ),
+                    const SizedBox(width: 13),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'SESSION COMPLETE',
+                            style: TextStyle(
+                              color: Colors.white60,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Round complete!',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 21,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.auto_awesome_rounded,
+                      color: AppColors.colorFFFFC66D,
+                      size: 22,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  "You completed today's ${_scenarios.length} scenarios. "
+                  'Here is how you did:',
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    height: 1.45,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    _resultCount(
+                      icon: Icons.check_circle_rounded,
+                      label: 'Correct',
+                      count: correctCount,
+                      color: _safeColor,
+                    ),
+                    const SizedBox(width: 11),
+                    _resultCount(
+                      icon: Icons.cancel_rounded,
+                      label: 'Incorrect',
+                      count: incorrectCount,
+                      color: _suspiciousColor,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'ACCURACY',
+                      style: TextStyle(
+                        color: Colors.white60,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    Text(
+                      '${(accuracy * 100).round()}%',
+                      style: TextStyle(
+                        color: _safeColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 7),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: accuracy,
+                    minHeight: 7,
+                    backgroundColor: Colors.white12,
+                    valueColor: AlwaysStoppedAnimation<Color>(_safeColor),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: _restart,
+                    icon: const Icon(Icons.replay_rounded),
+                    label: const Text("Replay today's set"),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.tierColors[1],
+                      foregroundColor: AppColors.colorFF25220F,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      textStyle: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -1580,15 +1710,52 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
     required int count,
     required Color color,
   }) {
-    return Row(
-      children: [
-        Icon(icon, color: color, size: 19),
-        const SizedBox(width: 6),
-        Text(
-          '$label: $count',
-          style: TextStyle(color: color, fontWeight: FontWeight.w700),
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(13),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.17),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color.withValues(alpha: 0.3)),
         ),
-      ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: color, size: 19),
+                const SizedBox(width: 7),
+                Text(
+                  label.toUpperCase(),
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '$count',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 25,
+                fontWeight: FontWeight.w800,
+                height: 1,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              label == 'Correct'
+                  ? 'Trustworthy items'
+                  : 'Items needing caution',
+              style: const TextStyle(color: Colors.white60, fontSize: 10),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

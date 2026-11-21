@@ -3054,6 +3054,11 @@ class _TierLearningCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = AppColors.tierColors[tier - 1];
+    final icon = switch (tier) {
+      1 => Icons.radar_rounded,
+      2 => Icons.phishing_rounded,
+      _ => Icons.warning_amber_rounded,
+    };
     final progress = lessons.isEmpty ? 0.0 : completedCount / lessons.length;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -3090,7 +3095,7 @@ class _TierLearningCard extends StatelessWidget {
                         color: color.withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.layers_rounded, color: color, size: 21),
+                      child: Icon(icon, color: color, size: 21),
                     ),
                     const Spacer(),
                     _LessonProgressPill(

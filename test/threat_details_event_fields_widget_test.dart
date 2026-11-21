@@ -33,6 +33,7 @@ void main() {
               'alert_type': 'Attack',
               'date_local': '2026-11-18',
               'time_local': '12:42:14.000',
+              'status_action': 'UNBLOCKED',
               'hit_count': 3,
               'timestamp': timestamp,
               'last_seen': timestamp,
@@ -40,7 +41,7 @@ void main() {
               'source_ip': '192.168.56.1',
               'dest_ip': '192.168.56.2',
               'protocol': 'TCP',
-              'source_port': '12345',
+              'source_port': 'N/A',
               'dest_port': '80',
               'blocked': false,
               'tier': 3,
@@ -73,6 +74,9 @@ void main() {
     expect(find.text('Attack Type'), findsNothing);
     expect(find.text('Dest Ip'), findsOneWidget);
     expect(find.text('Dest Port'), findsOneWidget);
+    expect(find.text('MONITORED'), findsOneWidget);
+    expect(find.text('UNBLOCKED'), findsNWidgets(2));
+    expect(find.text('DATA INCOMPLETE'), findsOneWidget);
     expect(find.text('Classification'), findsNothing);
     expect(find.text('Snort Priority'), findsNothing);
     expect(find.text('Created At'), findsNothing);

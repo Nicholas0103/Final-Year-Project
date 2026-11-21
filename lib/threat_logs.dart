@@ -1899,7 +1899,7 @@ class _ThreatLogTile extends StatelessWidget {
     final protocol = _alertText(alert, ['protocol'], 'IP');
     final statusAction = _alertText(alert, [
       'status_action',
-    ], isBlocked ? 'BLOCKED BY FIREWALL' : 'LOGGED & MONITORED');
+    ], isBlocked ? 'BLOCKED' : 'UNBLOCKED');
     final sid = _alertText(alert, ['sid', 'signature_id'], 'Not recorded');
     final timestamp = _alertText(alert, [
       'timestamp',
