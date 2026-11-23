@@ -134,6 +134,14 @@ class AppColors {
   static const colorFFFFD54F = Color(0xFFFFD54F);
   static const colorFFFFE269 = Color(0xFFFFE269);
 
+  static const colorFFD3A968 = Color(0xFFD3A968);
+  static const colorFFDFDFDF = Color(0xFFDFDFDF);
+  static const colorFF78CDF2 = Color(0xFF78CDF2);
+  static const colorFF9EDF66 = Color(0xFF9EDF66);
+  static const colorFFA47FFF = Color(0xFFA47FFF);
+  static const colorFFFF5463 = Color(0xFFFF5463);
+  static const colorFFFFD100 = Color(0xFFFFD100);
+
   static const refreshIndicatorColor = Colors.white;
   static const refreshIndicatorBackgroundColor = colorFF1E1E24;
   static const swipeNeutralSurfaceColor = colorFF625000;
@@ -180,5 +188,14 @@ class AppColors {
     2 => colorFF9B3E42,
     3 => colorFFCC4D55,
     _ => colorFFFF5D68,
+  };
+
+  static Color rankColorFor(int rankNumber) => switch (rankNumber) {
+    1 => colorFFDFDFDF,
+    2 => colorFF78CDF2,
+    3 => colorFF9EDF66,
+    4 => colorFFA47FFF,
+    5 => colorFFFF5463,
+    _ => colorFFFFD100,
   };
 }

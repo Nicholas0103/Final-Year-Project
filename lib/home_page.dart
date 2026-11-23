@@ -189,7 +189,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           future: _experienceProgressReady,
           builder: (context, snapshot) {
             if (snapshot.hasError) {
-              return Tooltip(
+              return AppTooltip(
                 message: 'Unable to load experience: ${snapshot.error}',
                 child: const Icon(
                   Icons.error_outline_rounded,
@@ -611,6 +611,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       _buildLatestThreatCard(latestAlert),
                       const SizedBox(height: 16),
                       _buildDailyTaskCard(),
+
+                      const SizedBox(height: 100),
                     ],
                   ),
                 );
@@ -642,14 +644,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 : status.allTasksCompleted
                 ? 'Both tasks done · bonus ready to claim'
                 : '${status.completedTaskCount}/2 complete · finish both for +500 XP';
+            const accent = AppColors.colorFF78D9C0;
+            final progress = status.completedTaskCount / 2;
 
             return Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
-                color: const Color(0xFF211F34),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: const Color(0xFF34314F)),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.colorFF203A37,
+                    AppColors.colorFF1C2736,
+                    AppColors.colorFF171A24,
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: accent.withValues(alpha: 0.42),
+                  width: 1.1,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: accent.withValues(alpha: 0.08),
+                    blurRadius: 22,
+                    offset: const Offset(0, 9),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -657,55 +679,115 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Row(
                     children: [
                       Container(
-                        width: 40,
-                        height: 40,
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF36531D),
-                          borderRadius: BorderRadius.circular(12),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              accent.withValues(alpha: 0.28),
+                              accent.withValues(alpha: 0.1),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(
+                            color: accent.withValues(alpha: 0.35),
+                          ),
                         ),
-                        child: const Icon(
-                          Icons.checklist_rounded,
-                          color: Color(0xFF9BE15D),
-                          size: 23,
+                        child: Icon(
+                          status.allTasksCompleted
+                              ? Icons.task_alt_rounded
+                              : Icons.today_rounded,
+                          color: accent,
+                          size: 24,
                         ),
                       ),
                       const SizedBox(width: 11),
                       const Expanded(
-                        child: Text(
-                          'Daily Task',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'DAILY TASKS',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.2,
+                              ),
+                            ),
+                            SizedBox(height: 3),
+                            Text(
+                              'Complete both to earn +500 XP',
+                              style: TextStyle(
+                                color: Colors.white60,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      Text(
-                        timeLabel,
-                        style: const TextStyle(
-                          color: Colors.white60,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: accent.withValues(alpha: 0.24),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.schedule_rounded,
+                              size: 13,
+                              color: accent.withValues(alpha: 0.9),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              timeLabel,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 13),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 5,
+                      backgroundColor: Colors.white12,
+                      valueColor: const AlwaysStoppedAnimation<Color>(accent),
+                    ),
+                  ),
+                  const SizedBox(height: 11),
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final swipeTile = _buildDailyTaskTile(
-                        'Swipe Game',
+                        'Swipe Card Game',
                         status.swipeGameCompleted,
                       );
                       final quickSpotTile = _buildDailyTaskTile(
-                        'Quick Spot Challenge',
+                        'Decision Spot Challenge',
                         status.quickSpotCompleted,
                       );
                       if (constraints.maxWidth < 370) {
                         return Column(
                           children: [
                             swipeTile,
-                            const SizedBox(height: 9),
+                            const SizedBox(height: 8),
                             quickSpotTile,
                           ],
                         );
@@ -713,13 +795,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       return Row(
                         children: [
                           Expanded(child: swipeTile),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 8),
                           Expanded(child: quickSpotTile),
                         ],
                       );
                     },
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 11),
                   Row(
                     children: [
                       Expanded(
@@ -727,9 +809,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           summary,
                           style: TextStyle(
                             color: status.bonusAwarded
-                                ? const Color(0xFF9BE15D)
+                                ? accent
                                 : Colors.white60,
-                            fontSize: 11,
+                            fontSize: 10,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -772,40 +854,78 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildDailyTaskTile(String title, bool completed) {
+    final isSwipeTask = title == 'Swipe Card Game';
+    final icon = isSwipeTask ? Icons.swipe_rounded : Icons.visibility_rounded;
+    final accent = completed
+        ? AppColors.colorFF78D9C0
+        : AppColors.colorFF8AEFFF;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(16),
         onTap: () => _onBottomNavTapped(3),
         child: Ink(
-          height: 54,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          height: 64,
+          padding: const EdgeInsets.symmetric(horizontal: 11),
           decoration: BoxDecoration(
-            color: const Color(0xFF351638),
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: const Color(0xFFB32CA6), width: 1.4),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                accent.withValues(alpha: 0.18),
+                AppColors.colorFF171A24.withValues(alpha: 0.92),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: accent.withValues(alpha: 0.45)),
           ),
           child: Row(
             children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: accent, size: 19),
+              ),
+              const SizedBox(width: 9),
               Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      completed ? 'Completed today' : 'Tap to continue',
+                      style: TextStyle(
+                        color: completed ? accent : Colors.white54,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 5),
               Icon(
                 completed
                     ? Icons.check_circle_rounded
-                    : Icons.radio_button_unchecked_rounded,
-                color: completed ? const Color(0xFF9BE15D) : Colors.white54,
-                size: 27,
+                    : Icons.arrow_forward_ios_rounded,
+                color: completed ? accent : Colors.white54,
+                size: completed ? 22 : 15,
               ),
             ],
           ),
@@ -1347,7 +1467,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
               decoration: BoxDecoration(
-                color: AppColors.tierSecondaryColors[tier - 1],
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.tierSecondaryColors[tier - 1],
+                    AppColors.tierSecondaryColors[tier - 1].withValues(
+                      alpha: 0.4,
+                    ),
+                  ],
+                ),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: AppColors.tierColors[tier - 1].withValues(alpha: 0.6),

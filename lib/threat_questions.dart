@@ -1272,7 +1272,7 @@ class QuickSpotChallengeBank {
           if (tierForThreat(questions[index].threatType) == tier) index,
       ]..shuffle(random);
       if (candidates.isEmpty) {
-        throw StateError('No Quick Spot questions exist for tier $tier.');
+        throw StateError('No Decision Spot questions exist for tier $tier.');
       }
       selected.add(candidates.first);
     }

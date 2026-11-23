@@ -17,11 +17,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('YOUR KNOWLEDGE'), findsOneWidget);
-    await tester.tap(find.text('Explore threat lessons'));
+    expect(find.text('YOUR RANK'), findsOneWidget);
+    await tester.tap(find.text('Explore threat library'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Threat Lessons'), findsOneWidget);
+    expect(find.text('Threat Library'), findsOneWidget);
     expect(find.byKey(const ValueKey('threat-tier-1')).first, findsOneWidget);
     expect(find.text('0%'), findsNWidgets(4));
 
@@ -69,7 +69,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Explore threat lessons'));
+    await tester.tap(find.text('Explore threat library'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('threat-tier-1')).first);
     await tester.pumpAndSettle();
@@ -94,8 +94,29 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Explore threat lessons'));
+    await tester.tap(find.text('Explore threat library'));
     await tester.pumpAndSettle();
     expect(find.text('0%'), findsNWidgets(4));
+  });
+
+  testWidgets('rank icon opens a page that lists all ranks', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: LearnPage())),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('View all ranks'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('All ranks'), findsOneWidget);
+    expect(find.text('Digital Rookie'), findsOneWidget);
+    expect(find.text('Cyber Scout'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(find.text('Apex Cyber Master'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('YOUR RANK'), findsOneWidget);
   });
 }

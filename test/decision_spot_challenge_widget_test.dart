@@ -31,7 +31,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final replayLauncher = find.text('Quick spot challenge').first;
+    final replayLauncher = find.text('Decision Spot Challenge').first;
     await tester.ensureVisible(replayLauncher);
     await tester.tap(replayLauncher);
     await tester.pumpAndSettle();
@@ -110,7 +110,7 @@ void main() {
     }
 
     expect(
-      find.textContaining("You've finished today's Quick Spot Challenge"),
+      find.textContaining("You've finished today's Decision Spot Challenge"),
       findsOneWidget,
     );
     saved =
@@ -202,7 +202,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final challengeLauncher = find.text('Quick spot challenge').first;
+    final challengeLauncher = find.text('Decision Spot Challenge').first;
     await tester.ensureVisible(challengeLauncher);
     await tester.tap(challengeLauncher);
     await tester.pumpAndSettle();
@@ -214,7 +214,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final rebuiltLauncher = find.text('Quick spot challenge').first;
+    final rebuiltLauncher = find.text('Decision Spot Challenge').first;
     await tester.ensureVisible(rebuiltLauncher);
     await tester.tap(rebuiltLauncher);
     await tester.pumpAndSettle();
@@ -241,7 +241,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final challengeLauncher = find.text('Quick spot challenge').first;
+    final challengeLauncher = find.text('Decision Spot Challenge').first;
     await tester.ensureVisible(challengeLauncher);
     await tester.tap(challengeLauncher);
     await tester.pumpAndSettle();

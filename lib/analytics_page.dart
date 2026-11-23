@@ -3,6 +3,7 @@ import 'app_colors.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'alert_date_utils.dart';
+import 'app_tooltip.dart';
 
 class AnalyticsPage extends StatelessWidget {
   AnalyticsPage({super.key});
@@ -1020,7 +1021,7 @@ class _ActivityHeatmap extends StatelessWidget {
         : ((count / maxCount * 4).ceil()).clamp(1, 4);
     final dateLabel =
         '${date.month}/${date.day}/${date.year}: $count alert${count == 1 ? '' : 's'}';
-    return Tooltip(
+    return AppTooltip(
       message: dateLabel,
       child: Container(
         width: 13,

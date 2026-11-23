@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add Sample Threat Alerts</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 15px/1.5 system-ui, sans-serif;
+      color: #eef0fa;
+      background: #0e0e16;
+    }
+    * { box-sizing: border-box; }
+    body { max-width: 760px; margin: 36px auto; padding: 0 18px 36px; }
+    main {
+      padding: 24px;
+      background: linear-gradient(145deg, #20243a, #171a24);
+      border: 1px solid #3d756c;
+      border-radius: 20px;
+      box-shadow: 0 16px 38px #0005;
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p { color: #c1c6d6; }
+    code {
+      padding: 2px 6px;
+      background: #11131c;
+      border-radius: 6px;
+      color: #9ce5d2;
+    }
+    .notice {
+      padding: 13px 15px;
+      color: #d7f8ee;
+      background: #203a37;
+      border: 1px solid #3d756c;
+      border-radius: 12px;
+    }
+    label { display: block; margin: 16px 0 7px; color: #d9deeb; font-weight: 650; }
+    input, button {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 13px;
+      border: 1px solid #474d60;
+      border-radius: 10px;
+      font: inherit;
+    }
+    input { color: white; background: #11131c; }
+    button {
+      margin-top: 18px;
+      color: #10191a;
+      background: #78d9c0;
+      border: 0;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .55; cursor: wait; }
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0 14px;
+    }
+    #status { min-height: 24px; margin-top: 15px; color: #9ce5d2; overflow-wrap: anywhere; }
+    #status.error { color: #ff9a9a; }
+    @media (max-width: 540px) {
+      main { padding: 19px; }
+      .tier-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Add sample threat alerts</h1>
+    <p class="notice">
+      Pushes new records directly to <code>/alerts</code> with <code>blocked: false</code>
+      and <code>status_action: "UNBLOCKED"</code>. Destination IP is fixed to
+      <strong>192.168.56.1</strong>, dates span <strong>Aug 1, 2026 to today (+08:00)</strong>,
+      and timestamps align across <code>date_local</code>, <code>time_local</code>,
+      <code>timestamp</code>, and <code>last_seen</code>.
+    </p>
+    <p>
+      Tier 1 supports <code>hit_count</code> 1–100 with a short same-day session window
+      (<code>first_seen == last_seen</code> when <code>hit_count === 1</code>). Tier 2 and
+      Tier 3 always use <code>hit_count = 1</code>. Source IPs use <code>192.168.56.1–255</code>.
+    </p>
+
+    <div class="tier-grid">
+      <div>
+        <label for="tier1Count">Tier 1 alerts (0–100)</label>
+        <input id="tier1Count" type="number" min="0" max="100" step="1" value="4">
+      </div>
+      <div>
+        <label for="tier2Count">Tier 2 alerts (0–100)</label>
+        <input id="tier2Count" type="number" min="0" max="100" step="1" value="3">
+      </div>
+      <div>
+        <label for="tier3Count">Tier 3 alerts (0–100)</label>
+        <input id="tier3Count" type="number" min="0" max="100" step="1" value="3">
+      </div>
+    </div>
+
+    <button id="generateBtn" type="button">Generate alerts</button>
+    <div id="status" role="status" aria-live="polite">Ready to generate alerts.</div>
+  </main>
+
+  <script>
+    const firebaseConfig = {
+      databaseURL: "https://fyp-testing-4cd57-default-rtdb.asia-southeast1.firebasedatabase.app"
+    };
+    const db = firebase.initializeApp(firebaseConfig).database();
+    const alertsRef = db.ref("alerts");
+
+    const MALAYSIA_OFFSET_MS = 8 * 60 * 60 * 1000;
+    const RANGE_START_MS = Date.UTC(2026, 7, 1, 0, 0, 0, 0); // 2026-08-01 00:00:00.000 +08:00
+    const DEST_IP = "192.168.56.1";
+
+    // Mapped directly from local.rules (SIDs 1000001-1000006) & middleware.py
+    const THREATS_BY_TIER = {
+      1: [
+        {
+          sid: 1000001,
+          threat_name: "Device Scanning",
+          alert_type: "Scanning",
+          tier: 1,
+          protocol: "ICMP",
+          srcPortMode: "none",
+          dstPortMode: "none"
+        },
+        {
+          sid: 1000002,
+          threat_name: "Port Scanning",
+          alert_type: "Scanning",
+          tier: 1,
+          protocol: "TCP",
+          srcPortMode: "ephemeral",
+          dstPortMode: "not_22_80"
+        }
+      ],
+      2: [
+        {
+          sid: 1000003,
+          threat_name: "Phishing Scam Link",
+          alert_type: "Scam",
+          tier: 2,
+          protocol: "TCP",
+          srcPortMode: "ephemeral",
+          dstPortMode: "fixed_80"
+        },
+        {
+          sid: 1000004,
+          threat_name: "Text-Based Scam",
+          alert_type: "Scam",
+          tier: 2,
+          protocol: "TCP",
+          srcPortMode: "ephemeral",
+          dstPortMode: "fixed_80"
+        }
+      ],
+      3: [
+        {
+          sid: 1000005,
+          threat_name: "DoS Attack",
+          alert_type: "Attack",
+          tier: 3,
+          protocol: "TCP",
+          srcPortMode: "ephemeral",
+          dstPortMode: "any_1_65535"
+        },
+        {
+          sid: 1000006,
+          threat_name: "Password Guessing Attack",
+          alert_type: "Attack",
+          tier: 3,
+          protocol: "TCP",
+          srcPortMode: "ephemeral",
+          dstPortMode: "fixed_22"
+        }
+      ]
+    };
+
+    function setStatus(message, isError = false) {
+      const status = document.getElementById("status");
+      status.textContent = message;
+      status.classList.toggle("error", isError);
+    }
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function formatMalaysiaParts(utcMs) {
+      const shifted = new Date(utcMs + MALAYSIA_OFFSET_MS);
+      const pad = (n, len = 2) => String(n).padStart(len, "0");
+      const dateLocal = `${shifted.getUTCFullYear()}-${pad(shifted.getUTCMonth() + 1)}-${pad(shifted.getUTCDate())}`;
+      const timeLocal = `${pad(shifted.getUTCHours())}:${pad(shifted.getUTCMinutes())}:${pad(shifted.getUTCSeconds())}.${pad(shifted.getUTCMilliseconds(), 3)}`;
+      return {
+        dateLocal,
+        timeLocal,
+        iso: `${dateLocal}T${timeLocal}+08:00`,
+        dayStartUtcMs: Date.UTC(
+          shifted.getUTCFullYear(),
+          shifted.getUTCMonth(),
+          shifted.getUTCDate(),
+          0, 0, 0, 0
+        ) - MALAYSIA_OFFSET_MS
+      };
+    }
+
+    function currentMalaysiaCeilingUtcMs() {
+      const nowMy = new Date(Date.now() + MALAYSIA_OFFSET_MS);
+      return Date.UTC(
+        nowMy.getUTCFullYear(),
+        nowMy.getUTCMonth(),
+        nowMy.getUTCDate(),
+        nowMy.getUTCHours(),
+        nowMy.getUTCMinutes(),
+        nowMy.getUTCSeconds(),
+        nowMy.getUTCMilliseconds()
+      ) - MALAYSIA_OFFSET_MS;
+    }
+
+    function pickSourcePort(mode) {
+      if (mode === "none") return "N/A";
+      return randomInt(1024, 65535);
+    }
+
+    function pickDestPort(mode) {
+      if (mode === "none") return "N/A";
+      if (mode === "fixed_80") return 80;
+      if (mode === "fixed_22") return 22;
+      if (mode === "any_1_65535") return randomInt(1, 65535);
+      if (mode === "not_22_80") {
+        let port = randomInt(1, 65535);
+        while (port === 22 || port === 80) {
+          port = randomInt(1, 65535);
+        }
+        return port;
+      }
+      return "N/A";
+    }
+
+    function buildAlert(threat, maxLastSeenMs) {
+      const sourceIp = `192.168.56.${randomInt(1, 255)}`;
+      const hitCount = threat.tier === 1 ? randomInt(1, 100) : 1;
+      const lastSeenMs = randomInt(RANGE_START_MS, maxLastSeenMs);
+      const lastParts = formatMalaysiaParts(lastSeenMs);
+
+      let firstSeenMs = lastSeenMs;
+      if (hitCount > 1) {
+        const spanMs = Math.min((hitCount - 1) * randomInt(1000, 3000), 3 * 60 * 1000);
+        firstSeenMs = Math.max(lastParts.dayStartUtcMs, lastSeenMs - spanMs);
+      }
+      const firstParts = formatMalaysiaParts(firstSeenMs);
+
+      return {
+        sid: threat.sid,
+        threat_name: threat.threat_name,
+        alert_type: threat.alert_type,
+        tier: threat.tier,
+        status_action: "UNBLOCKED",
+        blocked: false,
+        date_local: lastParts.dateLocal,
+        time_local: lastParts.timeLocal,
+        hit_count: hitCount,
+        source_ip: sourceIp,
+        dest_ip: DEST_IP,
+        protocol: threat.protocol,
+        source_port: pickSourcePort(threat.srcPortMode),
+        dest_port: pickDestPort(threat.dstPortMode),
+        timestamp: lastParts.iso,
+        first_seen: firstParts.iso,
+        last_seen: lastParts.iso
+      };
+    }
+
+    function readTierCounts() {
+      const counts = [1, 2, 3].map((tier) =>
+        Number(document.getElementById(`tier${tier}Count`).value)
+      );
+      if (counts.some((n) => !Number.isInteger(n) || n < 0 || n > 100)) {
+        throw new Error("Each tier count must be a whole number from 0 to 100.");
+      }
+      const total = counts.reduce((sum, n) => sum + n, 0);
+      if (total < 1) {
+        throw new Error("Enter at least 1 alert across Tier 1, Tier 2, or Tier 3.");
+      }
+      if (total > 100) {
+        throw new Error("Total alerts across all tiers cannot exceed 100 at once.");
+      }
+      return counts;
+    }
+
+    async function generateAlerts() {
+      const button = document.getElementById("generateBtn");
+      let tierCounts;
+      try {
+        tierCounts = readTierCounts();
+      } catch (err) {
+        setStatus(err.message, true);
+        return;
+      }
+
+      const maxLastSeenMs = currentMalaysiaCeilingUtcMs();
+      if (maxLastSeenMs < RANGE_START_MS) {
+        setStatus("Current date is earlier than August 1, 2026.", true);
+        return;
+      }
+
+      button.disabled = true;
+      setStatus("Generating and pushing alerts to /alerts...");
+      try {
+        const queue = [];
+        tierCounts.forEach((count, idx) => {
+          const tier = idx + 1;
+          const pool = THREATS_BY_TIER[tier];
+          for (let i = 0; i < count; i++) {
+            queue.push(pool[randomInt(0, pool.length - 1)]);
+          }
+        });
+
+        const updates = {};
+        for (const threat of queue) {
+          const key = alertsRef.push().key;
+          if (!key) throw new Error("Firebase did not return a push key.");
+          updates[key] = buildAlert(threat, maxLastSeenMs);
+        }
+
+        await alertsRef.update(updates);
+        setStatus(
+          `Added ${queue.length} alerts (T1: ${tierCounts[0]}, T2: ${tierCounts[1]}, T3: ${tierCounts[2]}).`
+        );
+      } catch (error) {
+        setStatus(`Unable to add alerts: ${error.message}`, true);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    document.getElementById("generateBtn").addEventListener("click", generateAlerts);
+  </script>
+</body>
+</html>

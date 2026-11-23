@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete Firebase Alerts by Tier</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 15px/1.5 system-ui, sans-serif;
+      color: #eef0fa;
+      background: #0e0e16;
+    }
+    * { box-sizing: border-box; }
+    body { max-width: 760px; margin: 36px auto; padding: 0 18px 36px; }
+    main {
+      padding: 24px;
+      background: #1e1e2e;
+      border: 1px solid #3d3d61;
+      border-radius: 20px;
+      box-shadow: 0 16px 38px #0005;
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p { color: #c1c1ce; }
+    code {
+      padding: 2px 6px;
+      background: #151522;
+      border-radius: 6px;
+      color: #9ce5d2;
+    }
+    .warning {
+      padding: 13px 15px;
+      color: #ffe0ad;
+      background: #4a321d;
+      border: 1px solid #856239;
+      border-radius: 12px;
+    }
+    label { display: block; margin: 16px 0 7px; color: #d7d7e5; font-weight: 650; }
+    .hint { display: block; margin-top: 5px; font-size: 12px; color: #9fa3b8; }
+    input, button {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #555577;
+      border-radius: 10px;
+      font: inherit;
+    }
+    input { color: white; background: #151522; }
+    button {
+      margin-top: 12px;
+      color: white;
+      background: #526dda;
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.danger { background: #a93649; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0 14px;
+    }
+    table {
+      width: 100%;
+      margin: 18px 0;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #3b3b52;
+      text-align: left;
+    }
+    th { color: #bdbdd0; font-size: 13px; }
+    td:not(:first-child), th:not(:first-child) { text-align: right; }
+    #status { min-height: 24px; margin-top: 14px; color: #9ce5d2; overflow-wrap: anywhere; }
+    #status.error { color: #ff9a9a; }
+    @media (max-width: 540px) {
+      main { padding: 19px; }
+      .tier-grid { grid-template-columns: 1fr; }
+      th, td { padding: 8px 4px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Delete alerts by tier</h1>
+    <p class="warning">
+      Permanent action: includes alerts from <strong>all source IPs</strong> under
+      <code>/alerts</code>. Enter how many alerts to remove for Tier 1, Tier 2, and
+      Tier 3, preview the removal count, then type the confirmation phrase.
+    </p>
+
+    <button id="loadBtn" type="button">Scan alerts &amp; tier counts</button>
+
+    <div class="tier-grid">
+      <div>
+        <label for="t1Remove">Remove Tier 1</label>
+        <input id="t1Remove" type="number" min="0" step="1" value="0">
+        <span id="t1Available" class="hint">Available: –</span>
+      </div>
+      <div>
+        <label for="t2Remove">Remove Tier 2</label>
+        <input id="t2Remove" type="number" min="0" step="1" value="0">
+        <span id="t2Available" class="hint">Available: –</span>
+      </div>
+      <div>
+        <label for="t3Remove">Remove Tier 3</label>
+        <input id="t3Remove" type="number" min="0" step="1" value="0">
+        <span id="t3Available" class="hint">Available: –</span>
+      </div>
+    </div>
+
+    <button id="previewBtn" type="button" disabled>Preview removals</button>
+
+    <table aria-label="Tier alert counts and removal preview">
+      <thead>
+        <tr>
+          <th>Tier</th>
+          <th>Current</th>
+          <th>To Remove</th>
+          <th>Remaining</th>
+        </tr>
+      </thead>
+      <tbody id="summary">
+        <tr><td colspan="4">Scan alerts to see current Tier 1–3 counts.</td></tr>
+      </tbody>
+    </table>
+
+    <label for="confirmation">Confirmation phrase</label>
+    <input id="confirmation" type="text" autocomplete="off"
+           placeholder="Preview removals to get the phrase" disabled>
+
+    <button id="deleteBtn" class="danger" type="button" disabled>
+      Delete previewed alerts
+    </button>
+
+    <div id="status" role="status" aria-live="polite">Ready. Click "Scan alerts &amp; tier counts".</div>
+  </main>
+
+  <script>
+    const firebaseConfig = {
+      databaseURL: "https://fyp-testing-4cd57-default-rtdb.asia-southeast1.firebasedatabase.app"
+    };
+    const db = firebase.initializeApp(firebaseConfig).database();
+    const alertsRef = db.ref("alerts");
+
+    const THREAT_TIERS = new Map([
+      ["device scanning", 1],
+      ["port scanning", 1],
+      ["phishing scam link", 2],
+      ["text based scam", 2],
+      ["dos attack", 3],
+      ["password guessing attack", 3]
+    ]);
+
+    let scannedAlerts = [];
+    let plannedKeys = [];
+    let expectedPhrase = "";
+
+    function setStatus(message, isError = false) {
+      const status = document.getElementById("status");
+      status.textContent = message;
+      status.classList.toggle("error", isError);
+    }
+
+    function normalizeThreat(name) {
+      return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    }
+
+    function resolveTier(alert) {
+      const numericTier = Number(alert.tier);
+      if (numericTier === 1 || numericTier === 2 || numericTier === 3) {
+        return numericTier;
+      }
+      const mapped = THREAT_TIERS.get(normalizeThreat(alert.threat_name));
+      return mapped || null;
+    }
+
+    function timestampMsOf(alert) {
+      for (const field of ["timestamp", "last_seen", "first_seen"]) {
+        const raw = alert[field];
+        if (typeof raw === "number" || /^\d{10,13}$/.test(String(raw || ""))) {
+          let ms = Number(raw);
+          if (ms < 1000000000000) ms *= 1000;
+          const d = new Date(ms);
+          if (!Number.isNaN(d.getTime())) return d.getTime();
+        }
+        const parsed = Date.parse(raw);
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+      return 0;
+    }
+
+    function parseAlerts(data) {
+      if (!data || typeof data !== "object") return [];
+      const list = [];
+      for (const [key, alert] of Object.entries(data)) {
+        if (!alert || typeof alert !== "object") continue;
+        const tier = resolveTier(alert);
+        if (!tier) continue;
+        list.push({
+          key,
+          tier,
+          time: timestampMsOf(alert)
+        });
+      }
+      return list;
+    }
+
+    function countByTier(alerts, tier) {
+      return alerts.filter((a) => a.tier === tier).length;
+    }
+
+    function updateAvailableLabels(alerts) {
+      for (const tier of [1, 2, 3]) {
+        const avail = countByTier(alerts, tier);
+        const label = document.getElementById(`t${tier}Available`);
+        const input = document.getElementById(`t${tier}Remove`);
+        label.textContent = `Available: ${avail}`;
+        input.max = String(avail);
+        if (Number(input.value) > avail) {
+          input.value = String(avail);
+        }
+      }
+    }
+
+    function readRemoveCounts(alerts) {
+      const requested = [1, 2, 3].map((tier) =>
+        Number(document.getElementById(`t${tier}Remove`).value)
+      );
+      if (requested.some((n) => !Number.isInteger(n) || n < 0)) {
+        throw new Error("Removal counts must be 0 or greater whole numbers.");
+      }
+      for (let i = 0; i < 3; i++) {
+        const tier = i + 1;
+        const avail = countByTier(alerts, tier);
+        if (requested[i] > avail) {
+          throw new Error(
+            `Tier ${tier} only has ${avail} alert(s), cannot remove ${requested[i]}.`
+          );
+        }
+      }
+      return requested;
+    }
+
+    // Removes oldest alerts first per tier so newest alerts stay intact
+    function buildRemovalPlan(alerts, removeCounts) {
+      const selected = [];
+      for (let i = 0; i < 3; i++) {
+        const tier = i + 1;
+        const toRemove = removeCounts[i];
+        if (toRemove <= 0) continue;
+        const tierItems = alerts
+          .filter((a) => a.tier === tier)
+          .sort((a, b) => a.time - b.time);
+        selected.push(...tierItems.slice(0, toRemove));
+      }
+      return selected;
+    }
+
+    function renderSummary(alerts, removeCounts) {
+      const tbody = document.getElementById("summary");
+      tbody.replaceChildren();
+      for (let i = 0; i < 3; i++) {
+        const tier = i + 1;
+        const current = countByTier(alerts, tier);
+        const removing = removeCounts[i] || 0;
+        const remaining = Math.max(0, current - removing);
+        const row = document.createElement("tr");
+        for (const val of [`Tier ${tier}`, current, removing, remaining]) {
+          const cell = document.createElement("td");
+          cell.textContent = String(val);
+          row.appendChild(cell);
+        }
+        tbody.appendChild(row);
+      }
+    }
+
+    function resetPlan() {
+      plannedKeys = [];
+      expectedPhrase = "";
+      const confirmInput = document.getElementById("confirmation");
+      confirmInput.value = "";
+      confirmInput.disabled = true;
+      document.getElementById("deleteBtn").disabled = true;
+    }
+
+    async function scanAlerts() {
+      const loadBtn = document.getElementById("loadBtn");
+      loadBtn.disabled = true;
+      resetPlan();
+      setStatus("Scanning /alerts across all IPs...");
+
+      try {
+        const snapshot = await alertsRef.once("value");
+        scannedAlerts = parseAlerts(snapshot.val());
+        updateAvailableLabels(scannedAlerts);
+        renderSummary(scannedAlerts, [0, 0, 0]);
+        document.getElementById("previewBtn").disabled = false;
+
+        const t1 = countByTier(scannedAlerts, 1);
+        const t2 = countByTier(scannedAlerts, 2);
+        const t3 = countByTier(scannedAlerts, 3);
+        setStatus(
+          `Loaded ${scannedAlerts.length} alerts — Tier 1: ${t1}, Tier 2: ${t2}, Tier 3: ${t3}.`
+        );
+      } catch (err) {
+        setStatus(`Scan failed: ${err.message}`, true);
+      } finally {
+        loadBtn.disabled = false;
+      }
+    }
+
+    function previewRemovals() {
+      resetPlan();
+      try {
+        const removeCounts = readRemoveCounts(scannedAlerts);
+        const removals = buildRemovalPlan(scannedAlerts, removeCounts);
+        renderSummary(scannedAlerts, removeCounts);
+
+        plannedKeys = removals.map((item) => item.key).sort();
+        if (plannedKeys.length === 0) {
+          setStatus("0 alerts selected for removal. Enter a count > 0 to delete.");
+          return;
+        }
+
+        expectedPhrase = `DELETE ${plannedKeys.length}`;
+        const confirmInput = document.getElementById("confirmation");
+        confirmInput.disabled = false;
+        confirmInput.placeholder = `Type ${expectedPhrase} to enable deletion`;
+        setStatus(
+          `Preview ready: ${plannedKeys.length} alert(s) (T1: ${removeCounts[0]}, T2: ${removeCounts[1]}, T3: ${removeCounts[2]}).`
+        );
+      } catch (err) {
+        setStatus(err.message, true);
+      }
+    }
+
+    async function deletePreviewedAlerts() {
+      const deleteBtn = document.getElementById("deleteBtn");
+      const typed = document.getElementById("confirmation").value.trim();
+
+      if (!expectedPhrase || typed !== expectedPhrase) {
+        setStatus(`Type "${expectedPhrase}" to confirm.`, true);
+        return;
+      }
+
+      deleteBtn.disabled = true;
+      setStatus("Verifying current counts and deleting...");
+
+      try {
+        const removeCounts = readRemoveCounts(scannedAlerts);
+        const snapshot = await alertsRef.once("value");
+        const freshAlerts = parseAlerts(snapshot.val());
+        const currentKeys = buildRemovalPlan(freshAlerts, removeCounts)
+          .map((item) => item.key)
+          .sort();
+
+        if (currentKeys.join("\n") !== plannedKeys.join("\n")) {
+          scannedAlerts = freshAlerts;
+          updateAvailableLabels(scannedAlerts);
+          renderSummary(scannedAlerts, [0, 0, 0]);
+          resetPlan();
+          setStatus("Database changed since preview. Scan and preview again.", true);
+          return;
+        }
+
+        const updates = {};
+        for (const key of currentKeys) {
+          updates[key] = null;
+        }
+        await alertsRef.update(updates);
+
+        const deletedCount = currentKeys.length;
+        await scanAlerts();
+        setStatus(`Deleted ${deletedCount} alert(s).`);
+      } catch (err) {
+        setStatus(`Delete failed: ${err.message}`, true);
+        deleteBtn.disabled = false;
+      }
+    }
+
+    document.getElementById("loadBtn").addEventListener("click", scanAlerts);
+    document.getElementById("previewBtn").addEventListener("click", previewRemovals);
+    document.getElementById("deleteBtn").addEventListener("click", deletePreviewedAlerts);
+
+    for (const tier of [1, 2, 3]) {
+      document.getElementById(`t${tier}Remove`).addEventListener("input", resetPlan);
+    }
+
+    document.getElementById("confirmation").addEventListener("input", (e) => {
+      document.getElementById("deleteBtn").disabled =
+        !expectedPhrase || e.target.value.trim() !== expectedPhrase;
+    });
+  </script>
+</body>
+</html>

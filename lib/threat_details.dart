@@ -597,7 +597,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     'Network Journey' =>
       'The recorded path and connection details for this event.',
     'Threat Details' => 'The raw fields recorded with this alert.',
-    'Quick Learning' => 'Answer a short question to learn about this threat.',
+    'Quick Test' => 'Answer a short question to learn about this threat.',
     _ => title,
   };
 
@@ -794,7 +794,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                 ),
                 const SizedBox(height: 10),
                 _buildExpandableSection(
-                  title: 'Quick Learning',
+                  title: 'Quick Test',
                   icon: Icons.extension_rounded,
                   // color: AppColors.colorFFB8B8C2,
                   color: AppColors.colorFFFFE269,
@@ -911,43 +911,48 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                   horizontal: 16,
                   vertical: 16,
                 ),
-                child: Row(
+                child: Column(
                   children: [
-                    Container(
-                      width: 25,
-                      height: 25,
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(icon, size: 15, color: color),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: AppTooltip(
-                        message: _sectionTooltip(title),
-                        child: Text(
-                          title,
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
+                    Row(
+                      children: [
+                        Container(
+                          width: 25,
+                          height: 25,
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(icon, size: 15, color: color),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: AppTooltip(
+                            message: _sectionTooltip(title),
+                            child: Text(
+                              title,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.9),
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                    AnimatedRotation(
-                      turns: isExpanded ? -0.25 : 0,
-                      duration: const Duration(milliseconds: 180),
-                      child: const AppTooltip(
-                        message: 'Tap to expand or collapse this section.',
-                        child: Icon(
-                          Icons.chevron_left_rounded,
-                          color: AppColors.colorFFB8B8C2,
-                          size: 20,
+                        AnimatedRotation(
+                          turns: isExpanded ? -0.25 : 0,
+                          duration: const Duration(milliseconds: 180),
+                          child: const AppTooltip(
+                            message: 'Tap to expand or collapse this section.',
+                            child: Icon(
+                              Icons.chevron_left_rounded,
+                              color: AppColors.colorFFB8B8C2,
+                              size: 20,
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
+                    SizedBox(height: 1),
                   ],
                 ),
               ),
@@ -963,7 +968,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                     )
                   : const SizedBox(width: double.infinity),
             ),
-            SizedBox(height: 3),
+            // SizedBox(height: 3),
           ],
         ),
       ),

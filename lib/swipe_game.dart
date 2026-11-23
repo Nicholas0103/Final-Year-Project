@@ -577,7 +577,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'SWIPE SAFETY',
+                'SWIPE CARD GAME',
                 style: TextStyle(
                   color: AppColors.tierColors[1],
                   fontSize: 10,
@@ -1446,7 +1446,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
     required Color color,
     required VoidCallback onPressed,
   }) {
-    return Tooltip(
+    return AppTooltip(
       message: label,
       child: Column(
         mainAxisSize: MainAxisSize.min,

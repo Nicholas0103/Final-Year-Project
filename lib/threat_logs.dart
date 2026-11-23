@@ -190,7 +190,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     required IconData icon,
     required VoidCallback onPressed,
   }) {
-    return Tooltip(
+    return AppTooltip(
       message: tooltip,
       child: Material(
         key: key,
@@ -506,7 +506,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
           expanded: true,
         ),
         const SizedBox(width: 10),
-        Tooltip(
+        AppTooltip(
           message: isDateMode ? 'Today' : 'Reset',
           child: action(
             label: '',

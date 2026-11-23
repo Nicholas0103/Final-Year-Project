@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_colors.dart';
+import 'app_tooltip.dart';
 import 'badge_progress.dart';
 import 'daily_task_progress.dart';
 import 'experience_progress.dart';
@@ -91,7 +92,6 @@ class _LearnPageState extends State<LearnPage> {
           ),
           const SizedBox(height: 16),
           _buildKnowledgeStatus(),
-          const SizedBox(height: 10),
 
           /*Container(
             width: double.infinity,
@@ -124,10 +124,12 @@ class _LearnPageState extends State<LearnPage> {
               ],
             ),
           ),*/
-          const SizedBox(height: 18),
-          _SwipeSafetyGameLauncher(onTap: () => _openSwipeSafetyGame(context)),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
+          Divider(color: Colors.white.withValues(alpha: 0.3), height: 15),
+          const SizedBox(height: 12),
           _ThreatLibraryLauncher(onTap: () => _openThreatLibrary(context)),
+          const SizedBox(height: 10),
+          _SwipeSafetyGameLauncher(onTap: () => _openSwipeSafetyGame(context)),
           const SizedBox(height: 10),
           const _QuickSpotChallengeLauncher(),
           const SizedBox(height: 14),
@@ -310,6 +312,46 @@ class _LearnPageState extends State<LearnPage> {
   }
 }
 
+IconData _rankIconFor(int rankNumber) => switch (rankNumber) {
+  1 => Icons.cruelty_free_rounded,
+  2 => Icons.extension_rounded,
+  3 => Icons.bug_report_rounded,
+  4 => Icons.local_police_rounded,
+  5 => Icons.spa_rounded,
+  _ => Icons.castle_rounded,
+};
+
+String _formatCalculationNumber(num value) {
+  if (value == value.roundToDouble()) return value.toInt().toString();
+  return value
+      .toStringAsFixed(2)
+      .replaceFirst(RegExp(r'0+$'), '')
+      .replaceFirst(RegExp(r'\.$'), '');
+}
+
+String _activityCalculationTooltip(
+  KnowledgeAnswerStats stats, {
+  required double percentage,
+  required bool includePartialCredit,
+}) {
+  final progress = (stats.total / 200).clamp(0.0, 1.0);
+  final k = 100 * (1 - progress);
+  final creditedAnswers =
+      stats.correct + (includePartialCredit ? stats.partial * 0.5 : 0);
+  final partialCredit = includePartialCredit
+      ? ' Correct = ${stats.correct} + (${stats.partial} × 0.5) = '
+            '${_formatCalculationNumber(creditedAnswers)}; partial answers '
+            'count as half credit.'
+      : ' Correct answers = ${stats.correct}.';
+  return 'Progress = min(${stats.total} ÷ 200, 1) = '
+      '${_formatCalculationNumber(progress)}. '
+      'K = 100 × (1 − progress) = ${_formatCalculationNumber(k)}. '
+      '$partialCredit '
+      'Score = ${_formatCalculationNumber(creditedAnswers)} ÷ '
+      '(${stats.total} + ${_formatCalculationNumber(k)}) × 100 = '
+      '${_formatCalculationNumber(percentage)}%.';
+}
+
 class _KnowledgeStatusCard extends StatelessWidget {
   const _KnowledgeStatusCard({
     required this.progress,
@@ -323,109 +365,201 @@ class _KnowledgeStatusCard extends StatelessWidget {
   final int totalLessons;
   final int level;
 
-  static const _ranks = [
-    (
-      'Newbie',
-      'A fresh start. Keep practicing and learn one warning sign at a time.',
-    ),
-    (
-      'Beginner',
-      'You are building safer habits. A little practice goes a long way.',
-    ),
-    (
-      'Learner',
-      'You are making progress. Keep checking the clues before you act.',
-    ),
-    (
-      'Apprentice',
-      'You are learning to spot common risks. Stay curious and keep going.',
-    ),
-    (
-      'Aware',
-      'You are noticing more warning signs. Practice helps make them stick.',
-    ),
-    (
-      'Defender',
-      'Your skills are growing. Keep verifying messages before responding.',
-    ),
-    (
-      'Skilled',
-      'You are showing solid awareness. Keep learning about new tactics.',
-    ),
-    ('Expert', 'You are making strong decisions. Keep your knowledge fresh.'),
-    ('Guardian', 'You are close to mastery. Stay alert and keep practicing.'),
-    (
-      'Veteran',
-      'Excellent work. Keep using these skills and help others stay safe.',
-    ),
-  ];
+  void _openRankOverview(BuildContext context, KnowledgeRank rank) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => _RankOverviewPage(currentRank: rank, score: rankScore),
+      ),
+    );
+  }
+
+  int get rankScore => progress.score(
+    learnedLessons: learnedLessons,
+    totalLessons: totalLessons,
+    level: level,
+  );
 
   @override
   Widget build(BuildContext context) {
-    final score = progress.score(
-      learnedLessons: learnedLessons,
-      totalLessons: totalLessons,
-      level: level,
+    // final score = rankScore;
+    final score = 90;
+    final rank = KnowledgeRank.fromPercentage(score);
+    final color = AppColors.rankColorFor(rank.number);
+    final nextRank = rank.nextRank;
+    final lessonPercentage = totalLessons == 0
+        ? 0.0
+        : (learnedLessons / totalLessons * 100).clamp(0.0, 100.0).toDouble();
+    final levelPercentage = level.clamp(0, 100).toInt();
+    final swipePercentage = progress.swipeGame.percentage();
+    final decisionSpotPercentage = progress.quickSpot.percentage(
+      includePartialCredit: true,
     );
-    final rankIndex = (score ~/ 10).clamp(0, _ranks.length - 1);
-    final rank = _ranks[rankIndex];
-    final color = Color.lerp(
-      const Color(0xFFFF5B61),
-      const Color(0xFF70C943),
-      score / 100,
-    )!;
-    final levelProgress = ((level - 1) / 9).clamp(0.0, 1.0);
+    final quickTestPercentage = progress.quickLearning.percentage();
+    final formatPercent = _formatCalculationNumber;
+    final lessonTooltip = totalLessons == 0
+        ? 'No lessons are available, so this part contributes 0%.'
+        : '$learnedLessons ÷ $totalLessons × 100 = '
+              '${formatPercent(lessonPercentage)}%.';
+    final swipeTooltip = _activityCalculationTooltip(
+      progress.swipeGame,
+      percentage: swipePercentage,
+      includePartialCredit: false,
+    );
+    final decisionSpotTooltip = _activityCalculationTooltip(
+      progress.quickSpot,
+      percentage: decisionSpotPercentage,
+      includePartialCredit: true,
+    );
+    final quickTestTooltip = _activityCalculationTooltip(
+      progress.quickLearning,
+      percentage: quickTestPercentage,
+      includePartialCredit: false,
+    );
+    final experienceTooltip =
+        'min($level, 100) ÷ 100 × 100 = $levelPercentage%. '
+        'Levels above 100 remain capped at 100%.';
+    final breakdownRows = <_KnowledgeBreakdownRow>[
+      _KnowledgeBreakdownRow(
+        label: 'Threat Library',
+        detail: '$learnedLessons of $totalLessons learned',
+        percent: lessonPercentage.round(),
+        color: color,
+        tooltip: lessonTooltip,
+      ),
+      _KnowledgeBreakdownRow(
+        label: 'Swipe Card Game',
+        detail: _statsDetail(progress.swipeGame),
+        percent: swipePercentage.round(),
+        color: color,
+        tooltip: swipeTooltip,
+      ),
+      _KnowledgeBreakdownRow(
+        label: 'Decision Spot Challenge',
+        detail: _statsDetail(progress.quickSpot),
+        percent: decisionSpotPercentage.round(),
+        color: color,
+        tooltip: decisionSpotTooltip,
+      ),
+      _KnowledgeBreakdownRow(
+        label: 'Quick Test',
+        detail: _statsDetail(progress.quickLearning),
+        percent: quickTestPercentage.round(),
+        color: color,
+        tooltip: quickTestTooltip,
+      ),
+      _KnowledgeBreakdownRow(
+        label: 'Experience Level',
+        detail: level > 100
+            ? 'Level $level · capped at 100%'
+            : 'Level $level of 100',
+        percent: levelPercentage,
+        color: color,
+        tooltip: experienceTooltip,
+      ),
+    ];
+    final scoreFormula =
+        '(${[formatPercent(lessonPercentage), formatPercent(swipePercentage), formatPercent(decisionSpotPercentage), formatPercent(quickTestPercentage), '$levelPercentage'].join('% + ')}%) ÷ 5 = $score%';
+    final scoreTooltip =
+        'Total Score = $scoreFormula. Each of the five parts contributes '
+        'equally (20%).';
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.colorFF1F1E31,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: color.withValues(alpha: 0.55)),
-        boxShadow: [
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [color.withValues(alpha: 0.25), color.withValues(alpha: 0.1)],
+        ),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
+        /*boxShadow: [
           BoxShadow(
-            color: color.withValues(alpha: 0.08),
-            blurRadius: 22,
-            offset: const Offset(0, 8),
+            color: color.withValues(alpha: 0.13),
+            blurRadius: 24,
+            offset: const Offset(0, 9),
           ),
-        ],
+        ],*/
       ),
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(17, 16, 17, 14),
+            padding: const EdgeInsets.fromLTRB(17, 16, 17, 15),
             child: Column(
               children: [
                 Row(
                   children: [
                     Expanded(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'YOUR KNOWLEDGE',
-                            style: TextStyle(
-                              color: Colors.white54,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1,
-                            ),
+                          Row(
+                            children: [
+                              AppTooltip(
+                                message:
+                                    'View all ranks and their score ranges.',
+                                child: IconButton(
+                                  onPressed: () =>
+                                      _openRankOverview(context, rank),
+                                  style: IconButton.styleFrom(
+                                    fixedSize: const Size(48, 48),
+                                    padding: EdgeInsets.zero,
+                                    foregroundColor: color,
+                                    backgroundColor: color,
+                                    shape: CircleBorder(
+                                      side: BorderSide(
+                                        color: color.withValues(alpha: 0.6),
+                                      ),
+                                    ),
+                                  ),
+                                  icon: Icon(
+                                    _rankIconFor(rank.number),
+                                    color: AppColors.colorFF1E1E24.withValues(
+                                      alpha: 0.8,
+                                    ),
+                                    size: 28,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 11),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'YOUR RANK',
+                                      style: TextStyle(
+                                        color: Colors.white54,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 1,
+                                      ),
+                                    ),
+                                    // const SizedBox(height: 7),
+                                    Text(
+                                      rank.displayName,
+                                      style: TextStyle(
+                                        color: color,
+                                        fontSize: 21,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 7),
-                          Text(
-                            rank.$1,
-                            style: TextStyle(
-                              color: color,
-                              fontSize: 24,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            rank.$2,
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12,
-                              height: 1.4,
+                          const SizedBox(height: 10),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 12),
+                            child: Text(
+                              rank.description,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.justify,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 10,
+                                height: 1.25,
+                              ),
                             ),
                           ),
                         ],
@@ -433,17 +567,17 @@ class _KnowledgeStatusCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 14),
                     SizedBox(
-                      width: 82,
-                      height: 82,
+                      width: 88,
+                      height: 88,
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
                           SizedBox.expand(
                             child: CircularProgressIndicator(
                               value: score / 100,
-                              strokeWidth: 8,
+                              strokeWidth: 9,
                               strokeCap: StrokeCap.round,
-                              backgroundColor: Colors.white12,
+                              backgroundColor: color.withValues(alpha: 0.18),
                               valueColor: AlwaysStoppedAnimation<Color>(color),
                             ),
                           ),
@@ -459,92 +593,196 @@ class _KnowledgeStatusCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 15),
+                Divider(color: Colors.white.withValues(alpha: 0.55)),
+                const SizedBox(height: 7),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'To reach next rank:',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (nextRank == null)
+                      Text(
+                        'MAX RANK',
+                        style: TextStyle(
+                          color: color,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: LinearProgressIndicator(
-                    value: score / 100,
-                    minHeight: 7,
-                    backgroundColor: Colors.white12,
+                    value: rank.progressToNext(score),
+                    minHeight: 9,
+                    backgroundColor: color.withValues(alpha: 0.18),
                     valueColor: AlwaysStoppedAnimation<Color>(color),
                   ),
+                ),
+                const SizedBox(height: 7),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      rank.displayName,
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      nextRank?.displayName ?? 'Highest rank',
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          Theme(
-            data: Theme.of(context).copyWith(
-              dividerColor: Colors.transparent,
-              colorScheme: Theme.of(context).colorScheme.copyWith(
-                primary: Colors.white,
-                onSurface: Colors.white,
-              ),
-            ),
-            child: ExpansionTile(
-              key: const ValueKey('knowledge-breakdown'),
-              tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-              collapsedShape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-              ),
-              backgroundColor: Colors.white.withValues(alpha: 0.035),
-              collapsedBackgroundColor: Colors.white.withValues(alpha: 0.035),
-              title: const Text(
-                'Score breakdown',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-              ),
-              subtitle: const Text(
-                'How your knowledge score is calculated',
-                style: TextStyle(color: Colors.white54, fontSize: 11),
-              ),
-              children: [
-                _KnowledgeBreakdownRow(
-                  label: 'Threat lessons',
-                  detail: '$learnedLessons of $totalLessons learned',
-                  percent: totalLessons == 0
-                      ? 0
-                      : (learnedLessons / totalLessons * 100).round(),
-                  color: color,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+            child: Theme(
+              data: Theme.of(context).copyWith(
+                dividerColor: Colors.transparent,
+                colorScheme: Theme.of(context).colorScheme.copyWith(
+                  primary: Colors.white,
+                  onSurface: Colors.white,
                 ),
-                _KnowledgeBreakdownRow(
-                  label: 'Swipe game',
-                  detail: _statsDetail(progress.swipeGame),
-                  percent: (progress.swipeGame.accuracy * 100).round(),
-                  color: color,
-                ),
-                _KnowledgeBreakdownRow(
-                  label: 'Quick spot',
-                  detail: _statsDetail(progress.quickSpot),
-                  percent: (progress.quickSpot.accuracy * 100).round(),
-                  color: color,
-                ),
-                _KnowledgeBreakdownRow(
-                  label: 'Quick learning',
-                  detail: _statsDetail(progress.quickLearning),
-                  percent: (progress.quickLearning.accuracy * 100).round(),
-                  color: color,
-                ),
-                _KnowledgeBreakdownRow(
-                  label: 'Experience level',
-                  detail: 'Level $level of 10',
-                  percent: (levelProgress * 100).round(),
-                  color: color,
-                ),
-                const Padding(
-                  padding: EdgeInsets.only(top: 8),
-                  child: Text(
-                    'Score: 70% activity accuracy + 20% lessons learned + 10% level progress. Partial quick-spot answers count as half credit; level progress is capped at level 10.',
-                    style: TextStyle(
-                      color: Colors.white54,
-                      fontSize: 10,
-                      height: 1.4,
-                    ),
+              ),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: color.withValues(alpha: 0.3)),
+
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      color.withValues(alpha: 0.2),
+                      color.withValues(alpha: 0.1),
+                    ],
                   ),
                 ),
-              ],
+                child: ExpansionTile(
+                  key: const ValueKey('knowledge-breakdown'),
+                  tilePadding: const EdgeInsets.symmetric(horizontal: 13),
+                  childrenPadding: const EdgeInsets.fromLTRB(13, 0, 13, 13),
+                  collapsedShape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  backgroundColor: Colors.transparent,
+                  collapsedBackgroundColor: Colors.transparent,
+                  leading: Container(
+                    width: 39,
+                    height: 39,
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.2),
+
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.calculate_rounded,
+                      color: color,
+                      size: 21,
+                    ),
+                  ),
+                  title: const Text(
+                    'Score Calculation',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Five equal parts of your rank',
+                    style: TextStyle(color: Colors.white54, fontSize: 11),
+                  ),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(13, 12, 13, 12),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+
+                          colors: [
+                            AppColors.colorFF1E1E24.withValues(alpha: 0.4),
+                            AppColors.colorFF1E1E24.withValues(alpha: 0.6),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: color.withValues(alpha: 0.22),
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          for (
+                            var index = 0;
+                            index < breakdownRows.length;
+                            index++
+                          ) ...[
+                            breakdownRows[index],
+                            if (index < breakdownRows.length - 1)
+                              Divider(
+                                color: Colors.white.withValues(alpha: 0.3),
+                                height: 15,
+                              ),
+                          ],
+                          Divider(
+                            color: Colors.white.withValues(alpha: 0.3),
+                            height: 15,
+                          ),
+                          const SizedBox(height: 8),
+                          AppTooltip(
+                            message: scoreTooltip,
+                            triggerMode: TooltipTriggerMode.longPress,
+                            child: Row(
+                              children: [
+                                const Expanded(
+                                  child: Text(
+                                    'Total Score:',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  '$score%',
+                                  style: TextStyle(
+                                    color: color,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ],
@@ -561,53 +799,257 @@ class _KnowledgeStatusCard extends StatelessWidget {
   }
 }
 
+class _RankOverviewPage extends StatelessWidget {
+  const _RankOverviewPage({required this.currentRank, required this.score});
+
+  final KnowledgeRank currentRank;
+  final int score;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.colorFF17171C,
+    appBar: AppBar(
+      backgroundColor: AppColors.colorFF17171C,
+      foregroundColor: Colors.white,
+      centerTitle: true,
+      title: const Text(
+        'RANK',
+        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+      ),
+      leading: AppTooltip(
+        message: 'Close the rank list.',
+        child: IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.close_rounded),
+        ),
+      ),
+    ),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+        children: [
+          const Text(
+            'All ranks',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 5),
+          const Text(
+            'Your percentage sets your rank and sublevel.',
+            style: TextStyle(color: Colors.white60, fontSize: 12),
+          ),
+          const SizedBox(height: 18),
+          for (final band in KnowledgeRank.bands)
+            _RankBandCard(band: band, currentRank: currentRank, score: score),
+        ],
+      ),
+    ),
+  );
+}
+
+class _RankBandCard extends StatelessWidget {
+  const _RankBandCard({
+    required this.band,
+    required this.currentRank,
+    required this.score,
+  });
+
+  final KnowledgeRankBand band;
+  final KnowledgeRank currentRank;
+  final int score;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = AppColors.rankColorFor(band.number);
+    final isCurrent = currentRank.number == band.number;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.lerp(AppColors.colorFF242338, color, isCurrent ? 0.3 : 0.2)!,
+            Color.lerp(AppColors.colorFF202033, color, isCurrent ? 0.2 : 0.1)!,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(25),
+        border: Border.all(
+          color: color.withValues(alpha: isCurrent ? 0.4 : 0.4),
+          width: isCurrent ? 1.5 : 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.2),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(_rankIconFor(band.number), color: color, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        band.hasSublevels
+                            ? '${band.name} (I/II/III)'
+                            : band.name,
+                        style: TextStyle(
+                          color: color,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    Column(
+                      children: [
+                        const SizedBox(height: 3),
+                        if (isCurrent)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: color.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: color.withValues(alpha: 0.7),
+                              ),
+                            ),
+                            child: Text(
+                              'CURRENT RANK',
+                              style: TextStyle(
+                                letterSpacing: 0.7,
+                                color: color,
+                                fontSize: 8,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            /*child: Text(
+                          'CURRENT ${currentRank.displayName}',
+                          style: TextStyle(
+                            color: color,
+                            fontSize: 8,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),*/
+                          ),
+                        const SizedBox(height: 5),
+                        if (isCurrent) ...[
+                          Text(
+                            'Your score: $score%',
+                            style: TextStyle(
+                              color: color,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+                if (!isCurrent) ...[const SizedBox(height: 15)],
+                Text(
+                  band.fullName,
+                  style: TextStyle(
+                    color: color.withValues(alpha: 0.9),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  band.description,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 10,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 15),
+                Text(
+                  band.sublevelRanges,
+                  style: const TextStyle(
+                    color: Colors.white60,
+                    fontSize: 10,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _KnowledgeBreakdownRow extends StatelessWidget {
   const _KnowledgeBreakdownRow({
     required this.label,
     required this.detail,
     required this.percent,
     required this.color,
+    required this.tooltip,
   });
 
   final String label;
   final String detail;
   final int percent;
   final Color color;
+  final String tooltip;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
-    child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) => AppTooltip(
+    message: tooltip,
+    triggerMode: TooltipTriggerMode.longPress,
+    child: Padding(
+      padding: const EdgeInsets.only(top: 7, bottom: 7),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white70,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                detail,
-                style: const TextStyle(color: Colors.white54, fontSize: 10),
-              ),
-            ],
+                const SizedBox(height: 1),
+                Text(
+                  detail,
+                  style: const TextStyle(color: Colors.white38, fontSize: 11),
+                ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          '$percent%',
-          style: TextStyle(
-            color: color,
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
+          Text(
+            '$percent%',
+            style: TextStyle(
+              color: color,
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+            ),
           ),
-        ),
-      ],
+          // const SizedBox(width: 8),
+        ],
+      ),
     ),
   );
 }
@@ -665,7 +1107,7 @@ class _ThreatLibraryLauncher extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Explore threat lessons',
+                    'Threat Library',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                   ),
                   SizedBox(height: 4),
@@ -736,7 +1178,7 @@ class _SwipeSafetyGameLauncher extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Swipe safety game',
+                    'Swipe Card Game',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                   ),
                   SizedBox(height: 3),
@@ -778,7 +1220,7 @@ class _QuickSpotChallengeLauncherState
         color: AppColors.colorFF151A25,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: AppColors.colorFFFF6B9C.withValues(alpha: 0.6),
+          color: AppColors.colorFFFF6B9C.withValues(alpha: 0.5),
         ),
       ),
       child: Material(
@@ -833,7 +1275,7 @@ class _QuickSpotChallengeLauncherState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Quick spot challenge',
+                              'Decision Spot Challenge',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w800,
@@ -1011,7 +1453,7 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
                 children: [
                   const Expanded(
                     child: Text(
-                      'Swipe safety game',
+                      'Swipe Card Game',
                       style: TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.w800,
@@ -1875,7 +2317,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
         ),
         const SizedBox(height: 8),
         const Text(
-          "You're so great! You've finished today's Quick Spot Challenge. Yippee! Come back tomorrow for three new questions.",
+          "You're so great! You've finished today's Decision Spot Challenge. Come back tomorrow for three new questions.",
           style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.45),
         ),
         const SizedBox(height: 14),
@@ -1913,7 +2355,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
               const SizedBox(width: 7),
               const Expanded(
                 child: Text(
-                  'Quick Spot Challenge',
+                  'Decision Spot Challenge',
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                 ),
               ),
@@ -1966,8 +2408,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
                   children: [
                     // 1. Left side group: Icon + Sender tightly packed together
                     Row(
-                      mainAxisSize: MainAxisSize
-                          .min, // Takes up only as much space as the icon and text need
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         CircleAvatar(
                           radius: 15,
@@ -1991,7 +2432,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
                         ),
                       ],
                     ),
-
+                    /*
                     // 2. This empty space safely fills the middle gap
                     const Spacer(),
 
@@ -2022,7 +2463,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                    ),
+                    ),*/
                   ],
                 ),
                 const SizedBox(height: 9),
@@ -2632,7 +3073,7 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'THREAT LIBRARY',
+                            'THREAT LESSONS',
                             style: const TextStyle(
                               color: AppColors.colorFFB9A2FF,
                               fontSize: 9,
@@ -2641,7 +3082,7 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
                             ),
                           ),
                           Text(
-                            'Threat Lessons',
+                            'Threat Library',
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,

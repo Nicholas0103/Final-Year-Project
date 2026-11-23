@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fyp_testing/threat_questions.dart';
 
 void main() {
-  test('Quick Spot bank contains 30 questions across six threat types', () {
+  test('Decision Spot bank contains 30 questions across six threat types', () {
     final questions = QuickSpotChallengeBank.questions;
 
     expect(questions, hasLength(30));
@@ -39,20 +39,23 @@ void main() {
     }
   });
 
-  test('every Quick Spot question has one answer at each feedback level', () {
-    for (final question in QuickSpotChallengeBank.questions) {
-      expect(question.choices, hasLength(3), reason: question.question);
-      expect(
-        question.choices.map((choice) => choice.level).toSet(),
-        {
-          QuickSpotAnswerLevel.correct,
-          QuickSpotAnswerLevel.partial,
-          QuickSpotAnswerLevel.incorrect,
-        },
-        reason: question.question,
-      );
-    }
-  });
+  test(
+    'every Decision Spot question has one answer at each feedback level',
+    () {
+      for (final question in QuickSpotChallengeBank.questions) {
+        expect(question.choices, hasLength(3), reason: question.question);
+        expect(
+          question.choices.map((choice) => choice.level).toSet(),
+          {
+            QuickSpotAnswerLevel.correct,
+            QuickSpotAnswerLevel.partial,
+            QuickSpotAnswerLevel.incorrect,
+          },
+          reason: question.question,
+        );
+      }
+    },
+  );
 
   test('answer choices use similar lengths so length is not a giveaway', () {
     for (final question in QuickSpotChallengeBank.questions) {
