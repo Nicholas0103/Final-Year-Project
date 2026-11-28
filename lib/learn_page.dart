@@ -84,13 +84,13 @@ class _LearnPageState extends State<LearnPage> {
           const Text(
             'Learn digital resilience',
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
+          ),/*
           const SizedBox(height: 6),
           const Text(
             'Build the skills to spot scams, understand alerts, and respond safely online.',
             style: TextStyle(color: Colors.white60, fontSize: 13, height: 1.4),
-          ),
-          const SizedBox(height: 16),
+          ),*/
+          const SizedBox(height: 10),
           _buildKnowledgeStatus(),
 
           /*Container(
@@ -334,22 +334,16 @@ String _activityCalculationTooltip(
   required double percentage,
   required bool includePartialCredit,
 }) {
-  final progress = (stats.total / 200).clamp(0.0, 1.0);
-  final k = 100 * (1 - progress);
   final creditedAnswers =
       stats.correct + (includePartialCredit ? stats.partial * 0.5 : 0);
-  final partialCredit = includePartialCredit
-      ? ' Correct = ${stats.correct} + (${stats.partial} × 0.5) = '
-            '${_formatCalculationNumber(creditedAnswers)}; partial answers '
-            'count as half credit.'
-      : ' Correct answers = ${stats.correct}.';
-  return 'Progress = min(${stats.total} ÷ 200, 1) = '
-      '${_formatCalculationNumber(progress)}. '
-      'K = 100 × (1 − progress) = ${_formatCalculationNumber(k)}. '
-      '$partialCredit '
-      'Score = ${_formatCalculationNumber(creditedAnswers)} ÷ '
-      '(${stats.total} + ${_formatCalculationNumber(k)}) × 100 = '
-      '${_formatCalculationNumber(percentage)}%.';
+  final adjustment = 100 * (1 - (stats.total / 200).clamp(0.0, 1.0));
+  final adjustedAttempts = stats.total + adjustment;
+  final partialCreditNote = includePartialCredit
+      ? '\n\nPartial answers count as half credit.'
+      : '';
+  return '${_formatCalculationNumber(creditedAnswers)} ÷ '
+      '${_formatCalculationNumber(adjustedAttempts)} × 100 = '
+      '${_formatCalculationNumber(percentage)}%$partialCreditNote';
 }
 
 class _KnowledgeStatusCard extends StatelessWidget {
@@ -381,8 +375,8 @@ class _KnowledgeStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // final score = rankScore;
-    final score = 90;
+    final score = rankScore;
+    // final score = 75;
     final rank = KnowledgeRank.fromPercentage(score);
     final color = AppColors.rankColorFor(rank.number);
     final nextRank = rank.nextRank;
@@ -399,7 +393,7 @@ class _KnowledgeStatusCard extends StatelessWidget {
     final lessonTooltip = totalLessons == 0
         ? 'No lessons are available, so this part contributes 0%.'
         : '$learnedLessons ÷ $totalLessons × 100 = '
-              '${formatPercent(lessonPercentage)}%.';
+              '${formatPercent(lessonPercentage)}%';
     final swipeTooltip = _activityCalculationTooltip(
       progress.swipeGame,
       percentage: swipePercentage,
@@ -415,9 +409,7 @@ class _KnowledgeStatusCard extends StatelessWidget {
       percentage: quickTestPercentage,
       includePartialCredit: false,
     );
-    final experienceTooltip =
-        'min($level, 100) ÷ 100 × 100 = $levelPercentage%. '
-        'Levels above 100 remain capped at 100%.';
+    final experienceTooltip = 'Level $level = $levelPercentage% (Max: 100%)';
     final breakdownRows = <_KnowledgeBreakdownRow>[
       _KnowledgeBreakdownRow(
         label: 'Threat Library',
@@ -458,10 +450,8 @@ class _KnowledgeStatusCard extends StatelessWidget {
       ),
     ];
     final scoreFormula =
-        '(${[formatPercent(lessonPercentage), formatPercent(swipePercentage), formatPercent(decisionSpotPercentage), formatPercent(quickTestPercentage), '$levelPercentage'].join('% + ')}%) ÷ 5 = $score%';
-    final scoreTooltip =
-        'Total Score = $scoreFormula. Each of the five parts contributes '
-        'equally (20%).';
+        '(${[formatPercent(lessonPercentage.round()), formatPercent(swipePercentage.round()), formatPercent(decisionSpotPercentage.round()), formatPercent(quickTestPercentage.round()), '$levelPercentage'].join('% + ')}%) ÷ 5 = $score%';
+    final scoreTooltip = scoreFormula;
 
     return Container(
       decoration: BoxDecoration(
@@ -631,18 +621,21 @@ class _KnowledgeStatusCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 7),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      rank.displayName,
-                      style: TextStyle(
-                        color: color,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                    Expanded(
+                      child: Text(
+                        '${rank.displayName} · ${rank.minimumPercentage}%',
+                        style: TextStyle(
+                          color: color,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                     Text(
-                      nextRank?.displayName ?? 'Highest rank',
+                      '${nextRank?.displayName ?? 'Highest rank'} · '
+                      '${nextRank?.minimumPercentage ?? rank.band.maximumPercentage}%',
+                      textAlign: TextAlign.right,
                       style: TextStyle(
                         color: color,
                         fontSize: 11,
@@ -655,7 +648,7 @@ class _KnowledgeStatusCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
             child: Theme(
               data: Theme.of(context).copyWith(
                 dividerColor: Colors.transparent,
@@ -799,6 +792,7 @@ class _KnowledgeStatusCard extends StatelessWidget {
   }
 }
 
+/*
 class _RankOverviewPage extends StatelessWidget {
   const _RankOverviewPage({required this.currentRank, required this.score});
 
@@ -991,6 +985,398 @@ class _RankBandCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+*/
+
+class _RankOverviewPage extends StatelessWidget {
+  const _RankOverviewPage({required this.currentRank, required this.score});
+
+  final KnowledgeRank currentRank;
+  final int score;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.colorFF17171C,
+    appBar: AppBar(
+      backgroundColor: AppColors.colorFF17171C,
+      foregroundColor: Colors.white,
+      centerTitle: true,
+      title: const Text(
+        'RANK PATH',
+        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+      ),
+      leading: AppTooltip(
+        message: 'Close the rank list.',
+        child: IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.close_rounded),
+        ),
+      ),
+    ),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.lerp(
+                    AppColors.rankColorFor(
+                      currentRank.number,
+                    ).withValues(alpha: 0.7),
+                    AppColors.colorFF202033.withValues(alpha: 0.8),
+                    0.7,
+                  )!,
+                  AppColors.colorFF202033.withValues(alpha: 0.8),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: AppColors.rankColorFor(
+                  currentRank.number,
+                ).withValues(alpha: 0.45),
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: AppColors.rankColorFor(
+                      currentRank.number,
+                    ).withValues(alpha: 0.2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    _rankIconFor(currentRank.number),
+                    color: AppColors.rankColorFor(currentRank.number),
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'YOUR CURRENT RANK',
+                        style: TextStyle(
+                          color: Colors.white60,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        currentRank.displayName,
+                        style: TextStyle(
+                          color: AppColors.rankColorFor(currentRank.number),
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      Text(
+                        currentRank.fullName,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.colorFF17171C.withValues(alpha: 0.65),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    '$score%',
+                    style: TextStyle(
+                      color: AppColors.rankColorFor(currentRank.number),
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          const Text(
+            'ALL RANKS',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.8,
+            ),
+          ),
+          const SizedBox(height: 5),
+          const Text(
+            'Build your score to unlock the next rank.',
+            style: TextStyle(color: Colors.white60, fontSize: 12),
+          ),
+          const SizedBox(height: 14),
+          for (final band in KnowledgeRank.bands)
+            _RankBandCard(band: band, currentRank: currentRank, score: score),
+        ],
+      ),
+    ),
+  );
+}
+
+class _RankBandCard extends StatefulWidget {
+  const _RankBandCard({
+    required this.band,
+    required this.currentRank,
+    required this.score,
+  });
+
+  final KnowledgeRankBand band;
+  final KnowledgeRank currentRank;
+  final int score;
+
+  @override
+  State<_RankBandCard> createState() => _RankBandCardState();
+}
+
+class _RankBandCardState extends State<_RankBandCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pressController;
+  late final Animation<double> _pressScale;
+
+  @override
+  void initState() {
+    super.initState();
+    _pressController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 360),
+    );
+    _pressScale = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.0,
+          end: 0.99,
+        ).chain(CurveTween(curve: Curves.easeOut)),
+        weight: 1,
+      ),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 0.99,
+          end: 1.01,
+        ).chain(CurveTween(curve: Curves.elasticOut)),
+        weight: 1,
+      ),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.01,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeOut)),
+        weight: 1,
+      ),
+    ]).animate(_pressController);
+  }
+
+  @override
+  void dispose() {
+    _pressController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final band = widget.band;
+    final currentRank = widget.currentRank;
+    final score = widget.score;
+    final color = AppColors.rankColorFor(band.number);
+    final isCurrent = currentRank.number == band.number;
+    final isCompleted = score > band.maximumPercentage;
+    final status = isCurrent
+        ? 'CURRENT'
+        : isCompleted
+        ? 'COMPLETED'
+        : 'LOCKED';
+    final statusIcon = isCurrent
+        ? Icons.my_location_rounded
+        : isCompleted
+        ? Icons.check_rounded
+        : Icons.lock_outline_rounded;
+    final statusColor = isCurrent
+        ? color
+        : isCompleted
+        ? color
+        : AppColors.colorFFDFDFDF;
+    final sublevelRanges = band.sublevelRanges.split(', ');
+
+    return Semantics(
+      button: true,
+      label: '${band.fullName}, $status',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _pressController.forward(from: 0),
+        child: ScaleTransition(
+          scale: _pressScale,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 15),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.colorFF202033,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: color.withValues(alpha: isCurrent ? 0.75 : 0.25),
+                  width: isCurrent ? 1.5 : 1,
+                ),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.lerp(
+                      color.withValues(alpha: isCurrent ? 0.9 : 0.4),
+
+                      AppColors.colorFF202033,
+                      0.85,
+                    )!,
+
+                    AppColors.colorFF202033,
+                  ],
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.16),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          _rankIconFor(band.number),
+                          color: color,
+                          size: 23,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              band.name,
+                              style: TextStyle(
+                                color: color,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              band.fullName,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: statusColor.withValues(alpha: 0.13),
+
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: statusColor.withValues(alpha: 0.35),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(statusIcon, color: statusColor, size: 12),
+                            const SizedBox(width: 4),
+                            Text(
+                              status,
+                              style: TextStyle(
+                                color: statusColor,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    band.description,
+                    textAlign: TextAlign.justify,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 11,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 7,
+                    runSpacing: 7,
+                    children: [
+                      for (final range in sublevelRanges)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.colorFF17171C.withValues(
+                              alpha: 0.55,
+                            ),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            range,
+                            style: TextStyle(
+                              color: color.withValues(alpha: 0.95),
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -2318,6 +2704,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
         const SizedBox(height: 8),
         const Text(
           "You're so great! You've finished today's Decision Spot Challenge. Come back tomorrow for three new questions.",
+          textAlign: TextAlign.justify,
           style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.45),
         ),
         const SizedBox(height: 14),
@@ -2708,6 +3095,7 @@ class _QuickSpotChoiceTile extends StatelessWidget {
 
 class _QuickSpotActionButton extends StatelessWidget {
   const _QuickSpotActionButton({
+    super.key,
     required this.label,
     required this.icon,
     required this.onPressed,
@@ -2791,10 +3179,12 @@ class _ThreatLesson {
     required this.title,
     required this.icon,
     required this.summary,
-    required this.whatItIs,
+    required this.whatIsThis,
+    required this.whatTheyWant,
+    required this.whatTheyDo,
     required this.howToRecognize,
-    required this.whyItMatters,
-    required this.safeResponse,
+    required this.howToSolve,
+    required this.howToAvoid,
     required this.platformNote,
   });
 
@@ -2802,11 +3192,13 @@ class _ThreatLesson {
   final String title;
   final IconData icon;
   final String summary;
-  final String whatItIs;
-  final String howToRecognize;
-  final String whyItMatters;
-  final String safeResponse;
-  final String platformNote;
+  final String whatIsThis;
+  final List<String> whatTheyWant;
+  final List<String> whatTheyDo;
+  final List<String> howToRecognize;
+  final List<String> howToSolve;
+  final List<String> howToAvoid;
+  final List<String> platformNote;
 }
 
 const _threatLessonsByTier = <int, List<_ThreatLesson>>{
@@ -2815,33 +3207,69 @@ const _threatLessonsByTier = <int, List<_ThreatLesson>>{
       id: 'device-scanning',
       title: 'Device Scanning',
       icon: Icons.devices_rounded,
-      summary: 'Someone is looking for active devices on a network.',
-      whatItIs:
-          'Device scanning sends discovery traffic to find which devices respond on a network. It can be part of routine network administration, but unexpected scanning may be early reconnaissance.',
-      howToRecognize:
-          'A security alert may show repeated connection or discovery attempts involving several local addresses. One alert alone does not prove a device was compromised.',
-      whyItMatters:
-          'Knowing which devices are visible helps explain how attackers can identify possible targets before attempting anything more harmful.',
-      safeResponse:
-          'Keep device and router software updated, use the network firewall, turn off sharing and discovery on public Wi-Fi, and report repeated unexpected activity to the network owner.',
-      platformNote:
-          'The project treats device discovery as a lower-severity Tier 1 signal for monitoring. The exact Snort rule and response depend on the configured rules.',
+      summary: 'Spot devices being discovered on a network',
+      whatIsThis:
+          'Device scanning looks for active devices on a network. It can be normal admin work, but an unexpected scan may be someone mapping the network.',
+      whatTheyWant: [
+        'Find devices connected to the network',
+        'Learn which devices may be worth targeting',
+      ],
+      whatTheyDo: [
+        'Send general discovery checks across a network',
+        'Note which devices respond',
+        'Use that information to decide what to check next',
+      ],
+      howToRecognize: [
+        'Repeated discovery or connection attempts',
+        'Several local addresses appear in alerts',
+        'One alert alone does not prove compromise',
+      ],
+      howToSolve: [
+        'Tell the network owner or administrator',
+        'Review which devices are connected',
+        'Turn off sharing you do not need',
+      ],
+      howToAvoid: [
+        'Keep your router and devices updated',
+        'Use a firewall',
+        'Turn off device discovery on public Wi-Fi',
+      ],
+      platformNote: [
+        'Tier 1 · monitoring signal in this project',
+        'Exact alert and response depend on configured Snort rules',
+      ],
     ),
     _ThreatLesson(
       id: 'port-scanning',
       title: 'Port Scanning',
       icon: Icons.settings_ethernet_rounded,
-      summary: 'Repeated checks look for network services that may be exposed.',
-      whatItIs:
-          'A port scan checks network connection points to learn whether services are available. Administrators use scans for authorized checks; unexpected scans can be reconnaissance.',
-      howToRecognize:
-          'Logs may show one source contacting multiple ports on a device over a short period, or repeated connection attempts that receive different responses.',
-      whyItMatters:
-          'Exposed or outdated services can increase risk. A scan is not itself proof that a service was accessed or exploited.',
-      safeResponse:
-          'Close services you do not use, keep systems patched, use a firewall, and ask a network administrator to investigate scans you do not recognize. Only scan systems with permission.',
-      platformNote:
-          'Port-probing activity is represented as a Tier 1 monitoring event in the current project training material.',
+      summary: 'Check which network services are exposed',
+      whatIsThis:
+          'Port scanning checks which network services may be reachable. It can be an authorized admin check, or an unexpected attempt to map exposed services.',
+      whatTheyWant: [
+        'Find services that respond to network requests',
+        'Look for services that may be exposed or outdated',
+      ],
+      whatTheyDo: [
+        'Check network connection points',
+        'Note which services appear to respond',
+        'Use the results to decide what to investigate next',
+      ],
+      howToRecognize: [
+        'One source probes many ports on a device',
+        'Repeated connections get different responses',
+      ],
+      howToSolve: [
+        'Ask a network administrator to review the alert',
+        'Close or secure services you do not need',
+        'Update affected systems',
+      ],
+      howToAvoid: [
+        'Disable unused services',
+        'Keep software and devices patched',
+        'Use a firewall and scan only with permission',
+      ],
+      platformNote: ['Tier 1 · monitoring event in this project guide'],
     ),
   ],
   2: [
@@ -2849,35 +3277,75 @@ const _threatLessonsByTier = <int, List<_ThreatLesson>>{
       id: 'phishing-scam-link',
       title: 'Phishing Scam Link',
       icon: Icons.link_rounded,
-      summary:
-          'A deceptive link tries to steal information or lead to a harmful site.',
-      whatItIs:
-          'Phishing uses a message or website pretending to be a trusted organization to persuade someone to reveal credentials, payment details, or personal information.',
-      howToRecognize:
-          'Watch for look-alike domains, unexpected attachments, shortened URLs, unusual sender addresses, and requests that do not match what the real service would normally ask.',
-      whyItMatters:
-          'A convincing fake page can capture passwords or payment information. HTTPS only encrypts the connection; it does not prove that a website is legitimate.',
-      safeResponse:
-          'Do not follow an unexpected link. Open the official app or type a known address yourself, verify the request with the organization, and report suspicious messages.',
-      platformNote:
-          'The project’s current learning classification groups phishing-link alerts with Tier 2 social-engineering threats. Detection depends on configured rules and data.',
+      summary: 'Follow the clues before you tap a link',
+      whatIsThis:
+          'A phishing link leads to a message or website pretending to be from a trusted organization, hoping you will click or share private information.',
+      whatTheyWant: [
+        'Your password or one-time sign-in code',
+        'Payment details or personal information',
+        'A click that installs unwanted software',
+      ],
+      whatTheyDo: [
+        'Pretend to be a familiar company or person',
+        'Send a link with an urgent or tempting message',
+        'Ask you to sign in or provide information on a fake page',
+      ],
+      howToRecognize: [
+        'Look-alike web addresses',
+        'Unexpected attachments or shortened links',
+        'Unusual sender or requests that feel out of place',
+      ],
+      howToSolve: [
+        'Close the page; do not enter more information',
+        'If you entered a password, change it on the official site',
+        'Tell the real organization and a trusted adult',
+      ],
+      howToAvoid: [
+        'Open the official app or type its address yourself',
+        'Check the sender and full web address',
+        'Never share sign-in codes through a link',
+      ],
+      platformNote: [
+        'Tier 2 · social-engineering topic in this project',
+        'Detection depends on configured rules and data',
+      ],
     ),
     _ThreatLesson(
       id: 'text-based-scam',
       title: 'Text-Based Scam',
       icon: Icons.sms_rounded,
-      summary:
-          'A text message uses deception or pressure to prompt an unsafe action.',
-      whatItIs:
-          'Text-based scams (often called smishing) use SMS or messaging apps to impersonate a delivery company, bank, service provider, or someone the recipient knows.',
-      howToRecognize:
-          'Common clues include urgent threats, unexpected fees or prizes, requests for passwords or one-time codes, and links that do not match the claimed sender.',
-      whyItMatters:
-          'Scammers use urgency to bypass careful checking. Sharing a code or password can let someone take over an account.',
-      safeResponse:
-          'Pause and verify using a trusted contact method. Never share one-time codes or passwords in response to a message. If you clicked or shared details, contact the service through its official channel and secure the account.',
-      platformNote:
-          'Text-based scam patterns are treated as a Tier 2 learning topic in this project. An alert indicates a rule match, not certainty that a message is malicious.',
+      summary: 'Catch the pressure tactics in suspicious texts',
+      whatIsThis:
+          'A text scam uses SMS or chat to impersonate a service or person and pressure you into clicking, replying, or sharing information.',
+      whatTheyWant: [
+        'Passwords or one-time sign-in codes',
+        'Payment or personal details',
+        'A reply or link click that starts a scam',
+      ],
+      whatTheyDo: [
+        'Pretend to be a delivery service, bank, or someone you know',
+        'Create urgency with a threat, fee, or prize',
+        'Ask you to follow a link or send private information',
+      ],
+      howToRecognize: [
+        'Urgent threats, surprise fees, or prizes',
+        'Requests for passwords or one-time codes',
+        'Links that do not match the claimed sender',
+      ],
+      howToSolve: [
+        'Stop replying and do not open more links',
+        'If you shared a password, change it through the official app',
+        'If you shared payment details, contact your bank',
+      ],
+      howToAvoid: [
+        'Check requests with the company using its official number',
+        'Do not share passwords or sign-in codes by text',
+        'Block and report suspicious messages',
+      ],
+      platformNote: [
+        'Tier 2 · learning topic in this project',
+        'An alert is a rule match, not proof a message is malicious',
+      ],
     ),
   ],
   3: [
@@ -2885,33 +3353,73 @@ const _threatLessonsByTier = <int, List<_ThreatLesson>>{
       id: 'dos-attack',
       title: 'DoS Attack',
       icon: Icons.speed_rounded,
-      summary: 'A flood of traffic can make a service slow or unavailable.',
-      whatItIs:
-          'A denial-of-service attack overwhelms a device or service with requests or traffic so that legitimate users have difficulty reaching it. A distributed DoS uses multiple sources.',
-      howToRecognize:
-          'Possible signs include sudden service slowdown or unavailability alongside unusually high traffic. Network congestion or outages can have other causes too.',
-      whyItMatters:
-          'An unavailable service can interrupt communication, schoolwork, or access to important resources.',
-      safeResponse:
-          'Do not try to retaliate or generate test traffic. Notify the service or network administrator, preserve relevant alert details, and use an alternate trusted service while the issue is investigated.',
-      platformNote:
-          'The project’s training material treats severe flood events as Tier 3 and may apply IPS blocking. A blocked alert means the configured control reported a block; it is not a guarantee that all traffic was stopped.',
+      summary: 'Recognize traffic floods that disrupt a service',
+      whatIsThis:
+          'A denial-of-service (DoS) attack overwhelms a service with traffic or requests, making it slow or unavailable to other people.',
+      whatTheyWant: [
+        'Disrupt access to a website or online service',
+        'Interrupt normal use for its users',
+      ],
+      whatTheyDo: [
+        'Send unusually large amounts of traffic or requests',
+        'Overload the service’s ability to respond',
+        'A distributed DoS uses many sources at once',
+      ],
+      howToRecognize: [
+        'Sudden slowdown or service outage',
+        'Unusually high traffic at the same time',
+        'Congestion and outages can have other causes',
+      ],
+      howToSolve: [
+        'Tell the service provider or network administrator',
+        'Save the alert and note when the problem began',
+        'Use a trusted alternative while the service is checked',
+      ],
+      howToAvoid: [
+        'Keep your router and devices updated',
+        'Use trusted networks and services',
+        'Service owners can use provider-level traffic protection',
+      ],
+      platformNote: [
+        'Tier 3 · high-impact flood in this project guide',
+        'A reported IPS block does not guarantee all traffic stopped',
+      ],
     ),
     _ThreatLesson(
       id: 'password-guessing-attack',
       title: 'Password Guessing Attack',
       icon: Icons.password_rounded,
-      summary: 'Repeated sign-in attempts try to guess or reuse a password.',
-      whatItIs:
-          'Password guessing includes repeated guesses and attempts using passwords exposed in other breaches. Automated attempts may target many accounts or focus on one account.',
-      howToRecognize:
-          'Look for repeated failed sign-ins, unfamiliar login notifications, unexpected password-reset messages, or account lockouts you did not trigger.',
-      whyItMatters:
-          'Weak or reused passwords can let an attacker access personal information and use the account to target others.',
-      safeResponse:
-          'Use a unique long password for each account, enable multi-factor authentication, use a password manager, and change a password immediately if a sign-in alert is not yours.',
-      platformNote:
-          'Password guessing is placed in Tier 2 for this learning guide. The actual alert tier should follow the project’s active Snort rule and middleware configuration.',
+      summary: 'Spot repeated attempts to get into an account',
+      whatIsThis:
+          'A password-guessing attack tries many possible passwords to break into an account. Some attempts reuse passwords exposed in earlier data breaches.',
+      whatTheyWant: [
+        'Access to your account and personal information',
+        'A way to impersonate you or target your contacts',
+      ],
+      whatTheyDo: [
+        'Try repeated password guesses on a sign-in page',
+        'May reuse passwords leaked from other services',
+        'If a guess works, try to access the account',
+      ],
+      howToRecognize: [
+        'Repeated failed sign-ins',
+        'Unfamiliar login or password-reset notices',
+        'An account lockout you did not trigger',
+      ],
+      howToSolve: [
+        'Change the password using the official app or website',
+        'Sign out other sessions and turn on multi-factor sign-in',
+        'Contact support if you cannot access your account',
+      ],
+      howToAvoid: [
+        'Use a different, strong password for each account',
+        'Store passwords in a trusted password manager',
+        'Turn on multi-factor sign-in; never share login codes',
+      ],
+      platformNote: [
+        'Tier 2 · classification in this learning guide',
+        'Follow the active Snort rule and middleware for real alerts',
+      ],
     ),
   ],
 };
@@ -3389,35 +3897,78 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
         ),
         const SizedBox(height: 15),
         _ThreatLessonSection(
-          title: 'What it is',
+          title: 'What is this?',
           icon: Icons.help_outline_rounded,
           color: color,
-          content: lesson.whatItIs,
+          child: Text(
+            lesson.whatIsThis,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 13,
+              height: 1.5,
+            ),
+          ),
         ),
         _ThreatLessonSection(
-          title: 'How to recognize it',
+          title: 'What do they want?',
+          icon: Icons.flag_outlined,
+          color: color,
+          child: _ThreatPointList(
+            points: lesson.whatTheyWant,
+            color: color,
+            style: _ThreatPointStyle.bullets,
+          ),
+        ),
+        _ThreatLessonSection(
+          title: 'What do they do?',
+          icon: Icons.route_rounded,
+          color: color,
+          child: _ThreatPointList(
+            points: lesson.whatTheyDo,
+            color: color,
+            style: _ThreatPointStyle.steps,
+          ),
+        ),
+        _ThreatLessonSection(
+          title: 'How to recognize it?',
           icon: Icons.visibility_rounded,
           color: color,
-          content: lesson.howToRecognize,
+          child: _ThreatPointList(
+            points: lesson.howToRecognize,
+            color: color,
+            style: _ThreatPointStyle.bullets,
+          ),
         ),
         _ThreatLessonSection(
-          title: 'Why it matters',
-          icon: Icons.lightbulb_outline_rounded,
+          title: 'What should I do if it happens?',
+          icon: Icons.checklist_rounded,
           color: color,
-          content: lesson.whyItMatters,
+          child: _ThreatPointList(
+            points: lesson.howToSolve,
+            color: color,
+            style: _ThreatPointStyle.steps,
+          ),
         ),
         _ThreatLessonSection(
-          title: 'Safer response',
+          title: 'How can I avoid it?',
           icon: Icons.shield_outlined,
           color: color,
-          content: lesson.safeResponse,
+          child: _ThreatPointList(
+            points: lesson.howToAvoid,
+            color: color,
+            style: _ThreatPointStyle.avoidance,
+          ),
         ),
-        _ThreatLessonSection(
-          title: 'In this platform',
+        /*_ThreatLessonSection(
+          title: 'In this app',
           icon: Icons.radar_rounded,
           color: color,
-          content: lesson.platformNote,
-        ),
+          child: _ThreatPointList(
+            points: lesson.platformNote,
+            color: color,
+            style: _ThreatPointStyle.bullets,
+          ),
+        ),*/
         if (_saveError != null) ...[
           const SizedBox(height: 4),
           Text(
@@ -3429,48 +3980,18 @@ class _ThreatLearningLibraryState extends State<_ThreatLearningLibrary> {
           ),
         ],
         const SizedBox(height: 8),
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            key: ValueKey('learned-button-${lesson.id}'),
-            onPressed: _isSavingLearnedLesson
-                ? null
-                : isLearned
-                ? () => _setLessonLearned(lesson, isLearned: false)
-                : () => _setLessonLearned(lesson, isLearned: true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.colorFF70C943,
-              foregroundColor: AppColors.colorFF171A24,
-              disabledBackgroundColor: AppColors.colorFF70C943.withValues(
-                alpha: 0.6,
-              ),
-              minimumSize: const Size.fromHeight(52),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-            icon: _isSavingLearnedLesson
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.colorFF171A24,
-                    ),
-                  )
-                : Icon(
-                    isLearned ? Icons.check_rounded : Icons.school_rounded,
-                    size: 19,
-                  ),
-            label: Text(
-              _isSavingLearnedLesson
-                  ? 'Saving progress...'
-                  : isLearned
-                  ? 'Undo · mark not learned'
-                  : 'I learned this',
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-          ),
+        _QuickSpotActionButton(
+          key: ValueKey('learned-button-${lesson.id}'),
+          label: _isSavingLearnedLesson
+              ? 'Saving progress...'
+              : isLearned
+              ? 'Undo · mark not learned'
+              : 'I learned this',
+          icon: isLearned ? Icons.undo_rounded : Icons.school_rounded,
+          onPressed: _isSavingLearnedLesson
+              ? null
+              : () => _setLessonLearned(lesson, isLearned: !isLearned),
+          isLoading: _isSavingLearnedLesson,
         ),
         const SizedBox(height: 12),
       ],
@@ -3755,53 +4276,271 @@ String _tierDescription(int tier) => switch (tier) {
   _ => 'Explore common threat examples and safe responses.',
 };
 
-class _ThreatLessonSection extends StatelessWidget {
+enum _ThreatPointStyle { bullets, steps, avoidance }
+
+class _ThreatLessonSection extends StatefulWidget {
   const _ThreatLessonSection({
     required this.title,
     required this.icon,
     required this.color,
-    required this.content,
+    required this.child,
   });
 
   final String title;
   final IconData icon;
   final Color color;
-  final String content;
+  final Widget child;
+
+  @override
+  State<_ThreatLessonSection> createState() => _ThreatLessonSectionState();
+}
+
+class _ThreatLessonSectionState extends State<_ThreatLessonSection> {
+  bool _isExpanded = false;
 
   @override
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(bottom: 10),
-    padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: AppColors.colorFF222633,
-      borderRadius: BorderRadius.circular(15),
-      border: Border.all(color: Colors.white.withValues(alpha: 0.055)),
+      gradient: LinearGradient(
+        colors: [
+          Color.lerp(AppColors.colorFF242338, AppColors.colorFFB8B8C2, 0.14)!,
+          AppColors.colorFF242338,
+        ],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: AppColors.colorFFB8B8C2, width: 0.7),
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(icon, color: color, size: 17),
-            const SizedBox(width: 8),
-            Text(
-              title,
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+    child: Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => setState(() => _isExpanded = !_isExpanded),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 25,
+                    height: 25,
+                    decoration: BoxDecoration(
+                      color: AppColors.colorFFB8B8C2.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      widget.icon,
+                      size: 15,
+                      color: AppColors.colorFFB8B8C2,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      widget.title,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  AnimatedRotation(
+                    turns: _isExpanded ? 0 : 0.25,
+                    duration: const Duration(milliseconds: 180),
+                    child: const Icon(
+                      Icons.expand_more_rounded,
+                      color: AppColors.colorFFB8B8C2,
+                      size: 22,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          content,
-          style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 12,
-            height: 1.5,
           ),
-        ),
-      ],
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeInOut,
+            alignment: Alignment.topCenter,
+            child: _isExpanded
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.colorFF1E1E24,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.3),
+                        ),
+                      ),
+                      child: widget.child,
+                    ),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ],
+      ),
     ),
   );
+}
+
+class _ThreatPointList extends StatelessWidget {
+  const _ThreatPointList({
+    required this.points,
+    required this.color,
+    required this.style,
+  });
+
+  final List<String> points;
+  final Color color;
+  final _ThreatPointStyle style;
+
+  @override
+  Widget build(BuildContext context) => switch (style) {
+    _ThreatPointStyle.bullets => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final point in points)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 15,
+                  height: 15,
+                  margin: const EdgeInsets.only(top: 2),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    point,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 13,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    ),
+    _ThreatPointStyle.steps => Column(
+      children: [
+        for (var index = 0; index < points.length; index++)
+          Padding(
+            padding: EdgeInsets.only(
+              bottom: index == points.length - 1 ? 0 : 8,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 22,
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 17,
+                        height: 17,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: index == points.length - 1
+                              ? AppColors.colorFFFF7185
+                              : AppColors.colorFFFFC66D,
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        child: Text(
+                          '${index + 1}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      if (index < points.length - 1)
+                        Container(
+                          width: 2,
+                          height: 15,
+                          color: AppColors.colorFFFFC66D.withValues(
+                            alpha: 0.65,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Text(
+                      points[index],
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    ),
+    _ThreatPointStyle.avoidance => Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final point in points)
+          Container(
+            constraints: const BoxConstraints(maxWidth: 260),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.colorFF78D9A8.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(
+                color: AppColors.colorFF78D9A8.withValues(alpha: 0.7),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.check_rounded,
+                  color: AppColors.colorFF78D9A8,
+                  size: 15,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    point,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    ),
+  };
 }
 
 class _LearnSectionTitle extends StatelessWidget {

@@ -58,7 +58,7 @@ class BadgePage extends StatelessWidget {
     _BadgeDefinition(
       title: 'First Signals',
       description: 'Reach 10 captured alerts.',
-      icon: Icons.visibility_rounded,
+      icon: Icons.find_in_page_rounded,
       color: AppColors.colorFF8BE0D0,
       progressKey: 'alerts',
       target: 10,
@@ -74,7 +74,7 @@ class BadgePage extends StatelessWidget {
     _BadgeDefinition(
       title: 'Alert Watcher',
       description: 'Reach 100 captured alerts.',
-      icon: Icons.visibility_rounded,
+      icon: Icons.my_location_rounded,
       color: AppColors.colorFF8BE0D0,
       progressKey: 'alerts',
       target: 100,
@@ -138,7 +138,7 @@ class BadgePage extends StatelessWidget {
     _BadgeDefinition(
       title: 'Sharp Eye',
       description: 'Answer 10 Swipe Safety scenarios correctly.',
-      icon: Icons.visibility_rounded,
+      icon: Icons.center_focus_strong_rounded,
       color: AppColors.colorFF69D6A8,
       progressKey: 'correctSwipes',
       target: 10,
@@ -162,7 +162,7 @@ class BadgePage extends StatelessWidget {
     _BadgeDefinition(
       title: 'Swipe Champion',
       description: 'Answer 100 Swipe Safety scenarios correctly.',
-      icon: Icons.military_tech_rounded,
+      icon: Icons.emoji_events_rounded,
       color: AppColors.colorFFFFC66D,
       progressKey: 'correctSwipes',
       target: 100,
@@ -186,7 +186,7 @@ class BadgePage extends StatelessWidget {
     _BadgeDefinition(
       title: 'Swipe Veteran',
       description: 'Answer 100 Swipe Safety scenarios.',
-      icon: Icons.workspace_premium_rounded,
+      icon: Icons.stars_rounded,
       color: AppColors.colorFFFFB74D,
       progressKey: 'totalSwipes',
       target: 100,
@@ -202,7 +202,7 @@ class BadgePage extends StatelessWidget {
     _BadgeDefinition(
       title: 'Decision Spot Starter',
       description: 'Finish the daily Decision Spot Challenge once.',
-      icon: Icons.visibility_rounded,
+      icon: Icons.control_point_rounded,
       color: AppColors.colorFF69D6A8,
       progressKey: 'quickSpotDailyCompletions',
       target: 1,
@@ -218,7 +218,7 @@ class BadgePage extends StatelessWidget {
     _BadgeDefinition(
       title: 'Decision Spot Expert',
       description: 'Finish the daily Decision Spot Challenge 10 times.',
-      icon: Icons.workspace_premium_rounded,
+      icon: Icons.psychology_rounded,
       color: AppColors.colorFFB49BFF,
       progressKey: 'quickSpotDailyCompletions',
       target: 10,
@@ -226,7 +226,7 @@ class BadgePage extends StatelessWidget {
     _BadgeDefinition(
       title: 'Decision Spot Master',
       description: 'Finish the daily Decision Spot Challenge 50 times.',
-      icon: Icons.military_tech_rounded,
+      icon: Icons.leaderboard_rounded,
       color: AppColors.colorFF80DEEA,
       progressKey: 'quickSpotDailyCompletions',
       target: 50,
@@ -266,7 +266,7 @@ class BadgePage extends StatelessWidget {
     _BadgeDefinition(
       title: 'Review Legend',
       description: 'Replay the Decision Spot questions 100 times.',
-      icon: Icons.all_inclusive_rounded,
+      icon: Icons.history_rounded,
       color: AppColors.colorFFFFC66D,
       progressKey: 'quickSpotReviewCompletions',
       target: 100,
@@ -341,12 +341,13 @@ class BadgePage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Your achievements',
+                        'Earned Badges',
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+                      /*
                       const SizedBox(height: 6),
                       const Text(
                         'Earn badges as you protect your network, grow your threat knowledge, and practice Swipe Safety.',
@@ -355,7 +356,7 @@ class BadgePage extends StatelessWidget {
                           fontSize: 13,
                           height: 1.4,
                         ),
-                      ),
+                      ),*/
                       const SizedBox(height: 18),
                       _ProgressCard(
                         unlocked: unlockedCount,

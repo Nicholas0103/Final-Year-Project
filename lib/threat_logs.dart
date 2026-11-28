@@ -8,7 +8,7 @@ import 'app_tooltip.dart';
 import 'package:flutter_modern_animated_loader/flutter_animated_loader.dart';
 import 'alert_date_utils.dart';
 
-enum _LogDateMode { month, day }
+enum _LogDateMode { all, month, day }
 
 class _LogDateSelection {
   const _LogDateSelection(this.mode, this.date);
@@ -18,10 +18,19 @@ class _LogDateSelection {
 }
 
 class _ThreatLogFilter {
-  const _ThreatLogFilter({required this.tiers, required this.types});
+  const _ThreatLogFilter({
+    required this.tiers,
+    required this.types,
+    required this.blockedStates,
+    required this.dateMode,
+    required this.date,
+  });
 
   final Set<int> tiers;
   final Set<String> types;
+  final Set<bool> blockedStates;
+  final _LogDateMode dateMode;
+  final DateTime date;
 }
 
 class ThreatLogsPage extends StatefulWidget {
@@ -32,10 +41,11 @@ class ThreatLogsPage extends StatefulWidget {
 }
 
 class _ThreatLogsPageState extends State<ThreatLogsPage> {
-  _LogDateMode _dateMode = _LogDateMode.month;
+  _LogDateMode _dateMode = _LogDateMode.all;
   DateTime _selectedDate = _dateOnly(DateTime.now());
   Set<int> _selectedTiers = {1, 2, 3};
   Set<String> _selectedTypes = {};
+  Set<bool> _selectedBlockedStates = {};
   final ValueNotifier<int> _selectionRevision = ValueNotifier<int>(0);
   final GlobalKey _filterButtonKey = GlobalKey();
   final GlobalKey _dateButtonKey = GlobalKey();
@@ -81,6 +91,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
       _selectedDate.year == today.year && _selectedDate.month == today.month;
 
   void _movePeriod(int amount) {
+    if (_dateMode == _LogDateMode.all) return;
     final date = _selectedDate;
     final nextMonth = DateTime(date.year, date.month + amount, 1);
     final today = _dateOnly(DateTime.now());
@@ -92,8 +103,9 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     _selectionRevision.value++;
   }
 
-  String _periodLabel() =>
-      '${_monthName(_selectedDate.month)} ${_selectedDate.year}';
+  String _periodLabel() => _dateMode == _LogDateMode.all
+      ? 'All dates'
+      : '${_monthName(_selectedDate.month)} ${_selectedDate.year}';
 
   DateTime _monthAtIndex(int index) =>
       DateTime(1970 + index ~/ 12, index % 12 + 1);
@@ -146,7 +158,9 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                   _periodArrow(
                     tooltip: 'Previous month',
                     icon: Icons.chevron_left_rounded,
-                    enabled: _monthIndex(_selectedDate) > 0,
+                    enabled:
+                        _dateMode != _LogDateMode.all &&
+                        _monthIndex(_selectedDate) > 0,
                     onPressed: () => _movePeriod(-1),
                   ),
                   Expanded(
@@ -165,7 +179,9 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                   _periodArrow(
                     tooltip: 'Next month',
                     icon: Icons.chevron_right_rounded,
-                    enabled: !_isCurrentMonth(today),
+                    enabled:
+                        _dateMode != _LogDateMode.all &&
+                        !_isCurrentMonth(today),
                     onPressed: () => _movePeriod(1),
                   ),
                 ],
@@ -303,21 +319,52 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                         onChanged: (value) => setMenuState(() => mode = value),
                       ),
                       const SizedBox(height: 12),
-                      SizedBox(
-                        height: mode == _LogDateMode.day ? 280 : 178,
-                        child: _DateWheelPicker(
-                          key: ValueKey(mode),
-                          date: date,
-                          mode: mode,
-                          maxDate: now,
-                          onChanged: (value) =>
-                              setMenuState(() => date = value),
+                      if (mode == _LogDateMode.all)
+                        Container(
+                          height: 178,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: AppColors.colorFF151827,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.08),
+                            ),
+                          ),
+                          child: const Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.calendar_view_month_rounded,
+                                color: AppColors.colorFF9BE1D0,
+                                size: 28,
+                              ),
+                              SizedBox(height: 8),
+                              Text(
+                                'Showing alerts from all dates',
+                                style: TextStyle(color: Colors.white70),
+                              ),
+                            ],
+                          ),
+                        )
+                      else
+                        SizedBox(
+                          height: mode == _LogDateMode.day ? 280 : 178,
+                          child: _DateWheelPicker(
+                            key: ValueKey(mode),
+                            date: date,
+                            mode: mode,
+                            maxDate: now,
+                            onChanged: (value) =>
+                                setMenuState(() => date = value),
+                          ),
                         ),
-                      ),
                       const SizedBox(height: 12),
                       _dialogActions(
                         isDateMode: true,
-                        onReset: () => setMenuState(() => date = now),
+                        onReset: () => setMenuState(() {
+                          mode = _LogDateMode.day;
+                          date = now;
+                        }),
                         onCancel: () => Navigator.pop(menuContext),
                         onApply: () => Navigator.pop(
                           menuContext,
@@ -395,7 +442,11 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    option == _LogDateMode.month ? 'Month' : 'Day',
+                    switch (option) {
+                      _LogDateMode.all => 'All',
+                      _LogDateMode.month => 'Month',
+                      _LogDateMode.day => 'Day',
+                    },
                     style: TextStyle(
                       color: mode == option ? Colors.white : Colors.white70,
                       fontWeight: FontWeight.w700,
@@ -510,7 +561,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
           message: isDateMode ? 'Today' : 'Reset',
           child: action(
             label: '',
-            icon: Icons.restart_alt_rounded,
+            icon: isDateMode ? Icons.today_rounded : Icons.restart_alt_rounded,
             onPressed: onReset,
             foreground: AppColors.colorFF9BE1D0,
             background: AppColors.colorFF203A37,
@@ -536,6 +587,9 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
   Future<void> _showFilterPopover() async {
     var tiers = Set<int>.of(_selectedTiers);
     var types = Set<String>.of(_selectedTypes);
+    var blockedStates = Set<bool>.of(_selectedBlockedStates);
+    var dateMode = _dateMode;
+    var date = _selectedDate;
     final availableTypes = _threatTypes;
     final isTablet = MediaQuery.sizeOf(context).shortestSide >= 600;
     final position = _popoverPosition(_filterButtonKey);
@@ -566,142 +620,222 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                     children: [
                       _dialogTitle('Filters'),
                       const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Text(
-                            'Tier',
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Divider(
-                              color: Colors.white.withValues(alpha: 0.45),
-                              thickness: 1,
-                              height: 1,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          for (var tier = 1; tier <= 3; tier++) ...[
-                            if (tier > 1) const SizedBox(width: 6),
-                            Expanded(
-                              child: _TierFilterButton(
-                                tier: tier,
-                                selected: tiers.contains(tier),
-                                color: AppColors.tierColors[tier - 1],
-                                onTap: () => setMenuState(() {
-                                  if (!tiers.add(tier)) tiers.remove(tier);
-                                }),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          Text(
-                            'Threat Type',
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Divider(
-                              color: Colors.white.withValues(alpha: 0.45),
-                              thickness: 1,
-                              height: 1,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final type in availableTypes) ...[
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  onTap: () => setMenuState(() {
-                                    if (!types.add(type)) types.remove(type);
-                                  }),
-                                  borderRadius: BorderRadius.circular(25),
-                                  splashColor: _accentColor.withValues(
-                                    alpha: 0.15,
-                                  ), // Click highlight color
-                                  highlightColor: Colors.white.withValues(
-                                    alpha: 0.05,
-                                  ),
-                                  child: Ink(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 8,
-                                      horizontal: 12,
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Text(
+                                    'Tier',
+                                    style: TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
                                     ),
-                                    decoration: BoxDecoration(
-                                      color: types.contains(type)
-                                          ? _accentColor.withValues(alpha: 0.22)
-                                          : Colors.transparent,
-
-                                      borderRadius: BorderRadius.circular(25),
-                                      border: Border.all(
-                                        width: 1.5,
-                                        color: types.contains(type)
-                                            ? _accentColor.withValues(
-                                                alpha: 0.6,
-                                              )
-                                            : Colors.white.withValues(
-                                                alpha: 0.22,
-                                              ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Divider(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.45,
+                                      ),
+                                      thickness: 1,
+                                      height: 1,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  for (var tier = 1; tier <= 3; tier++) ...[
+                                    if (tier > 1) const SizedBox(width: 6),
+                                    Expanded(
+                                      child: _TierFilterButton(
+                                        tier: tier,
+                                        selected: tiers.contains(tier),
+                                        color: AppColors.tierColors[tier - 1],
+                                        onTap: () => setMenuState(() {
+                                          if (!tiers.add(tier)) {
+                                            tiers.remove(tier);
+                                          }
+                                        }),
                                       ),
                                     ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(left: 8),
-                                      child: Text(
-                                        type,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        textAlign: TextAlign.start,
-                                        style: TextStyle(
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              Row(
+                                children: [
+                                  const Text(
+                                    'Status',
+                                    style: TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Divider(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.45,
+                                      ),
+                                      thickness: 1,
+                                      height: 1,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              Wrap(
+                                spacing: 8,
+                                children: [
+                                  for (final status in [true, false])
+                                    FilterChip(
+                                      label: Text(
+                                        status ? 'Blocked' : 'Unblocked',
+                                      ),
+                                      selected: blockedStates.contains(status),
+                                      showCheckmark: false,
+                                      backgroundColor: Colors.transparent,
+                                      selectedColor: AppColors.colorFF78D9A8
+                                          .withValues(alpha: 0.14),
+                                      side: BorderSide(
+                                        color: blockedStates.contains(status)
+                                            ? AppColors.colorFF78D9A8
+                                            : Colors.white24,
+                                      ),
+                                      labelStyle: TextStyle(
+                                        color: blockedStates.contains(status)
+                                            ? AppColors.colorFF78D9A8
+                                            : Colors.white70,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                      onSelected: (_) => setMenuState(() {
+                                        if (!blockedStates.add(status)) {
+                                          blockedStates.remove(status);
+                                        }
+                                      }),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              Row(
+                                children: [
+                                  const Text(
+                                    'Threat Type',
+                                    style: TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Divider(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.45,
+                                      ),
+                                      thickness: 1,
+                                      height: 1,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              for (final type in availableTypes)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Material(
+                                    color: Colors.transparent,
+                                    child: InkWell(
+                                      onTap: () => setMenuState(() {
+                                        if (!types.add(type)) {
+                                          types.remove(type);
+                                        }
+                                      }),
+                                      borderRadius: BorderRadius.circular(25),
+                                      splashColor: _accentColor.withValues(
+                                        alpha: 0.15,
+                                      ),
+                                      highlightColor: Colors.white.withValues(
+                                        alpha: 0.05,
+                                      ),
+                                      child: Ink(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 8,
+                                          horizontal: 12,
+                                        ),
+                                        decoration: BoxDecoration(
                                           color: types.contains(type)
-                                              ? Colors.white
-                                              : Colors.white70,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w500,
+                                              ? _accentColor.withValues(
+                                                  alpha: 0.22,
+                                                )
+                                              : Colors.transparent,
+                                          borderRadius: BorderRadius.circular(
+                                            25,
+                                          ),
+                                          border: Border.all(
+                                            width: 1.5,
+                                            color: types.contains(type)
+                                                ? _accentColor.withValues(
+                                                    alpha: 0.6,
+                                                  )
+                                                : Colors.white.withValues(
+                                                    alpha: 0.22,
+                                                  ),
+                                          ),
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(
+                                            left: 8,
+                                          ),
+                                          child: Text(
+                                            type,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            textAlign: TextAlign.start,
+                                            style: TextStyle(
+                                              color: types.contains(type)
+                                                  ? Colors.white
+                                                  : Colors.white70,
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ),
-                          ],
-                        ],
+                            ],
+                          ),
+                        ),
                       ),
-
                       const SizedBox(height: 8),
                       _dialogActions(
                         onReset: () => setMenuState(() {
                           tiers = {1, 2, 3};
                           types.clear();
+                          blockedStates.clear();
+                          dateMode = _LogDateMode.all;
+                          date = _dateOnly(DateTime.now());
                         }),
                         onCancel: () => Navigator.pop(menuContext),
                         onApply: () => Navigator.pop(
                           menuContext,
-                          _ThreatLogFilter(tiers: tiers, types: types),
+                          _ThreatLogFilter(
+                            tiers: tiers,
+                            types: types,
+                            blockedStates: blockedStates,
+                            dateMode: dateMode,
+                            date: date,
+                          ),
                         ),
                       ),
                     ],
@@ -717,6 +851,9 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     if (!mounted || result == null) return;
     _selectedTiers = result.tiers;
     _selectedTypes = result.types;
+    _selectedBlockedStates = result.blockedStates;
+    _dateMode = result.dateMode;
+    _selectedDate = result.date;
     _selectionRevision.value++;
   }
 
@@ -832,6 +969,9 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
   Future<void> _showLegacyFilterPopover() async {
     var tiers = Set<int>.of(_selectedTiers);
     var types = Set<String>.of(_selectedTypes);
+    var blockedStates = Set<bool>.of(_selectedBlockedStates);
+    var dateMode = _dateMode;
+    var date = _selectedDate;
     final availableTypes = _threatTypes;
 
     final position = _popoverPosition(_filterButtonKey);
@@ -1081,6 +1221,9 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                             onPressed: () => setMenuState(() {
                               tiers = {1, 2, 3};
                               types.clear();
+                              blockedStates.clear();
+                              dateMode = _LogDateMode.all;
+                              date = _dateOnly(DateTime.now());
                             }),
                             child: const Text('Reset'),
                           ),
@@ -1097,7 +1240,13 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                             ),
                             onPressed: () => Navigator.pop(
                               menuContext,
-                              _ThreatLogFilter(tiers: tiers, types: types),
+                              _ThreatLogFilter(
+                                tiers: tiers,
+                                types: types,
+                                blockedStates: blockedStates,
+                                dateMode: dateMode,
+                                date: date,
+                              ),
                             ),
                             child: const Text('Apply'),
                           ),
@@ -1116,10 +1265,14 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     if (!mounted || result == null) return;
     _selectedTiers = result.tiers;
     _selectedTypes = result.types;
+    _selectedBlockedStates = result.blockedStates;
+    _dateMode = result.dateMode;
+    _selectedDate = result.date;
     _selectionRevision.value++;
   }
 
   bool _matchesDate(DateTime? date) {
+    if (_dateMode == _LogDateMode.all) return true;
     if (date == null) return false;
     final alertDate = _dateOnly(date);
     if (_dateMode == _LogDateMode.day) {
@@ -1127,6 +1280,14 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     }
     return alertDate.year == _selectedDate.year &&
         alertDate.month == _selectedDate.month;
+  }
+
+  bool _isAlertBlocked(Map<String, dynamic> alert) {
+    final value = alert['blocked'];
+    if (value != null) {
+      return value == true || value.toString().toLowerCase() == 'true';
+    }
+    return alert['status_action']?.toString().toUpperCase() == 'BLOCKED';
   }
 
   String _dayHeading(DateTime date) {
@@ -1209,6 +1370,10 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                     final type = classifyThreatLogType(alert);
                     return _matchesDate(_alertDate(alert)) &&
                         _selectedTiers.contains(tier) &&
+                        (_selectedBlockedStates.isEmpty ||
+                            _selectedBlockedStates.contains(
+                              _isAlertBlocked(alert),
+                            )) &&
                         (_selectedTypes.isEmpty ||
                             _selectedTypes.contains(type));
                   }).toList();

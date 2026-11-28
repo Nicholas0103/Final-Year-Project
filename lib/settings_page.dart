@@ -200,7 +200,9 @@ class _SettingsPageState extends State<SettingsPage> {
                       notificationsEnabled == true
                           ? Icons.notifications_active_rounded
                           : Icons.notifications_off_rounded,
-                      color: AppColors.colorFF78D9C0,
+                      color: notificationsEnabled == true
+                          ? AppColors.colorFF78D9A8
+                          : AppColors.colorFF9AA7FF,
                     ),
                     title: const Text(
                       'Alert notifications',
@@ -215,6 +217,14 @@ class _SettingsPageState extends State<SettingsPage> {
                       style: const TextStyle(color: Colors.white60),
                     ),
                     value: notificationsEnabled == true,
+                    activeColor: AppColors.colorFF78D9A8,
+                    activeTrackColor: AppColors.colorFF78D9A8.withValues(
+                      alpha: 0.4,
+                    ),
+                    inactiveThumbColor: AppColors.colorFF9AA7FF,
+                    inactiveTrackColor: AppColors.colorFF9AA7FF.withValues(
+                      alpha: 0.2,
+                    ),
                     onChanged: _isSaving ? null : _setNotificationsEnabled,
                   ),
               ],

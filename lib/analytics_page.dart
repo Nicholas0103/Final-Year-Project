@@ -177,14 +177,14 @@ class _AnalyticsContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Threat analytics',
+            'Threat Analytics',
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
+          ),/*
           const SizedBox(height: 6),
           Text(
             'Live overview of ${alerts.length} recorded alerts',
             style: const TextStyle(color: Colors.white60, fontSize: 13),
-          ),
+          ),*/
           const SizedBox(height: 14),
           _ChartCard(
             title: 'Swipe Safety answers',

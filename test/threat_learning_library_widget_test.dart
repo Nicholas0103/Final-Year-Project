@@ -18,10 +18,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('YOUR RANK'), findsOneWidget);
-    await tester.tap(find.text('Explore threat library'));
+    await tester.tap(find.text('Threat Library'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Threat Library'), findsOneWidget);
+    expect(find.text('Threat Library'), findsNWidgets(2));
     expect(find.byKey(const ValueKey('threat-tier-1')).first, findsOneWidget);
     expect(find.text('0%'), findsNWidgets(4));
 
@@ -42,7 +42,28 @@ void main() {
       find.byKey(const ValueKey('threat-lesson-device-scanning')),
     );
     await tester.pumpAndSettle();
-    expect(find.text('What it is'), findsOneWidget);
+    expect(find.text('What is this?'), findsOneWidget);
+    expect(
+      find.text(
+        'Device scanning looks for active devices on a network. It can be normal admin work, but an unexpected scan may be someone mapping the network.',
+      ),
+      findsNothing,
+    );
+    await tester.tap(find.text('What is this?'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Device scanning looks for active devices on a network. It can be normal admin work, but an unexpected scan may be someone mapping the network.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('What do they want?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Find devices connected to the network'), findsOneWidget);
+    await tester.ensureVisible(find.text('How can I avoid it?'));
+    await tester.tap(find.text('How can I avoid it?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Keep your router and devices updated'), findsOneWidget);
 
     final learnedButton = find.byKey(
       const ValueKey('learned-button-device-scanning'),
@@ -69,7 +90,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Explore threat library'));
+    await tester.tap(find.text('Threat Library'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('threat-tier-1')).first);
     await tester.pumpAndSettle();
@@ -94,7 +115,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Explore threat library'));
+    await tester.tap(find.text('Threat Library'));
     await tester.pumpAndSettle();
     expect(find.text('0%'), findsNWidgets(4));
   });
@@ -105,12 +126,27 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('View all ranks'));
+    await tester.tap(find.byTooltip('View all ranks and their score ranges.'));
     await tester.pumpAndSettle();
 
-    expect(find.text('All ranks'), findsOneWidget);
-    expect(find.text('Digital Rookie'), findsOneWidget);
+    expect(find.text('ALL RANKS'), findsOneWidget);
+    expect(find.text('Digital Rookie'), findsNWidgets(2));
     expect(find.text('Cyber Scout'), findsOneWidget);
+    final scoutCard = find.ancestor(
+      of: find.text('Cyber Scout'),
+      matching: find.byType(GestureDetector),
+    );
+    expect(scoutCard, findsOneWidget);
+    final scoutScale = find.descendant(
+      of: scoutCard,
+      matching: find.byType(ScaleTransition),
+    );
+    await tester.tap(find.text('Cyber Scout'));
+    await tester.pump(const Duration(milliseconds: 30));
+    expect(tester.widget<ScaleTransition>(scoutScale).scale.value, lessThan(1));
+    await tester.pumpAndSettle();
+    expect(find.text('ALL RANKS'), findsOneWidget);
+
     await tester.drag(find.byType(ListView), const Offset(0, -600));
     await tester.pumpAndSettle();
     expect(find.text('Apex Cyber Master'), findsOneWidget);

@@ -614,7 +614,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
             borderRadius: BorderRadius.circular(6),
             child: LinearProgressIndicator(
               value: _currentIndex / _scenarios.length,
-              minHeight: 5,
+              minHeight: 10,
               backgroundColor: Colors.white12,
               valueColor: AlwaysStoppedAnimation(AppColors.tierColors[1]),
             ),
@@ -1534,7 +1534,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
         ),
         child: Stack(
           children: [
-            Positioned(
+            /*Positioned(
               top: -72,
               right: -56,
               child: IgnorePointer(
@@ -1561,7 +1561,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                   ),
                 ),
               ),
-            ),
+            ),*/
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1619,8 +1619,9 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  "You completed today's ${_scenarios.length} scenarios. "
+                  "Well done! You completed today's ${_scenarios.length} scenarios. "
                   'Here is how you did:',
+                  textAlign: TextAlign.justify,
                   style: const TextStyle(
                     color: Colors.white70,
                     height: 1.45,
@@ -1673,21 +1674,38 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                   borderRadius: BorderRadius.circular(8),
                   child: LinearProgressIndicator(
                     value: accuracy,
-                    minHeight: 7,
+                    minHeight: 13,
                     backgroundColor: Colors.white12,
                     valueColor: AlwaysStoppedAnimation<Color>(_safeColor),
                   ),
                 ),
                 const SizedBox(height: 22),
-                SizedBox(
+                Container(
                   width: double.infinity,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        AppColors.tierColors[0].withValues(alpha: 0.5),
+                        AppColors.tierColors[0].withValues(alpha: 0.2),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: AppColors.tierColors[0].withValues(alpha: 0.5),
+                    ),
+                  ),
                   child: ElevatedButton.icon(
                     onPressed: _restart,
-                    icon: const Icon(Icons.replay_rounded),
-                    label: const Text("Replay today's set"),
+                    icon: const Icon(Icons.replay_rounded, color: Colors.white),
+                    label: const Text(
+                      "Replay today's set",
+                      style: TextStyle(color: Colors.white),
+                    ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.tierColors[1],
-                      foregroundColor: AppColors.colorFF25220F,
+                      backgroundColor: Colors.transparent,
+                      shadowColor: Colors.transparent,
+                      foregroundColor: AppColors
+                          .colorFF25220F, // Change to Colors.white if the screen background is dark
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
