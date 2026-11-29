@@ -336,27 +336,27 @@ class BadgePage extends StatelessWidget {
 
                 return SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 112),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 5),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
                         'Earned Badges',
                         style: TextStyle(
-                          fontSize: 24,
+                          fontSize: 20,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      /*
-                      const SizedBox(height: 6),
+
+                      const SizedBox(height: 3),
                       const Text(
-                        'Earn badges as you protect your network, grow your threat knowledge, and practice Swipe Safety.',
+                        'Earn badges as you grow your threat knowledge.',
                         style: TextStyle(
                           color: Colors.white60,
                           fontSize: 13,
                           height: 1.4,
                         ),
-                      ),*/
+                      ),
                       const SizedBox(height: 18),
                       _ProgressCard(
                         unlocked: unlockedCount,
@@ -395,14 +395,6 @@ class BadgePage extends StatelessWidget {
                         },
                       ),
                       const SizedBox(height: 14),
-                      const Text(
-                        'Achievement progress is shared across this Firebase project because the app does not currently have individual user profiles.',
-                        style: TextStyle(
-                          color: Colors.white38,
-                          fontSize: 11,
-                          height: 1.4,
-                        ),
-                      ),
                     ],
                   ),
                 );
@@ -484,8 +476,8 @@ class _ProgressCard extends StatelessWidget {
         gradient: const LinearGradient(
           colors: [AppColors.colorFF26364B, AppColors.colorFF1C2736],
         ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.colorFF26364B),
       ),
       child: Row(
         children: [
@@ -513,12 +505,15 @@ class _ProgressCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: total == 0 ? 0 : unlocked / total,
                     minHeight: 8,
-                    backgroundColor: Colors.black26,
+                    backgroundColor: AppColors.colorFF171624.withValues(
+                      alpha: 0.9,
+                    ),
                     valueColor: const AlwaysStoppedAnimation(
                       AppColors.colorFFFFC66D,
                     ),
                   ),
                 ),
+                const SizedBox(height: 4),
               ],
             ),
           ),

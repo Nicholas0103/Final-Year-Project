@@ -7,6 +7,7 @@ class AppColors {
   static const colorFF151827 = Color(0xFF151827);
   static const colorFF151A25 = Color(0xFF151A25);
   static const colorFF153D2C = Color(0xFF153D2C);
+  static const colorFF171624 = Color(0xFF171624); //! Background Color
   static const colorFF17171C = Color(0xFF17171C);
   static const colorFF171725 = Color(0xFF171725);
   static const colorFF171A24 = Color(0xFF171A24);
@@ -14,11 +15,11 @@ class AppColors {
   static const colorFF191B24 = Color(0xFF191B24);
   static const colorFF1C2736 = Color(0xFF1C2736);
   static const colorFF1E1E1E = Color(0xFF1E1E1E);
-  static const colorFF1E1E24 = Color(0xFF1E1E24);
+  static const colorFF1E1E24 = Color(0xFF1E1E24); //TODO Old color
   static const colorFF1E1E2E = Color(0xFF1E1E2E);
   static const colorFF1E2432 = Color(0xFF1E2432);
   static const colorFF1E344B = Color(0xFF1E344B);
-  static const colorFF1F1E31 = Color(0xFF1F1E31);
+  static const colorFF1F1E31 = Color(0xFF1F1E31); //! Second Color
   static const colorFF1F1F1F = Color(0xFF1F1F1F);
   static const colorFF202033 = Color(0xFF202033);
   static const colorFF20243A = Color(0xFF20243A);
@@ -141,6 +142,8 @@ class AppColors {
   static const colorFFA47FFF = Color(0xFFA47FFF);
   static const colorFFFF5463 = Color(0xFFFF5463);
   static const colorFFFFD100 = Color(0xFFFFD100);
+  
+  
 
   static const refreshIndicatorColor = Colors.white;
   static const refreshIndicatorBackgroundColor = colorFF1E1E24;

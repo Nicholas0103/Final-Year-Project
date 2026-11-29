@@ -51,7 +51,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
   final GlobalKey _dateButtonKey = GlobalKey();
   late Stream<DatabaseEvent> _alertsStream;
 
-  static const _surfaceColor = AppColors.colorFF1E1E24;
+  static const _surfaceColor = AppColors.colorFF1F1E31;
   static const _accentColor = AppColors.refreshIndicatorColor;
   static const _borderColor = AppColors.colorFF3D3D61;
   static const _threatTypes = [
@@ -2100,13 +2100,21 @@ class _ThreatLogTile extends StatelessWidget {
       ),
       child: Container(
         decoration: BoxDecoration(
+          /*gradient: LinearGradient(
+            colors: [
+              AppColors.tierSecondaryColors[tier - 1],
+              AppColors.colorFF171624,
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),*/
           gradient: LinearGradient(
             colors: [
               AppColors.tierSecondaryColors[tier - 1],
-              AppColors.colorFF0E0E16,
+              AppColors.colorFF171624,
             ],
-            begin: const Alignment(-0.6, -1.0),
-            end: const Alignment(0.6, 1.0),
+            begin: const Alignment(-0.9, -1.0),
+            end: const Alignment(0.7, 1.0),
           ),
           borderRadius: BorderRadius.circular(25),
 

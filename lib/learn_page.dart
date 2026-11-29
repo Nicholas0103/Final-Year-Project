@@ -77,20 +77,21 @@ class _LearnPageState extends State<LearnPage> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 112),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 112),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
             'Learn digital resilience',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),/*
-          const SizedBox(height: 6),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+
+          const SizedBox(height: 3),
           const Text(
-            'Build the skills to spot scams, understand alerts, and respond safely online.',
+            'Build your skills to spot internet threats and scams.',
             style: TextStyle(color: Colors.white60, fontSize: 13, height: 1.4),
-          ),*/
-          const SizedBox(height: 10),
+          ),
+          const SizedBox(height: 18),
           _buildKnowledgeStatus(),
 
           /*Container(
@@ -176,7 +177,7 @@ class _LearnPageState extends State<LearnPage> {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.colorFF1E1E24,
+              color: AppColors.colorFF1F1E31,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
@@ -502,7 +503,7 @@ class _KnowledgeStatusCard extends StatelessWidget {
                                   ),
                                   icon: Icon(
                                     _rankIconFor(rank.number),
-                                    color: AppColors.colorFF1E1E24.withValues(
+                                    color: AppColors.colorFF1F1E31.withValues(
                                       alpha: 0.8,
                                     ),
                                     size: 28,
@@ -714,8 +715,8 @@ class _KnowledgeStatusCard extends StatelessWidget {
                           end: Alignment.bottomRight,
 
                           colors: [
-                            AppColors.colorFF1E1E24.withValues(alpha: 0.4),
-                            AppColors.colorFF1E1E24.withValues(alpha: 0.6),
+                            AppColors.colorFF1F1E31.withValues(alpha: 0.4),
+                            AppColors.colorFF1F1E31.withValues(alpha: 0.6),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(18),
@@ -2670,8 +2671,8 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
     decoration: BoxDecoration(
       gradient: LinearGradient(
         colors: [
-          AppColors.colorFF0E0E16.withValues(alpha: 0.3),
-          AppColors.colorFF0E0E16.withValues(alpha: 0.5),
+          AppColors.colorFF171624.withValues(alpha: 0.3),
+          AppColors.colorFF171624.withValues(alpha: 0.5),
         ],
       ),
       borderRadius: BorderRadius.circular(20),
@@ -4374,7 +4375,7 @@ class _ThreatLessonSectionState extends State<_ThreatLessonSection> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.colorFF1E1E24,
+                        color: AppColors.colorFF1F1E31,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.3),
@@ -4573,7 +4574,7 @@ class _LearnLesson extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: AppColors.colorFF1E1E24,
+      color: AppColors.colorFF1F1E31,
       margin: const EdgeInsets.only(bottom: 8),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),

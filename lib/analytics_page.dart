@@ -171,21 +171,21 @@ class _AnalyticsContent extends StatelessWidget {
     final peakDate = startDate?.add(Duration(days: peakIndex));
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 112),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
       physics: const AlwaysScrollableScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
             'Threat Analytics',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),/*
-          const SizedBox(height: 6),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 3),
           Text(
-            'Live overview of ${alerts.length} recorded alerts',
+            'Live overview of ${alerts.length} recorded alerts and your skills.',
             style: const TextStyle(color: Colors.white60, fontSize: 13),
-          ),*/
-          const SizedBox(height: 14),
+          ),
+          const SizedBox(height: 18),
           _ChartCard(
             title: 'Swipe Safety answers',
             subtitle: 'Correct and incorrect responses across all rounds',
@@ -391,7 +391,7 @@ class _ChartCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.colorFF1E1E24,
+        color: AppColors.colorFF1F1E31,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),
@@ -1202,7 +1202,7 @@ class _DailyChartPainter extends CustomPainter {
       peak,
       4,
       Paint()
-        ..color = AppColors.colorFF1E1E24
+        ..color = AppColors.colorFF1F1E31
         ..style = PaintingStyle.fill,
     );
 

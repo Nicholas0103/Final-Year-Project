@@ -88,7 +88,7 @@ class _SettingsPageState extends State<SettingsPage> {
           content: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.colorFF20243A,
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: color.withValues(alpha: 0.55)),
               boxShadow: [
@@ -151,7 +151,7 @@ class _SettingsPageState extends State<SettingsPage> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.colorFF1E1E24,
+              color: AppColors.colorFF1F1E31,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
@@ -206,7 +206,10 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     title: const Text(
                       'Alert notifications',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white70,
+                      ),
                     ),
                     subtitle: Text(
                       _isSaving
@@ -214,11 +217,14 @@ class _SettingsPageState extends State<SettingsPage> {
                           : notificationsEnabled == true
                           ? 'You can receive alert notifications.'
                           : 'Alert notifications are turned off.',
-                      style: const TextStyle(color: Colors.white60),
+                      style: const TextStyle(
+                        color: Colors.white60,
+                        fontSize: 12,
+                      ),
                     ),
                     value: notificationsEnabled == true,
-                    activeColor: AppColors.colorFF78D9A8,
-                    activeTrackColor: AppColors.colorFF78D9A8.withValues(
+                    activeColor: AppColors.tierColors[0],
+                    activeTrackColor: AppColors.tierColors[0].withValues(
                       alpha: 0.4,
                     ),
                     inactiveThumbColor: AppColors.colorFF9AA7FF,

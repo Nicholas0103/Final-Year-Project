@@ -24,7 +24,8 @@ class SecurityDashboardApp extends StatelessWidget {
       theme: ThemeData(
         brightness: Brightness.dark,
         primarySwatch: Colors.deepOrange,
-        scaffoldBackgroundColor: AppColors.colorFF0E0E16,
+        //scaffoldBackgroundColor: AppColors.colorFF0E0E16,
+        scaffoldBackgroundColor: AppColors.colorFF171624,
         cardColor: AppColors.colorFF1E1E1E,
       ),
       home: const DashboardScreen(),
@@ -168,7 +169,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.colorFF0E0E16,
+        backgroundColor: AppColors.colorFF171624,
         elevation: 2,
         leadingWidth: 156,
         flexibleSpace: SafeArea(
@@ -292,7 +293,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: AppColors.tierColors[0],
-                                  width: 1.5,
+                                  width: 1,
                                 ),
                               ),
                               child: Padding(
@@ -352,12 +353,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
                           child: Container(
                             decoration: BoxDecoration(
-                              color: AppColors.colorFF1E1E24.withValues(
+                              color: AppColors.colorFF1F1E31.withValues(
                                 alpha: 0.1,
                               ),
                               borderRadius: BorderRadius.circular(25),
                               border: Border.all(
-                                width: 1.5,
+                                width: 1,
                                 color: Colors.white.withValues(alpha: 0.1),
                               ),
                             ),
@@ -582,23 +583,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 final recentThreats = sortedAlerts.take(3).toList();
 
                 return Padding(
-                  padding: const EdgeInsets.all(16.0),
+                  padding: const EdgeInsets.fromLTRB(5, 0, 5, 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Nice to see you!',
+                        'Nice to see you, User.',
                         style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                        textHeightBehavior: TextHeightBehavior(
+                          applyHeightToFirstAscent: false,
+                          applyHeightToLastDescent: false,
                         ),
                       ),
-                      /*
-                      const SizedBox(height: 6),
+
+                      const SizedBox(height: 3),
                       const Text(
-                        'Your network security at a glance',
+                        'Your network security at a glance.',
                         style: TextStyle(color: Colors.white60, fontSize: 13),
-                      ),*/
+                      ),
                       const SizedBox(height: 18),
                       _buildSecurityScoreCard(
                         securityScore,
@@ -642,8 +647,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ? 'Both tasks done · +500 XP earned'
                 : status.allTasksCompleted
                 ? 'Both tasks done · bonus ready to claim'
-                : '${status.completedTaskCount}/2 complete · finish both for +500 XP';
-            const accent = AppColors.colorFF78D9C0;
+                : '${status.completedTaskCount} / 2 Completed · Finish both for +500 XP';
             final progress = status.completedTaskCount / 2;
 
             return Container(
@@ -661,12 +665,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
-                  color: accent.withValues(alpha: 0.42),
-                  width: 1.1,
+                  color: AppColors.colorFF43AA8B.withValues(alpha: 0.4),
+                  width: 1,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: accent.withValues(alpha: 0.08),
+                    color: AppColors.colorFF43AA8B.withValues(alpha: 0.08),
                     blurRadius: 22,
                     offset: const Offset(0, 9),
                   ),
@@ -681,25 +685,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              accent.withValues(alpha: 0.28),
-                              accent.withValues(alpha: 0.1),
-                            ],
+                          color: AppColors.colorFF43AA8B.withValues(
+                            alpha: 0.14,
                           ),
+
                           borderRadius: BorderRadius.circular(15),
-                          border: Border.all(
-                            color: accent.withValues(alpha: 0.35),
-                          ),
                         ),
+
                         child: Icon(
                           status.allTasksCompleted
                               ? Icons.task_alt_rounded
                               : Icons.today_rounded,
-                          color: accent,
-                          size: 24,
+                          color: AppColors.colorFF43AA8B,
+                          size: 22,
                         ),
                       ),
                       const SizedBox(width: 11),
@@ -708,20 +706,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'DAILY TASKS',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.2,
-                              ),
-                            ),
-                            SizedBox(height: 3),
-                            Text(
-                              'Complete both to earn +500 XP',
+                              'EARN 500XP',
                               style: TextStyle(
                                 color: Colors.white60,
-                                fontSize: 10,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                            SizedBox(height: 0),
+                            Text(
+                              'Daily Tasks',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.colorFF43AA8B,
                               ),
                             ),
                           ],
@@ -729,14 +728,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 6,
+                          horizontal: 11,
+                          vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: accent.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(20),
+                          color: AppColors.colorFF43AA8B.withValues(
+                            alpha: 0.12,
+                          ),
                           border: Border.all(
-                            color: accent.withValues(alpha: 0.24),
+                            color: AppColors.colorFF43AA8B.withValues(
+                              alpha: 0.3,
+                            ),
                           ),
                         ),
                         child: Row(
@@ -744,15 +747,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           children: [
                             Icon(
                               Icons.schedule_rounded,
+                              color: AppColors.colorFF43AA8B.withValues(
+                                alpha: 0.9,
+                              ),
                               size: 13,
-                              color: accent.withValues(alpha: 0.9),
                             ),
                             const SizedBox(width: 4),
                             Text(
                               timeLabel,
                               style: const TextStyle(
                                 color: Colors.white70,
-                                fontSize: 10,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -761,17 +766,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 13),
+                  const SizedBox(height: 15),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(6),
                     child: LinearProgressIndicator(
                       value: progress,
-                      minHeight: 5,
+                      minHeight: 7,
                       backgroundColor: Colors.white12,
-                      valueColor: const AlwaysStoppedAnimation<Color>(accent),
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                        AppColors.colorFF43AA8B,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 11),
+                  const SizedBox(height: 15),
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final swipeTile = _buildDailyTaskTile(
@@ -801,27 +808,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     },
                   ),
                   const SizedBox(height: 11),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          summary,
-                          style: TextStyle(
-                            color: status.bonusAwarded
-                                ? accent
-                                : Colors.white60,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
+                  Padding(
+                    padding: const EdgeInsets.only(left: 5),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            summary,
+                            style: TextStyle(
+                              color: status.bonusAwarded
+                                  ? AppColors.colorFF43AA8B
+                                  : Colors.white60,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
-                      ),
-                      if (status.allTasksCompleted && !status.bonusAwarded)
-                        TextButton(
-                          onPressed: _retryDailyBonus,
-                          child: const Text('Retry bonus'),
-                        ),
-                    ],
+                        if (status.allTasksCompleted && !status.bonusAwarded)
+                          TextButton(
+                            onPressed: _retryDailyBonus,
+                            child: const Text('Retry bonus'),
+                          ),
+                      ],
+                    ),
                   ),
+
                   if (snapshot.hasError) ...[
                     const SizedBox(height: 5),
                     Text(
@@ -871,17 +882,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
+              /*colors: [
                 Color.lerp(
-                  accent.withValues(alpha: 0.18),
-                  AppColors.colorFF171A24.withValues(alpha: 0.92),
-                  0.7,
+                  accent.withValues(alpha: 0.1),
+                  Colors.transparent,
+                  //AppColors.colorFF171A24.withValues(alpha: 0.92),
+                  0.9,
                 )!,
-                AppColors.colorFF171A24.withValues(alpha: 0.92),
-              ],//TODO
+
+                Colors.transparent,
+              ],*/
+              colors: [
+                accent.withValues(alpha: 0.2),
+                accent.withValues(alpha: 0.01),
+              ],
             ),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: accent.withValues(alpha: 0.45)),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: accent.withValues(alpha: 0.3)),
           ),
           child: Row(
             children: [
@@ -904,17 +921,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
+                      style: TextStyle(
+                        color: accent.withValues(alpha: 0.7),
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 3),
                     Text(
-                      completed ? 'Completed today' : 'Tap to continue',
+                      completed ? 'Completed today' : 'Navigate to play',
                       style: TextStyle(
-                        color: completed ? accent : Colors.white54,
+                        color: Colors.white70,
                         fontSize: 9,
                         fontWeight: FontWeight.w600,
                       ),
@@ -928,8 +944,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ? Icons.check_circle_rounded
                     : Icons.arrow_forward_ios_rounded,
                 color: completed ? accent : Colors.white54,
-                size: completed ? 22 : 15,
+                size: completed ? 20 : 12,
               ),
+              const SizedBox(width: 5),
             ],
           ),
         ),
@@ -967,13 +984,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: score >= 80
-            ? AppColors.tierSecondaryColors[0]
-            : score >= 50
-            ? AppColors.tierSecondaryColors[1]
-            : AppColors.tierSecondaryColors[2],
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            (score >= 80
+                    ? AppColors.tierSecondaryColors[0]
+                    : score >= 50
+                    ? AppColors.tierSecondaryColors[1]
+                    : AppColors.tierSecondaryColors[2])
+                .withValues(alpha: 0.8),
+            AppColors.colorFF171624.withValues(alpha: 0.2),
+          ],
+        ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: scoreColor.withValues(alpha: 0.75), width: 2),
+        border: Border.all(color: scoreColor.withValues(alpha: 0.75), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1054,6 +1079,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             'Alerts captured',
             "$total",
             AppColors.colorFFFFC66D,
+            Icons.warning_amber_rounded,
           ),
         ),
         const SizedBox(width: 12),
@@ -1062,19 +1088,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
             'IPS blocked',
             "$blocked",
             AppColors.colorFF78D9A8,
+            Icons.shield_outlined,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildMetricTile(String title, String count, Color color) {
+  Widget _buildMetricTile(
+    String title,
+    String count,
+    Color color,
+    IconData icon,
+  ) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.09),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.38)),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) => FittedBox(
@@ -1082,33 +1114,49 @@ class _DashboardScreenState extends State<DashboardScreen> {
           alignment: Alignment.topLeft,
           child: SizedBox(
             width: constraints.maxWidth,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Stack(
+              clipBehavior: Clip.hardEdge,
               children: [
-                SizedBox(
-                  height: 20,
-                  child: Align(
-                    alignment: Alignment.topLeft,
-                    child: Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: color.withValues(alpha: 0.9),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
+                Positioned(
+                  top: -5,
+                  right: -20,
+                  child: IgnorePointer(
+                    child: Icon(
+                      icon,
+                      size: 80,
+                      color: Colors.white.withValues(alpha: 0.07),
                     ),
                   ),
                 ),
-                Text(
-                  count,
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 20,
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      count,
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -1343,14 +1391,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF20352F), AppColors.colorFF1E1E2E],
+          colors: [
+            AppColors.colorFFA47FFF.withValues(alpha: 0.1),
+            AppColors.colorFFA47FFF.withValues(alpha: 0.0),
+          ],
         ),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: AppColors.colorFF78D9C0.withValues(alpha: 0.36),
+          color: AppColors.colorFFA47FFF.withValues(alpha: 0.4),
         ),
       ),
       child: Column(
@@ -1362,12 +1413,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.colorFF78D9C0.withValues(alpha: 0.14),
-                  shape: BoxShape.circle,
+                  color: AppColors.colorFFA47FFF.withValues(alpha: 0.14),
+
+                  borderRadius: BorderRadius.circular(15),
                 ),
                 child: const Icon(
                   Icons.shield_rounded,
-                  color: AppColors.colorFF78D9C0,
+                  color: AppColors.colorFFA47FFF,
                   size: 22,
                 ),
               ),
@@ -1380,37 +1432,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       'LATEST ACTIVITY',
                       style: TextStyle(
                         color: Colors.white60,
-                        fontSize: 10,
+                        fontSize: 9,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.3,
                       ),
                     ),
-                    SizedBox(height: 2),
                     Text(
                       'Recent threats',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 16,
                         fontWeight: FontWeight.w700,
+                        color: AppColors.colorFFA47FFF,
                       ),
                     ),
                   ],
                 ),
               ),
               Material(
-                color: AppColors.colorFF78D9C0.withValues(alpha: 0.12),
+                color: AppColors.colorFFA47FFF.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(18),
                 child: InkWell(
                   onTap: () => _onBottomNavTapped(1),
                   borderRadius: BorderRadius.circular(18),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 11,
+                      horizontal: 13,
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(20),
+                      color: AppColors.colorFFA47FFF.withValues(alpha: 0.01),
                       border: Border.all(
-                        color: AppColors.colorFF78D9C0.withValues(alpha: 0.3),
+                        color: AppColors.colorFFA47FFF.withValues(alpha: 0.4),
                       ),
                     ),
                     child: const Row(
@@ -1419,16 +1472,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         Text(
                           'View logs',
                           style: TextStyle(
-                            color: AppColors.colorFF9BE1D0,
+                            color: Colors.white70,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         SizedBox(width: 4),
                         Icon(
-                          Icons.arrow_forward_rounded,
-                          color: AppColors.colorFF9BE1D0,
-                          size: 15,
+                          Icons.arrow_forward_ios_rounded,
+                          color: AppColors.colorFFA47FFF,
+                          size: 10,
                         ),
                       ],
                     ),
@@ -1437,14 +1490,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 18),
           if (alerts.isEmpty)
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.035),
-                borderRadius: BorderRadius.circular(20),
+                color: AppColors.colorFF171624.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(15),
               ),
               child: const Row(
                 children: [
@@ -1493,37 +1546,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       'alert_type',
       'message',
     ], fallback: 'Threat detected');
-    final isBlocked = _isBlocked(alert);
-    final statusColor = isBlocked
-        ? AppColors.colorFF78D9A8
-        : AppColors.colorFFFFC66D;
-    Widget badge(String label, Color color, IconData icon) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: color),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: 9,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
 
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.only(bottom: isLast ? 0 : 9),
+      margin: EdgeInsets.only(bottom: isLast ? 0 : 12),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
       /*decoration: BoxDecoration(
         color: AppColors.colorFF171A24.withValues(alpha: 0.88),
@@ -1535,15 +1561,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            AppColors.tierSecondaryColors[tier - 1],
-            AppColors.tierSecondaryColors[tier - 1].withValues(alpha: 0.4),
+            //AppColors.tierSecondaryColors[tier - 1].withValues(alpha: 0.7),
+            //AppColors.tierSecondaryColors[tier - 1].withValues(alpha: 0.0),
+            AppColors.colorFFDFDFDF.withValues(alpha: 0.1),
+            AppColors.colorFFDFDFDF.withValues(alpha: 0.05),
           ],
         ),
 
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: AppColors.tierColors[tier - 1].withValues(alpha: 0.6),
-          width: 1.5,
+          color: AppColors.colorFFDFDFDF.withValues(alpha: 0.4),
+          width: 1,
         ),
       ),
       child: Row(
@@ -1576,20 +1604,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              badge('Tier $tier', tierColor, Icons.bolt_rounded),
+              /*badge('Tier $tier', tierColor, Icons.bolt_rounded),*/
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.colorFF1E1E2E,
+                  //color: AppColors.colorFF171624.withValues(alpha: 0.5),
+                  color: Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: AppColors.tierColors[tier - 1].withValues(
                       alpha: 0.6,
                     ),
-                    width: 1.5,
+                    width: 1,
                   ),
                 ),
                 child: Text(
