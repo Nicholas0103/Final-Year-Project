@@ -142,8 +142,16 @@ class _SettingsPageState extends State<SettingsPage> {
     final notificationsEnabled = _notificationsEnabled;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings'),
-        backgroundColor: AppColors.colorFF1F1F1F,
+        leading: IconButton(
+          tooltip: 'Back',
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(Icons.chevron_left_rounded, size: 25),
+        ),
+        title: const Text(
+          'Settings',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+        backgroundColor: AppColors.colorFF1F1E31,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

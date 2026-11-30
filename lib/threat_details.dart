@@ -995,7 +995,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 15),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -1023,11 +1023,11 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                           color: AppColors.colorFF78D9A8,
                           size: 15,
                         ),
-                        const SizedBox(width: 6),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 210),
+                        const SizedBox(width: 10),
+                        Expanded(
                           child: Text(
                             action,
+                            textAlign: TextAlign.justify,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 12,
@@ -1035,23 +1035,42 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                             ),
                           ),
                         ),
+                        const SizedBox(width: 5),
                       ],
                     ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 10),
-          const AppTooltip(
-            message:
-                'Blocking can interrupt legitimate connections. Confirm the source is unwanted first.',
-            child: Text(
-              'Only block a source when you understand the impact and are confident it is unwanted.',
-              style: TextStyle(
-                color: Colors.white54,
-                fontSize: 11,
-                height: 1.4,
-              ),
+          const SizedBox(height: 15),
+          Container(
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+            ),
+            child: const Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.info_outline_rounded,
+                  color: Colors.white54,
+                  size: 18,
+                ),
+                SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    'Only block a source when you understand the impact and are confident it is unwanted.',
+                    textAlign: TextAlign.justify,
+                    style: TextStyle(
+                      color: Colors.white60,
+                      fontSize: 11,
+                      height: 1.45,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -1568,7 +1587,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
             child: Text(
               _eduData.categoryTitle,
               style: const TextStyle(
-                color: AppColors.colorFF9CE5D2,
+                color: Colors.white,
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
               ),
@@ -1579,6 +1598,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
             message: 'Explanation: ${_eduData.overview}',
             child: Text(
               _eduData.overview,
+              textAlign: TextAlign.justify,
               style: const TextStyle(
                 color: Colors.white70,
                 fontSize: 13,
@@ -1618,7 +1638,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
               const SizedBox(width: 28),
               const Icon(
                 Icons.arrow_circle_down_rounded,
-                color: AppColors.colorFF78D9C0,
+                color: AppColors.colorFF8AEFFF,
                 size: 18,
               ),
               const SizedBox(width: 5),
@@ -1629,7 +1649,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                 child: Text(
                   _currentText('protocol', widget.protocol).toUpperCase(),
                   style: const TextStyle(
-                    color: AppColors.colorFF9CE5D2,
+                    color: AppColors.colorFF8AEFFF,
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.8,
@@ -1969,8 +1989,8 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
               _currentQuestion.question,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
                 height: 1.4,
               ),
             ),
@@ -1979,6 +1999,11 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
           ...List.generate(
             _currentQuestion.options.length,
             (index) => _buildQuizOption(index),
+          ),
+          Divider(
+            color: Colors.white.withOpacity(0.2),
+            thickness: 1.5,
+            height: 30,
           ),
           if (_hasAnswered) ...[
             const SizedBox(height: 8),
@@ -2173,6 +2198,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                     message: 'Tap to choose this answer.',
                     child: Text(
                       _currentQuestion.options[index],
+                      textAlign: TextAlign.justify,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 12,
@@ -2181,6 +2207,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                     ),
                   ),
                 ),
+                SizedBox(width: 10),
                 if (_hasAnswered && isCorrect)
                   const Icon(
                     Icons.check_circle_rounded,

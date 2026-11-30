@@ -230,7 +230,7 @@ class _AnalyticsContent extends StatelessWidget {
                           child: LinearProgressIndicator(
                             value: alerts.isEmpty ? 0 : count / alerts.length,
                             minHeight: 13,
-                            backgroundColor: AppColors.colorFF34343A,
+                            backgroundColor: AppColors.colorFF171624,
                             color: AppColors.tierColors[index],
                           ),
                         ),
@@ -637,7 +637,7 @@ class _OutcomeRow extends StatelessWidget {
             child: LinearProgressIndicator(
               value: ratio,
               minHeight: 12,
-              backgroundColor: AppColors.colorFF34343A,
+              backgroundColor: AppColors.colorFF171624,
               color: color,
             ),
           ),

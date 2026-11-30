@@ -8,7 +8,7 @@ import 'app_tooltip.dart';
 import 'package:flutter_modern_animated_loader/flutter_animated_loader.dart';
 import 'alert_date_utils.dart';
 
-enum _LogDateMode { all, month, day }
+enum _LogDateMode { month, day }
 
 class _LogDateSelection {
   const _LogDateSelection(this.mode, this.date);
@@ -41,7 +41,7 @@ class ThreatLogsPage extends StatefulWidget {
 }
 
 class _ThreatLogsPageState extends State<ThreatLogsPage> {
-  _LogDateMode _dateMode = _LogDateMode.all;
+  _LogDateMode _dateMode = _LogDateMode.month;
   DateTime _selectedDate = _dateOnly(DateTime.now());
   Set<int> _selectedTiers = {1, 2, 3};
   Set<String> _selectedTypes = {};
@@ -55,12 +55,12 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
   static const _accentColor = AppColors.refreshIndicatorColor;
   static const _borderColor = AppColors.colorFF3D3D61;
   static const _threatTypes = [
-    'Device scanning',
-    'Port scanning',
-    'Phishing scam link',
-    'Text-based scam',
-    'DoS attack',
-    'Password guessing attack',
+    'Device Scanning',
+    'Port Scanning',
+    'Phishing Scam Link',
+    'Text-based Scam',
+    'DoS Attack',
+    'Password Guessing Attack',
     'Others',
   ];
 
@@ -91,7 +91,6 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
       _selectedDate.year == today.year && _selectedDate.month == today.month;
 
   void _movePeriod(int amount) {
-    if (_dateMode == _LogDateMode.all) return;
     final date = _selectedDate;
     final nextMonth = DateTime(date.year, date.month + amount, 1);
     final today = _dateOnly(DateTime.now());
@@ -103,9 +102,8 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     _selectionRevision.value++;
   }
 
-  String _periodLabel() => _dateMode == _LogDateMode.all
-      ? 'All dates'
-      : '${_monthName(_selectedDate.month)} ${_selectedDate.year}';
+  String _periodLabel() =>
+      '${_monthName(_selectedDate.month)} ${_selectedDate.year}';
 
   DateTime _monthAtIndex(int index) =>
       DateTime(1970 + index ~/ 12, index % 12 + 1);
@@ -151,16 +149,14 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
               decoration: BoxDecoration(
                 color: _surfaceColor,
                 borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                border: Border.all(color: AppColors.colorFF3D3D61),
               ),
               child: Row(
                 children: [
                   _periodArrow(
                     tooltip: 'Previous month',
                     icon: Icons.chevron_left_rounded,
-                    enabled:
-                        _dateMode != _LogDateMode.all &&
-                        _monthIndex(_selectedDate) > 0,
+                    enabled: _monthIndex(_selectedDate) > 0,
                     onPressed: () => _movePeriod(-1),
                   ),
                   Expanded(
@@ -179,9 +175,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                   _periodArrow(
                     tooltip: 'Next month',
                     icon: Icons.chevron_right_rounded,
-                    enabled:
-                        _dateMode != _LogDateMode.all &&
-                        !_isCurrentMonth(today),
+                    enabled: !_isCurrentMonth(today),
                     onPressed: () => _movePeriod(1),
                   ),
                 ],
@@ -211,9 +205,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
       child: Material(
         key: key,
         color: _surfaceColor,
-        shape: CircleBorder(
-          side: BorderSide(color: _accentColor.withValues(alpha: 0.18)),
-        ),
+        shape: CircleBorder(side: BorderSide(color: AppColors.colorFF3D3D61)),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onPressed,
@@ -266,9 +258,9 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
           .clamp(180.0, isTablet ? 520.0 : 360.0)
           .toDouble(),
       decoration: BoxDecoration(
-        color: AppColors.colorFF20243A,
+        color: AppColors.colorFF1F1E31,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: _accentColor.withValues(alpha: 0.2)),
+        border: Border.all(color: AppColors.colorFF3D3D61),
         boxShadow: const [
           BoxShadow(
             color: AppColors.color66000000,
@@ -319,52 +311,24 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                         onChanged: (value) => setMenuState(() => mode = value),
                       ),
                       const SizedBox(height: 12),
-                      if (mode == _LogDateMode.all)
-                        Container(
-                          height: 178,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: AppColors.colorFF151827,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.08),
-                            ),
-                          ),
-                          child: const Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.calendar_view_month_rounded,
-                                color: AppColors.colorFF9BE1D0,
-                                size: 28,
-                              ),
-                              SizedBox(height: 8),
-                              Text(
-                                'Showing alerts from all dates',
-                                style: TextStyle(color: Colors.white70),
-                              ),
-                            ],
-                          ),
-                        )
-                      else
-                        SizedBox(
-                          height: mode == _LogDateMode.day ? 280 : 178,
-                          child: _DateWheelPicker(
-                            key: ValueKey(mode),
-                            date: date,
-                            mode: mode,
-                            maxDate: now,
-                            onChanged: (value) =>
-                                setMenuState(() => date = value),
-                          ),
+                      SizedBox(
+                        height: mode == _LogDateMode.day ? 280 : 178,
+                        child: _DateWheelPicker(
+                          key: ValueKey(mode),
+                          date: date,
+                          mode: mode,
+                          maxDate: now,
+                          onChanged: (value) =>
+                              setMenuState(() => date = value),
                         ),
+                      ),
                       const SizedBox(height: 12),
                       _dialogActions(
                         isDateMode: true,
-                        onReset: () => setMenuState(() {
-                          mode = _LogDateMode.day;
-                          date = now;
-                        }),
+                        onReset: () => Navigator.pop(
+                          menuContext,
+                          _LogDateSelection(_LogDateMode.month, now),
+                        ),
                         onCancel: () => Navigator.pop(menuContext),
                         onApply: () => Navigator.pop(
                           menuContext,
@@ -422,7 +386,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
       height: 42,
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AppColors.colorFF151827,
+        color: AppColors.colorFF171624,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
@@ -442,11 +406,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    switch (option) {
-                      _LogDateMode.all => 'All',
-                      _LogDateMode.month => 'Month',
-                      _LogDateMode.day => 'Day',
-                    },
+                    option == _LogDateMode.month ? 'Month' : 'Day',
                     style: TextStyle(
                       color: mode == option ? Colors.white : Colors.white70,
                       fontWeight: FontWeight.w700,
@@ -558,10 +518,10 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
         ),
         const SizedBox(width: 10),
         AppTooltip(
-          message: isDateMode ? 'Today' : 'Reset',
+          message: isDateMode ? 'Reset to current month' : 'Reset filters',
           child: action(
             label: '',
-            icon: isDateMode ? Icons.today_rounded : Icons.restart_alt_rounded,
+            icon: Icons.restart_alt_rounded,
             onPressed: onReset,
             foreground: AppColors.colorFF9BE1D0,
             background: AppColors.colorFF203A37,
@@ -610,7 +570,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
             builder: (menuContext, setMenuState) => _popoverCard(
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(context).height * 0.72,
+                  maxHeight: MediaQuery.sizeOf(context).height * 0.45,
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(14),
@@ -691,37 +651,27 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                                 ],
                               ),
                               const SizedBox(height: 6),
-                              Wrap(
-                                spacing: 8,
+                              Row(
                                 children: [
-                                  for (final status in [true, false])
-                                    FilterChip(
-                                      label: Text(
-                                        status ? 'Blocked' : 'Unblocked',
+                                  for (final status in [true, false]) ...[
+                                    if (!status) const SizedBox(width: 8),
+                                    Expanded(
+                                      child: _LogFilterChoiceButton(
+                                        label: status ? 'Blocked' : 'Unblocked',
+                                        selected: blockedStates.contains(
+                                          status,
+                                        ),
+                                        color: status
+                                            ? AppColors.tierColors[0]
+                                            : AppColors.tierColors[2],
+                                        onTap: () => setMenuState(() {
+                                          if (!blockedStates.add(status)) {
+                                            blockedStates.remove(status);
+                                          }
+                                        }),
                                       ),
-                                      selected: blockedStates.contains(status),
-                                      showCheckmark: false,
-                                      backgroundColor: Colors.transparent,
-                                      selectedColor: AppColors.colorFF78D9A8
-                                          .withValues(alpha: 0.14),
-                                      side: BorderSide(
-                                        color: blockedStates.contains(status)
-                                            ? AppColors.colorFF78D9A8
-                                            : Colors.white24,
-                                      ),
-                                      labelStyle: TextStyle(
-                                        color: blockedStates.contains(status)
-                                            ? AppColors.colorFF78D9A8
-                                            : Colors.white70,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                      onSelected: (_) => setMenuState(() {
-                                        if (!blockedStates.add(status)) {
-                                          blockedStates.remove(status);
-                                        }
-                                      }),
                                     ),
+                                  ],
                                 ],
                               ),
                               const SizedBox(height: 14),
@@ -751,65 +701,17 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                               for (final type in availableTypes)
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 10),
-                                  child: Material(
-                                    color: Colors.transparent,
-                                    child: InkWell(
+                                  child: SizedBox(
+                                    width: double.infinity,
+                                    child: _LogFilterChoiceButton(
+                                      label: type,
+                                      selected: types.contains(type),
+                                      color: _accentColor,
                                       onTap: () => setMenuState(() {
                                         if (!types.add(type)) {
                                           types.remove(type);
                                         }
                                       }),
-                                      borderRadius: BorderRadius.circular(25),
-                                      splashColor: _accentColor.withValues(
-                                        alpha: 0.15,
-                                      ),
-                                      highlightColor: Colors.white.withValues(
-                                        alpha: 0.05,
-                                      ),
-                                      child: Ink(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 8,
-                                          horizontal: 12,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: types.contains(type)
-                                              ? _accentColor.withValues(
-                                                  alpha: 0.22,
-                                                )
-                                              : Colors.transparent,
-                                          borderRadius: BorderRadius.circular(
-                                            25,
-                                          ),
-                                          border: Border.all(
-                                            width: 1.5,
-                                            color: types.contains(type)
-                                                ? _accentColor.withValues(
-                                                    alpha: 0.6,
-                                                  )
-                                                : Colors.white.withValues(
-                                                    alpha: 0.22,
-                                                  ),
-                                          ),
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.only(
-                                            left: 8,
-                                          ),
-                                          child: Text(
-                                            type,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            textAlign: TextAlign.start,
-                                            style: TextStyle(
-                                              color: types.contains(type)
-                                                  ? Colors.white
-                                                  : Colors.white70,
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
                                     ),
                                   ),
                                 ),
@@ -823,8 +725,6 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                           tiers = {1, 2, 3};
                           types.clear();
                           blockedStates.clear();
-                          dateMode = _LogDateMode.all;
-                          date = _dateOnly(DateTime.now());
                         }),
                         onCancel: () => Navigator.pop(menuContext),
                         onApply: () => Navigator.pop(
@@ -1222,8 +1122,6 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                               tiers = {1, 2, 3};
                               types.clear();
                               blockedStates.clear();
-                              dateMode = _LogDateMode.all;
-                              date = _dateOnly(DateTime.now());
                             }),
                             child: const Text('Reset'),
                           ),
@@ -1272,7 +1170,6 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
   }
 
   bool _matchesDate(DateTime? date) {
-    if (_dateMode == _LogDateMode.all) return true;
     if (date == null) return false;
     final alertDate = _dateOnly(date);
     if (_dateMode == _LogDateMode.day) {
@@ -1545,6 +1442,44 @@ class _TierFilterButton extends StatelessWidget {
   }
 }
 
+class _LogFilterChoiceButton extends StatelessWidget {
+  const _LogFilterChoiceButton({
+    required this.label,
+    required this.selected,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton(
+    onPressed: onTap,
+    style: OutlinedButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
+      foregroundColor: selected ? color : Colors.white70,
+      backgroundColor: selected ? color.withValues(alpha: 0.14) : null,
+      side: BorderSide(color: selected ? color : Colors.white24, width: 1.5),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      minimumSize: Size.zero,
+    ),
+    child: SizedBox(
+      width: double.infinity,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+        ),
+      ),
+    ),
+  );
+}
+
 class _DateWheelPicker extends StatefulWidget {
   const _DateWheelPicker({
     super.key,
@@ -1691,9 +1626,9 @@ class _DateWheelPickerState extends State<_DateWheelPicker> {
     final daysInMonth = DateTime(_date.year, _date.month + 1, 0).day;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10), //TODO
       decoration: BoxDecoration(
-        color: AppColors.colorFF1E1E2E,
+        color: AppColors.colorFF171624,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: AppColors.colorFF3D3D61),
       ),
@@ -1837,16 +1772,17 @@ class _DateWheelPickerState extends State<_DateWheelPicker> {
     return Expanded(
       child: Column(
         children: [
+          const SizedBox(height: 5),
           Text(
             label,
             style: const TextStyle(
-              color: Colors.white54,
+              color: Colors.white70,
               fontSize: 10,
               fontWeight: FontWeight.w800,
               letterSpacing: 1,
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 15),
           Expanded(
             child: Stack(
               alignment: Alignment.center,
@@ -1904,7 +1840,7 @@ class _DateWheelPickerState extends State<_DateWheelPicker> {
     if (widget.mode == _LogDateMode.day) return _buildDayCalendar();
 
     final wheels = <Widget>[];
-    wheels
+    wheels //TODO
       ..add(
         _wheel(
           label: 'MONTH',
@@ -1927,9 +1863,17 @@ class _DateWheelPickerState extends State<_DateWheelPicker> {
         ),
       );
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: wheels,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+      decoration: BoxDecoration(
+        color: AppColors.colorFF171624,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.colorFF3D3D61),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: wheels,
+      ),
     );
   }
 

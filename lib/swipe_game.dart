@@ -491,7 +491,10 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                   _buildHeader(),
                   const SizedBox(height: 12),
                   if (isComplete)
-                    _buildCompletion()
+                    SizedBox(
+                      height: screenSize.height * 0.7,
+                      child: Center(child: _buildCompletion()),
+                    )
                   else ...[
                     _buildProgress(),
                     const SizedBox(height: 12),
@@ -1628,7 +1631,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                     fontSize: 13,
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 60),
                 Row(
                   children: [
                     _resultCount(
@@ -1679,7 +1682,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                     valueColor: AlwaysStoppedAnimation<Color>(_safeColor),
                   ),
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 60),
                 Container(
                   width: double.infinity,
                   decoration: BoxDecoration(

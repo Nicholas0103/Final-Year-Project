@@ -159,7 +159,7 @@ class QuizBank {
     // 1. Text Scam & Social Engineering (Tier 2) - 10 Questions
     // ------------------------------------------------------------------
     "Text-Based Scam Detected": ThreatEducationData(
-      categoryTitle: "⚠️ Social Engineering & Phishing Threat",
+      categoryTitle: "Social Engineering & Phishing Threat",
       overview:
           "High-risk keywords or unauthorized links detected in incoming payload. These attacks manipulate urgency to trick users into revealing credentials.",
       questions: [
@@ -289,7 +289,7 @@ class QuizBank {
     // 2. Reconnaissance & Scanning (Tier 1) - 10 Questions
     // ------------------------------------------------------------------
     "Reconnaissance Scan": ThreatEducationData(
-      categoryTitle: "🔍 Reconnaissance & Port Scan Threat",
+      categoryTitle: "Reconnaissance & Port Scan Threat",
       overview:
           "External host attempting to probe open network ports. This reconnaissance phase precedes targeted system exploitation.",
       questions: [
@@ -412,7 +412,7 @@ class QuizBank {
     // 3. DoS & Flooding Attack (Tier 3) - 10 Questions
     // ------------------------------------------------------------------
     "Critical Attack (SYN Flood)": ThreatEducationData(
-      categoryTitle: "🚨 Denial of Service (DoS / SYN Flood)",
+      categoryTitle: "Denial of Service (DoS / SYN Flood)",
       overview:
           "Burst of high-frequency TCP SYN packets detected. The attack exhausts system connection queues, preventing legitimate traffic.",
       questions: [
@@ -538,7 +538,7 @@ class QuizBank {
 
   static ThreatEducationData getFallbackData() {
     return ThreatEducationData(
-      categoryTitle: "🛡️ General Cyber Threat Advisory",
+      categoryTitle: "General Cyber Threat Advisory",
       overview:
           "An unexpected network event was recorded. Maintain active security configurations and verify incoming network traffic.",
       questions: [
