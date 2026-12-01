@@ -1,6 +1,6 @@
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
-import 'app_colors.dart';
+import '../System/app_colors.dart';
 
 class BadgePage extends StatelessWidget {
   const BadgePage({super.key});

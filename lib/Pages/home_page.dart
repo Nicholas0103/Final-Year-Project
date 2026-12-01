@@ -5,13 +5,13 @@ import 'learn_page.dart';
 import 'analytics_page.dart';
 import 'threat_logs.dart';
 import 'dart:ui';
-import 'app_colors.dart';
-import 'alert_date_utils.dart';
+import '../System/app_colors.dart';
+import '../System/alert_date_utils.dart';
 import 'badge_page.dart';
-import 'settings_page.dart';
-import 'daily_task_progress.dart';
-import 'experience_progress.dart';
-import 'app_tooltip.dart';
+import '../Subpages/settings_page.dart';
+import '../System/daily_task_progress.dart';
+import '../System/experience_progress.dart';
+import '../System/app_tooltip.dart';
 
 class SecurityDashboardApp extends StatelessWidget {
   const SecurityDashboardApp({super.key});

@@ -3,9 +3,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fyp_testing/badge_progress.dart';
-import 'package:fyp_testing/learn_page.dart';
-import 'package:fyp_testing/threat_questions.dart';
+import 'package:fyp_testing/System/badge_progress.dart';
+import 'package:fyp_testing/Pages/learn_page.dart';
+import 'package:fyp_testing/System/threat_questions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

@@ -4,15 +4,15 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'app_colors.dart';
-import 'app_tooltip.dart';
-import 'badge_progress.dart';
-import 'daily_task_progress.dart';
-import 'experience_progress.dart';
-import 'knowledge_progress.dart';
-import 'swipe_game.dart';
-import 'threat_library.dart';
-import 'threat_questions.dart';
+import '../System/app_colors.dart';
+import '../System/app_tooltip.dart';
+import '../System/badge_progress.dart';
+import '../System/daily_task_progress.dart';
+import '../System/experience_progress.dart';
+import '../System/knowledge_progress.dart';
+import '../Subpages/swipe_game.dart';
+import '../Subpages/threat_library.dart';
+import '../System/threat_questions.dart';
 
 class LearnPage extends StatefulWidget {
   const LearnPage({super.key});
@@ -158,7 +158,7 @@ class _LearnPageState extends State<LearnPage> {
             title: 'Respond without panic',
             subtitle: 'Pause, verify, protect, and report',
             content:
-                'Pause before replying or clicking. Verify claims through a known official channel. If you shared a password, change it from the official site and enable multi-factor authentication. Tell a trusted adult, school contact, or service provider, and report the message using the platform’s reporting tools.',
+                'Pause before replying or clicking. Verify claims through a known official channel. If you shared a password, change it from the official site and enable multi-factor authentication. Tell a trusted adult, school contact, or service provider, and report the message using the platform\'s reporting tools.',
           ),
           _LearnLesson(
             icon: Icons.science_rounded,
@@ -166,7 +166,7 @@ class _LearnPageState extends State<LearnPage> {
             title: 'Learn safely in the lab',
             subtitle: 'Practice detection and prevention responsibly',
             content:
-                'Use only the project’s authorized test environment and sample traffic. Review how Snort rules detect events and how the dashboard communicates them. Never scan, flood, or test systems, networks, or accounts unless you have explicit permission.',
+                'Use only the project\'s authorized test environment and sample traffic. Review how Snort rules detect events and how the dashboard communicates them. Never scan, flood, or test systems, networks, or accounts unless you have explicit permission.',
           ),
           const SizedBox(height: 18),
           const _LearnSectionTitle(title: 'Quick practice'),
@@ -2364,9 +2364,9 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
         )
         .toList();
     if (tiers[0] != 1 || tiers[1] != 2 || tiers[2] != 3) return false;
-    final answers = answersValue
-        .map<int?>((value) => value == null ? null : value as int)
-        .toList();
+        final answers = answersValue
+            .map<int?>((value) => value == null ? null : value as int)
+            .toList();
     for (var index = 0; index < currentValue; index++) {
       if (answers[index] == null) return false;
     }

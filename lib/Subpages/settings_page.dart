@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'app_colors.dart';
+import '../System/app_colors.dart';
 
-import 'notification_preferences.dart';
+import '../System/notification_preferences.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -71,7 +71,7 @@ class _SettingsPageState extends State<SettingsPage> {
         : 'Could not update notifications';
     final message = success
         ? enabled == true
-              ? 'You’ll receive alert notifications on this device.'
+              ? 'You\'ll receive alert notifications on this device.'
               : 'Alert notifications are turned off on this device.'
         : error.toString();
 

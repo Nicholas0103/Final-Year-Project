@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart';
+import 'System/firebase_options.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'home_page.dart';
-import 'notification_preferences.dart';
+import 'Pages/home_page.dart';
+import 'System/notification_preferences.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

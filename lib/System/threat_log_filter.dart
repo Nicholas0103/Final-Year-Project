@@ -16,6 +16,16 @@ String classifyThreatLogType(Map<String, dynamic> alert) {
   return 'Others';
 }
 
+bool matchesThreatLogTypeFilter(
+  Map<String, dynamic> alert,
+  Set<String> selectedTypes,
+) {
+  if (selectedTypes.isEmpty) return true;
+
+  final threatType = classifyThreatLogType(alert).toLowerCase();
+  return selectedTypes.any((selectedType) => selectedType.toLowerCase() == threatType);
+}
+
 String? _threatCategory(String threat) {
   final normalized = threat
       .toLowerCase()
@@ -25,25 +35,25 @@ String? _threatCategory(String threat) {
   if (normalized == 'port scan recon' || normalized == 'dos brute force') {
     return null;
   }
-  if (normalized.contains('device scan')) return 'Device scanning';
-  if (normalized.contains('port scan')) return 'Port scanning';
+  if (normalized.contains('device scan')) return 'Device Scanning';
+  if (normalized.contains('port scan')) return 'Port Scanning';
   if (normalized.contains('text based scam') ||
       normalized.contains('text scam') ||
       normalized.contains('sms scam')) {
-    return 'Text-based scam';
+    return 'Text-Based Scam';
   }
   if (normalized == 'dos' ||
       normalized.contains('dos attack') ||
       normalized.contains('denial of service') ||
       normalized.contains('syn flood')) {
-    return 'DoS attack';
+    return 'DoS Attack';
   }
   if (normalized.contains('password guess') ||
       normalized.contains('brute force')) {
-    return 'Password guessing attack';
+    return 'Password Guessing Attack';
   }
   if (normalized.contains('phishing') || normalized.contains('scam link')) {
-    return 'Phishing scam link';
+    return 'Phishing Scam Link';
   }
   return null;
 }

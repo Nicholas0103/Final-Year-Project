@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fyp_testing/app_colors.dart';
-import 'package:fyp_testing/learn_page.dart';
+import 'package:fyp_testing/System/app_colors.dart';
+import 'package:fyp_testing/Pages/learn_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

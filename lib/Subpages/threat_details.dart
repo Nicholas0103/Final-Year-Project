@@ -5,13 +5,13 @@ import 'dart:math' as math;
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 
-import 'app_colors.dart';
-import 'app_tooltip.dart';
-import 'badge_progress.dart';
-import 'experience_progress.dart';
-import 'knowledge_progress.dart';
-import 'threat_questions.dart';
-import 'alert_date_utils.dart';
+import '../System/app_colors.dart';
+import '../System/app_tooltip.dart';
+import '../System/badge_progress.dart';
+import '../System/experience_progress.dart';
+import '../System/knowledge_progress.dart';
+import '../System/threat_questions.dart';
+import '../System/alert_date_utils.dart';
 
 class BlockUnblockButton extends StatefulWidget {
   final String alertKey;

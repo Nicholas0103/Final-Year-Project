@@ -25,9 +25,22 @@ class ThreatEducationData {
     required this.questions,
   });
 
-  QuizQuestion getRandomQuestion() {
-    final random = Random();
-    return questions[random.nextInt(questions.length)];
+  QuizQuestion getRandomQuestion([Random? random]) {
+    final generator = random ?? Random();
+    final question = questions[generator.nextInt(questions.length)];
+    final optionOrder = List.generate(question.options.length, (index) => index)
+      ..shuffle(generator);
+    final correctIndex = optionOrder.indexOf(question.correctIndex);
+    if (correctIndex < 0) {
+      throw StateError('A quiz question must have a valid correct answer.');
+    }
+
+    return QuizQuestion(
+      question: question.question,
+      options: optionOrder.map((index) => question.options[index]).toList(),
+      correctIndex: correctIndex,
+      explanation: question.explanation,
+    );
   }
 }
 
@@ -45,7 +58,7 @@ class ThreatGuidance {
   static const _deviceScanning = ThreatGuidance(
     title: 'Device scanning',
     explanation:
-        'The alert detected activity looking for devices that respond on the network. This can help someone map what is connected, but a scan by itself does not mean your device was accessed or infected.',
+        'The alert detected activity looking for devices that respond on the network. This can help someone map what is connected, so treat it as an early heads-up rather than proof of a breach.',
     recommendedActions: [
       'Keep device and router software updated',
       'Turn off sharing on public Wi-Fi',
@@ -56,32 +69,32 @@ class ThreatGuidance {
   static const _portScanning = ThreatGuidance(
     title: 'Port scanning',
     explanation:
-        'The alert detected checks for open network ports, which can reveal services running on a device. A scan is usually reconnaissance: it looks for possible entry points, but does not prove that one was used.',
+        'The alert detected checks for open network ports, which can reveal services running on a device. It is usually early reconnaissance which is worth checking, even if no entry happened yet.',
     recommendedActions: [
-      'Close services you do not use',
+      'Turn off services you do not use',
       'Keep apps and devices updated',
-      'Ask the network administrator to review unknown scans',
+      'Ask the network admin to review unknown scans',
     ],
   );
 
   static const _phishing = ThreatGuidance(
     title: 'Possible phishing link',
     explanation:
-        'The alert matched a link pattern associated with phishing. A fake page may imitate a trusted service to collect passwords, payment details, or personal information. The alert alone cannot confirm that the link was opened or any details were taken.',
+        'The alert matched a link pattern linked to phishing. A fake page may copy a trusted site to grab passwords, card details, or personal info, so treat the link as risky until verified.',
     recommendedActions: [
       'Do not open or revisit the link',
-      'Use the official app or a saved address',
-      'If you entered a password, change it and enable MFA',
+      'Use the official app or a saved bookmark',
+      'Change your password and turn on MFA if entered',
     ],
   );
 
   static const _textScam = ThreatGuidance(
     title: 'Possible text-based scam',
     explanation:
-        'The alert matched a message pattern associated with scams sent by SMS or messaging apps. These messages may impersonate a bank or delivery service and pressure you to click, pay, or share a code. The alert does not mean you have been scammed.',
+        'The alert matched a message pattern linked to SMS or chat scams. Messages may fake a bank or delivery alert to rush you into paying or sharing a code, so double-check before acting.',
     recommendedActions: [
       'Do not reply, pay, or share a verification code',
-      'Verify through the service’s official app',
+      'Check through the official app or website',
       'Report and delete the suspicious message',
     ],
   );
@@ -89,33 +102,33 @@ class ThreatGuidance {
   static const _denialOfService = ThreatGuidance(
     title: 'Possible denial-of-service activity',
     explanation:
-        'The alert detected a burst of network requests that may overwhelm a device or online service and make it slow or unavailable. This type of activity mainly affects availability; it does not by itself show that personal files were accessed.',
+        'The alert detected a burst of traffic that can slow down or knock offline a device or service. It targets availability rather than your personal files, though unusual spikes still deserve a look.',
     recommendedActions: [
-      'Tell the network or service administrator',
-      'Save the alert details for investigation',
-      'Do not respond with attack traffic',
+      'Alert the network or service admin',
+      'Save the alert details for review',
+      'Do not send traffic back to the source',
     ],
   );
 
   static const _passwordGuessing = ThreatGuidance(
     title: 'Password-guessing activity',
     explanation:
-        'The alert detected repeated attempts to guess a sign-in password. If a password is weak or reused, an attempt may eventually gain access, but this alert alone does not confirm a successful login.',
+        'The alert detected repeated attempts to guess a login password. Weak or reused passwords are the main risk here, so check your account activity and lock down sign-ins.',
     recommendedActions: [
       'Use a long, unique password',
-      'Enable multi-factor authentication',
-      'Change your password if a login was not yours',
+      'Turn on multi-factor authentication',
+      'Change your password if sign-ins look unfamiliar',
     ],
   );
 
   static const _general = ThreatGuidance(
     title: 'Unexpected network activity',
     explanation:
-        'The system recorded a network pattern that may need review. An alert is a signal for investigation, not proof that your device or account was compromised.',
+        'The app logged an unusual network pattern that may need a quick check. It is a clue to inspect, not automatic proof of an attack—stay alert and verify what happened.',
     recommendedActions: [
-      'Review the event details',
+      'Check the event details',
       'Keep your device and apps updated',
-      'Ask the network administrator if activity is unfamiliar',
+      'Ask the network admin if anything looks off',
     ],
   );
 
@@ -156,381 +169,381 @@ class ThreatGuidance {
 class QuizBank {
   static final Map<String, ThreatEducationData> bank = {
     // ------------------------------------------------------------------
-    // 1. Text Scam & Social Engineering (Tier 2) - 10 Questions
-    // ------------------------------------------------------------------
-    "Text-Based Scam Detected": ThreatEducationData(
-      categoryTitle: "Social Engineering & Phishing Threat",
-      overview:
-          "High-risk keywords or unauthorized links detected in incoming payload. These attacks manipulate urgency to trick users into revealing credentials.",
-      questions: [
-        QuizQuestion(
-          question:
-              "You receive an SMS stating 'Account suspended. Click here to verify'. What is the safest response?",
-          options: [
-            "Click immediately to verify",
-            "Do not click; verify via official app or customer support",
-            "Forward it to a friend to test the link",
-          ],
-          correctIndex: 1,
-          explanation:
-              "Legitimate institutions never request sensitive credentials via unverified SMS or HTTP links.",
-        ),
-        QuizQuestion(
-          question:
-              "What is a primary tactic used in phishing URLs to deceive victims?",
-          options: [
-            "Using look-alike domain misspellings (e.g., barclay-login.com)",
-            "Using excessively long text strings",
-            "Requiring access strictly from desktop computers",
-          ],
-          correctIndex: 0,
-          explanation:
-              "Attackers register typo-squatted domains to mimic legitimate service portals.",
-        ),
-        QuizQuestion(
-          question:
-              "Why do phishing scams frequently emphasize extreme urgency?",
-          options: [
-            "To demonstrate efficient customer support",
-            "To induce panic and prevent logical evaluation",
-            "To speed up SMS delivery times",
-          ],
-          correctIndex: 1,
-          explanation:
-              "Artificial urgency is a psychological trigger used in social engineering to bypass critical thinking.",
-        ),
-        QuizQuestion(
-          question:
-              "If you accidentally submitted banking details on a suspicious link, what should you do immediately?",
-          options: [
-            "Close the page and ignore it",
-            "Contact your bank to freeze accounts and reset credentials",
-            "Wait a few hours to check for unauthorized transactions",
-          ],
-          correctIndex: 1,
-          explanation:
-              "Stolen OTPs and card details are exploited instantly; immediate mitigation with your financial vendor is required.",
-        ),
-        QuizQuestion(
-          question:
-              "What is the key difference between HTTP and HTTPS regarding phishing threats?",
-          options: [
-            "HTTPS encrypts transit, but does not guarantee the destination site itself is trustworthy",
-            "HTTP provides stronger security than HTTPS",
-            "Only HTTPS can load image assets properly",
-          ],
-          correctIndex: 0,
-          explanation:
-              "HTTPS encrypts the connection, but attackers can easily issue SSL certificates for malicious phishing domains.",
-        ),
-        QuizQuestion(
-          question:
-              "An SMS requests a small RM1 fee via a link to reschedule package delivery. What threat does this indicate?",
-          options: [
-            "Standard logistics fee collection",
-            "Credit card credential harvesting scam (Carding Scam)",
-            "A temporary system glitch",
-          ],
-          correctIndex: 1,
-          explanation:
-              "Nominal fee requests are disguised traps designed to capture full card details and CVV security codes.",
-        ),
-        QuizQuestion(
-          question: "What does the term 'Smishing' refer to?",
-          options: [
-            "Phishing attacks conducted specifically via SMS text messages",
-            "A physical hardware malware strain",
-            "A network port scanning method",
-          ],
-          correctIndex: 0,
-          explanation:
-              "Smishing stands for SMS Phishing, one of the most prevalent mobile threat vectors.",
-        ),
-        QuizQuestion(
-          question:
-              "What risk is associated with downloading an unverified `.apk` file from a scam text link?",
-          options: [
-            "It may execute a trojan to spy on SMS and steal banking tokens",
-            "It is simply a harmless plain-text document",
-            "It automatically cleans phone storage",
-          ],
-          correctIndex: 0,
-          explanation:
-              "Side-loaded APKs bypass app store verification and frequently drop banking trojans.",
-        ),
-        QuizQuestion(
-          question:
-              "What primary benefit does Multi-Factor Authentication (MFA) provide against phishing?",
-          options: [
-            "Requires a secondary token even if primary credentials are compromised",
-            "Accelerates overall login speeds",
-            "Completely eliminates the need for passwords",
-          ],
-          correctIndex: 0,
-          explanation:
-              "MFA blocks unauthorized entry even if an attacker harvests the user's primary password.",
-        ),
-        QuizQuestion(
-          question:
-              "Which security posture is recommended when receiving unexpected financial or identity requests?",
-          options: [
-            "Zero Trust: Verify independently before trusting any request",
-            "Implicit Trust: Believe presented badges or identity cards",
-            "Exploration: Click links to investigate origin",
-          ],
-          correctIndex: 0,
-          explanation:
-              "The Zero Trust paradigm mandates strict independent verification prior to granting access or sharing data.",
-        ),
-      ],
-    ),
-
-    // ------------------------------------------------------------------
     // 2. Reconnaissance & Scanning (Tier 1) - 10 Questions
     // ------------------------------------------------------------------
     "Reconnaissance Scan": ThreatEducationData(
-      categoryTitle: "Reconnaissance & Port Scan Threat",
+      categoryTitle: "Device & Port Scanning",
       overview:
-          "External host attempting to probe open network ports. This reconnaissance phase precedes targeted system exploitation.",
+          "Someone on the network is checking which devices are active and which ports are open. This early step helps attackers find weak spots before launching a real attack.",
       questions: [
         QuizQuestion(
           question:
-              "What primary objective does an attacker pursue when conducting a Port Scan?",
+              "What is the main goal of an attacker running a port scan on your device?",
           options: [
-            "To map active services and identify unpatched system vulnerabilities",
-            "To immediately exfiltrate internal system files",
-            "To optimize target network latency",
+            "To steal all your photos right away",
+            "To find open services and weak spots",
+            "To speed up your Wi-Fi connection",
+          ],
+          correctIndex: 1,
+          explanation:
+              "A port scan checks which services are listening so the attacker can look for known bugs to exploit later.",
+        ),
+        QuizQuestion(
+          question:
+              "What happens during a device scan on a local Wi-Fi network?",
+          options: [
+            "Your screen brightness drops on its own",
+            "Your browser history gets wiped clean",
+            "A tool checks which devices are online",
+          ],
+          correctIndex: 2,
+          explanation:
+              "Device scanning sends quick pings across the network to list every phone, laptop, or smart gadget currently connected.",
+        ),
+        QuizQuestion(
+          question:
+              "Why can leaving UPnP turned on in your home router be risky?",
+          options: [
+            "It can open internal ports to the internet",
+            "It blocks all streaming apps from loading",
+            "It resets your Wi-Fi password every hour",
           ],
           correctIndex: 0,
           explanation:
-              "Port scans map exposed entry points to discover vulnerable services for subsequent attacks.",
+              "Universal Plug and Play lets apps open router ports automatically, which can accidentally expose home devices to outsiders.",
         ),
         QuizQuestion(
           question:
-              "What security vulnerability is introduced when Universal Plug and Play (UPnP) is active?",
+              "How does turning on firewall stealth mode protect your laptop?",
           options: [
-            "It may autonomously map internal device ports to the public internet",
-            "It completely disables local Wi-Fi connectivity",
-            "It disconnects physical network cables",
+            "It hides your files inside a zip folder",
+            "It ignores scan probes without replying",
+            "It turns off Bluetooth when you walk away",
+          ],
+          correctIndex: 1,
+          explanation:
+              "When your firewall drops scan requests silently, scanners cannot tell if your device is online.",
+        ),
+        QuizQuestion(
+          question:
+              "Which well-known tool do security testers use to map networks and scan ports?",
+          options: ["VLC Media Player", "Notepad++", "Nmap"],
+          correctIndex: 2,
+          explanation:
+              "Nmap is a standard network scanner used by defenders to check exposed ports and by attackers to map targets.",
+        ),
+        QuizQuestion(
+          question:
+              "What does it mean if a port on your computer shows up as Open?",
+          options: [
+            "An app is actively listening for connections",
+            "Your antivirus software has been deleted",
+            "Your device is disconnected from the router",
           ],
           correctIndex: 0,
           explanation:
-              "UPnP permits unauthenticated port forwarding, potentially exposing private local services globally.",
+              "An open port accepts incoming traffic for a specific app or service, so that app needs to stay updated.",
         ),
         QuizQuestion(
           question:
-              "How does a firewall 'Stealth Mode' mitigate network reconnaissance?",
+              "Why do attackers use banner grabbing after finding an open port?",
           options: [
-            "It drops unauthorized probe packets without sending ICMP or TCP response packets",
-            "It automatically turns off device monitors",
-            "It clears local system log records",
+            "To change your desktop wallpaper",
+            "To check the app name and version",
+            "To block your keyboard from typing",
+          ],
+          correctIndex: 1,
+          explanation:
+              "Knowing the exact software version lets an attacker search for unpatched security flaws in that version.",
+        ),
+        QuizQuestion(
+          question:
+              "What is the smartest way to stay safe when using cafe or mall Wi-Fi?",
+          options: [
+            "Rename your phone to your full real name",
+            "Turn off your screen lock for faster access",
+            "Turn off file sharing and network discovery",
+          ],
+          correctIndex: 2,
+          explanation:
+              "Disabling file sharing stops other people on the same public Wi-Fi from browsing your shared folders or probing your device.",
+        ),
+        QuizQuestion(
+          question:
+              "How should you secure remote access ports like SSH or Remote Desktop?",
+          options: [
+            "Use strong keys or MFA and close if unused",
+            "Leave default passwords so you never forget",
+            "Share the login port in public group chats",
           ],
           correctIndex: 0,
           explanation:
-              "Stealth mode silences responses, making the target host invisible to basic sweeping tools.",
+              "Bots constantly scan default remote ports, so turning them off when unused or locking them with MFA stops easy break-ins.",
         ),
         QuizQuestion(
           question:
-              "Which open-source tool is widely utilized for network discovery and security auditing?",
-          options: ["Nmap", "Notepad++", "VLC Media Player"],
-          correctIndex: 0,
-          explanation:
-              "Nmap is the industry standard for network mapping, port scanning, and OS fingerprinting.",
-        ),
-        QuizQuestion(
-          question:
-              "What does a high volume of ICMP Echo Requests (Pings) targeting a subnet signify?",
+              "What is the best first step when your alert app flags a port scan?",
           options: [
-            "An automated sweep identifying active live hosts",
-            "An inbound email transmission",
-            "Network bandwidth optimization",
+            "Throw away your phone and buy a new one",
+            "Check the alert details and update your apps",
+            "Send attack traffic back at the sender IP",
           ],
-          correctIndex: 0,
+          correctIndex: 1,
           explanation:
-              "ICMP sweeping is the preliminary phase used by adversaries to enumerate responsive target hosts.",
-        ),
-        QuizQuestion(
-          question:
-              "Which port status indicates an active service listening for incoming connections?",
-          options: ["Open", "Closed", "Filtered"],
-          correctIndex: 0,
-          explanation:
-              "An 'Open' port accepts connections, requiring rigorous patch management to prevent exploit execution.",
-        ),
-        QuizQuestion(
-          question:
-              "What is the recommended defense for administrative ports like SSH (22) or RDP (3389)?",
-          options: [
-            "Change default ports and enforce key-based or MFA authentication",
-            "Turn off physical display monitors",
-            "Leave default settings exposed to the public internet",
-          ],
-          correctIndex: 0,
-          explanation:
-              "Altering default ports filters automated script sweeps, while key authentication stops brute-force attempts.",
-        ),
-        QuizQuestion(
-          question:
-              "What information is collected during a 'Banner Grabbing' attack?",
-          options: [
-            "Service application names and exact software version strings",
-            "Unencrypted network image files",
-            "Local router hardware routing tables",
-          ],
-          correctIndex: 0,
-          explanation:
-              "Banner information exposes specific version numbers, allowing attackers to lookup matching CVE exploits.",
-        ),
-        QuizQuestion(
-          question:
-              "What action does a Tier 1 security policy typically trigger upon detecting port probes?",
-          options: [
-            "Audit log creation and event tracking without proactive blocking",
-            "Immediate physical system shutdown",
-            "Automatic hard drive reformatting",
-          ],
-          correctIndex: 0,
-          explanation:
-              "Tier 1 addresses low-severity events through logging to track anomaly trends before active intervention.",
-        ),
-        QuizQuestion(
-          question:
-              "How can users minimize device exposure when connected to public Wi-Fi networks?",
-          options: [
-            "Enable host firewalls and disable local network discovery/sharing",
-            "Set the device hostname to their full legal name",
-            "Remove local device authentication passwords",
-          ],
-          correctIndex: 0,
-          explanation:
-              "Configuring public profile rules blocks inbound SMB and discovery probes from local network peers.",
+              "A scan is an early warning rather than a confirmed hack, so reviewing the alert and keeping software patched is the right move.",
         ),
       ],
     ),
-
     // ------------------------------------------------------------------
-    // 3. DoS & Flooding Attack (Tier 3) - 10 Questions
+    // 1. Text Scam & Social Engineering (Tier 2) - 10 Questions
     // ------------------------------------------------------------------
-    "Critical Attack (SYN Flood)": ThreatEducationData(
-      categoryTitle: "Denial of Service (DoS / SYN Flood)",
+    "Text-Based Scam Detected": ThreatEducationData(
+      categoryTitle: "Phishing Links & Text Scams",
       overview:
-          "Burst of high-frequency TCP SYN packets detected. The attack exhausts system connection queues, preventing legitimate traffic.",
+          "Suspicious links or scam message patterns were spotted. Attackers often fake urgent alerts from banks, delivery apps, or friends to steal logins and money.",
       questions: [
         QuizQuestion(
           question:
-              "How does a TCP SYN Flood exploit the Three-Way Handshake mechanism?",
+              "You get an SMS saying your bank account is locked with a link to fix it. What should you do?",
           options: [
-            "It sends SYN requests while suppressing final ACK responses, saturating backlogs",
-            "It transmits corrupted payload files",
-            "It exploits weak account passwords",
+            "Open the link quickly to unlock it",
+            "Forward the link to a friend to test",
+            "Ignore the link and check the official app",
           ],
-          correctIndex: 0,
+          correctIndex: 2,
           explanation:
-              "Uncompleted handshakes leave connections in SYN_RECV state, consuming memory until new connections are denied.",
+              "Real banks do not ask you to unlock accounts through random SMS links. Always open the official app directly.",
         ),
         QuizQuestion(
           question:
-              "When a SYN Flood triggers a Tier 3 alert, what action does the IPS module take?",
+              "How do fake phishing websites trick people into thinking they are real?",
           options: [
-            "Instantly blocks the source IP at the kernel firewall level (iptables)",
-            "Dispatches an email notice to the originating host",
-            "Closes active browser windows",
+            "They use look-alike domain names with tiny typos",
+            "They only load on older desktop computers",
+            "They use bright colors on every login button",
           ],
           correctIndex: 0,
           explanation:
-              "Tier 3 imposes immediate IPS countermeasures to block malicious traffic at the OS packet filter layer.",
+              "Scammers register domains like paypa1.com or Maybank-secure.net that look real at a quick glance.",
         ),
         QuizQuestion(
           question:
-              "What distinguishes a Distributed Denial of Service (DDoS) from a single DoS attack?",
+              "Why do scam messages always sound super urgent, like acting within 10 minutes?",
           options: [
-            "DDoS originates simultaneously from a botnet of compromised hosts",
-            "DDoS targets mobile devices exclusively",
-            "DDoS operates without requiring network connectivity",
+            "To help you save mobile data on replies",
+            "To make you panic and click without thinking",
+            "To show their customer service is fast",
+          ],
+          correctIndex: 1,
+          explanation:
+              "Urgency pushes you to act on emotion before you notice spelling mistakes or fake sender numbers.",
+        ),
+        QuizQuestion(
+          question:
+              "You already typed your card details into a fake delivery link. What is your first move?",
+          options: [
+            "Close the browser tab and hope for the best",
+            "Wait until tomorrow to check your balance",
+            "Call your bank right away to freeze the card",
+          ],
+          correctIndex: 2,
+          explanation:
+              "Scammers use stolen card info within minutes, so freezing your card immediately stops unauthorized charges.",
+        ),
+        QuizQuestion(
+          question:
+              "Does the padlock icon or HTTPS in a website link mean the site is safe to trust?",
+          options: [
+            "No, it only means the connection is encrypted",
+            "Yes, only verified businesses can get HTTPS",
+            "Yes, browsers block all scams on HTTPS sites",
           ],
           correctIndex: 0,
           explanation:
-              "DDoS leverages distributed botnets to multiply traffic volume, making simple single-IP blocks insufficient.",
+              "HTTPS keeps traffic private in transit, but scammers can easily get free SSL certificates for fake sites too.",
         ),
         QuizQuestion(
           question:
-              "Which kernel-level technique helps mitigate SYN Flood state table exhaustion?",
+              "A text asks for a tiny RM1 fee via a link to redeliver your parcel. What is the real trap?",
           options: [
-            "SYN Cookies",
-            "Automatic system rebooting",
-            "Clearing local DNS caches",
+            "A normal courier fuel surcharge",
+            "Stealing your full card number and CVV code",
+            "A harmless glitch in the delivery system",
+          ],
+          correctIndex: 1,
+          explanation:
+              "Once you enter your card details for the small fee, scammers use that card info to drain much larger amounts.",
+        ),
+        QuizQuestion(
+          question: "What does the word Smishing mean in cybersecurity?",
+          options: [
+            "Scanning open ports on a home router",
+            "Cracking Wi-Fi passwords with brute force",
+            "Phishing attacks sent through SMS text messages",
+          ],
+          correctIndex: 2,
+          explanation:
+              "Smishing combines SMS and phishing, targeting victims through text messages instead of emails.",
+        ),
+        QuizQuestion(
+          question:
+              "Why is installing an APK file sent through WhatsApp or Telegram so dangerous?",
+          options: [
+            "It can hide spyware that reads your OTP codes",
+            "It automatically deletes all your phone photos",
+            "It permanently breaks your phone charging port",
           ],
           correctIndex: 0,
           explanation:
-              "SYN Cookies encode sequence details into initial responses, removing the need to allocate queue memory during handshakes.",
+              "Fake APK installers bypass app store safety checks and often steal SMS one-time passwords in the background.",
         ),
         QuizQuestion(
           question:
-              "Which core principle of the CIA Triad does a Denial of Service attack target?",
+              "How does turning on Multi-Factor Authentication help if you fall for a password phishing site?",
+          options: [
+            "It lets you log in without typing a password",
+            "It blocks login without your second verification step",
+            "It automatically deletes the scammer website",
+          ],
+          correctIndex: 1,
+          explanation:
+              "Even if scammers steal your password, they still cannot get in without your phone approval or authenticator code.",
+        ),
+        QuizQuestion(
+          question:
+              "A friend messages you on Instagram asking to borrow money urgently. How should you verify?",
+          options: [
+            "Transfer the money first and ask later",
+            "Reply on Instagram asking if they are real",
+            "Call or voice note them on another app first",
+          ],
+          correctIndex: 2,
+          explanation:
+              "Hacked social accounts are often used to message friends for cash, so calling them directly confirms their identity.",
+        ),
+      ],
+    ),
+    // ------------------------------------------------------------------
+    // 3. DoS & Password Guessing Attack (Tier 3) - 10 Questions
+    // ------------------------------------------------------------------
+    "Critical Attack (SYN Flood)": ThreatEducationData(
+      categoryTitle: "DoS & Password Guessing Attacks",
+      overview:
+          "High-volume flood traffic or repeated login guesses were detected. These active attacks try to knock services offline or break into user accounts.",
+      questions: [
+        QuizQuestion(
+          question:
+              "What is the main goal of a Denial of Service (DoS) attack?",
+          options: [
+            "To overload a system so real users cannot access it",
+            "To quietly copy your private chat history",
+            "To change your screen wallpaper without asking",
+          ],
+          correctIndex: 0,
+          explanation:
+              "A DoS attack floods a device or server with fake traffic until it slows down or crashes for normal users.",
+        ),
+        QuizQuestion(
+          question: "How does a TCP SYN Flood jam up a server or device?",
+          options: [
+            "It sends huge video files over Bluetooth",
+            "It starts connections but never finishes them",
+            "It deletes all saved Wi-Fi passwords",
+          ],
+          correctIndex: 1,
+          explanation:
+              "By leaving thousands of half-open connections waiting, the target runs out of memory for real connections.",
+        ),
+        QuizQuestion(
+          question:
+              "What makes a DDoS attack harder to block than a basic DoS attack?",
+          options: [
+            "It only happens when your phone screen is off",
+            "It requires no internet connection to work",
+            "It comes from thousands of hacked devices at once",
+          ],
+          correctIndex: 2,
+          explanation:
+              "Distributed DoS uses a botnet of many infected devices, so blocking just one IP address will not stop the flood.",
+        ),
+        QuizQuestion(
+          question:
+              "Which part of the CIA security triad does a DoS attack break?",
           options: ["Availability", "Confidentiality", "Integrity"],
           correctIndex: 0,
           explanation:
-              "DoS attacks focus specifically on disrupting operational Availability by overwhelming host resources.",
+              "DoS targets Availability by stopping authorized users from reaching apps, websites, or network services.",
         ),
         QuizQuestion(
           question:
-              "What does 'Rate Limiting' accomplish when configured on a network firewall?",
+              "How does rate limiting protect a login page or server from floods?",
           options: [
-            "Restricts the maximum allowable connection requests per IP per second",
-            "Throttles global file download speeds",
-            "Caps monitor refresh rates",
+            "It turns off the router every five minutes",
+            "It caps how many requests one IP can send per second",
+            "It lowers your monitor brightness during peak hours",
           ],
-          correctIndex: 0,
+          correctIndex: 1,
           explanation:
-              "Rate limiting throttles traffic bursts exceeding threshold boundaries to prevent buffer saturation.",
+              "Rate limiting slows down or blocks bursts of repeated requests while letting normal human traffic through.",
+        ),
+        QuizQuestion(
+          question: "What is a brute-force password attack?",
+          options: [
+            "Tricking a user into sharing their OTP code",
+            "Sending a fake parcel delivery link by SMS",
+            "Trying thousands of password combinations automatically",
+          ],
+          correctIndex: 2,
+          explanation:
+              "Attackers use automated scripts to guess passwords rapidly until one matches the account.",
         ),
         QuizQuestion(
           question:
-              "What mechanism causes resource exhaustion during a UDP Flood attack?",
+              "Why is reusing the same password across multiple apps so risky?",
           options: [
-            "Flooding random ports forces continuous host inspection and ICMP unreachable processing",
-            "Sending high-definition video streams",
-            "Distributing bulk spam emails",
+            "One site leak lets bots break into your other accounts",
+            "Your phone battery drains twice as fast",
+            "Apps will log you out every ten minutes",
           ],
           correctIndex: 0,
           explanation:
-              "UDP floods overwhelm target network interfaces and CPU processing with connectionless datagram processing.",
+              "In credential stuffing attacks, hackers test leaked passwords from one breach on your email, bank, and social accounts.",
         ),
         QuizQuestion(
           question:
-              "What advantage does 'Dynamic Temporary Blacklisting' offer in IPS design?",
+              "What is the best defense against automated password-guessing attacks?",
           options: [
-            "Mitigates immediate threats while mitigating risks from IP spoofing collateral damage",
-            "Eliminates memory overhead completely",
-            "Retains records permanently without cleanup",
+            "Using your birthday so you never forget it",
+            "Using a long unique password with MFA enabled",
+            "Writing your password inside your social bio",
           ],
-          correctIndex: 0,
+          correctIndex: 1,
           explanation:
-              "Temporary bans neutralize active floods while preventing legitimate hosts from being permanently locked out if IP spoofing occurred.",
+              "A long unique password takes ages to crack, and Multi-Factor Authentication blocks entry even if a password leaks.",
         ),
         QuizQuestion(
           question:
-              "Which infrastructure solution is deployed upstream to absorb large-scale volumetric DDoS traffic?",
+              "Why do defense systems use temporary IP bans instead of permanent ones during an attack?",
           options: [
-            "Cloud Scrubbing Centers / CDNs (e.g., Cloudflare)",
-            "Local unmanaged network switches",
-            "External USB storage media",
+            "Permanent bans delete your saved browser bookmarks",
+            "Temporary bans make your Wi-Fi download faster",
+            "Attackers may fake IPs belonging to innocent users",
           ],
-          correctIndex: 0,
+          correctIndex: 2,
           explanation:
-              "Cloud scrubbing services provide massive edge network capacity to absorb and filter volumetric attack traffic.",
+              "Because attackers can spoof source IP addresses, timed bans stop the flood without locking out real users forever.",
         ),
         QuizQuestion(
           question:
-              "What does the 'CIA Triad' stand for in cybersecurity engineering?",
+              "You get multiple login code notifications you did not request. What should you do first?",
           options: [
-            "Confidentiality, Integrity, Availability",
-            "Control, Inspection, Auditing",
-            "Crypto, Interpretation, Authentication",
+            "Change your account password right away",
+            "Reply STOP to the verification text message",
+            "Turn off your phone until the next morning",
           ],
           correctIndex: 0,
           explanation:
-              "The CIA Triad forms the foundational framework for evaluating security controls and system protections.",
+              "Unsolicited login alerts mean someone already has your password and is trying to get past your second factor.",
         ),
       ],
     ),
@@ -538,21 +551,69 @@ class QuizBank {
 
   static ThreatEducationData getFallbackData() {
     return ThreatEducationData(
-      categoryTitle: "General Cyber Threat Advisory",
+      categoryTitle: "General Network Security",
       overview:
-          "An unexpected network event was recorded. Maintain active security configurations and verify incoming network traffic.",
+          "An unusual network event was recorded. Stay alert, check what happened, and keep your device settings locked down.",
       questions: [
         QuizQuestion(
           question:
-              "What is the recommended baseline practice when security alerts are generated?",
+              "What is the best first step when your app flags an unusual network alert?",
           options: [
-            "Verify event source details and ensure host systems apply current security patches",
-            "Ignore warnings and continue operations",
-            "Power off hardware immediately",
+            "Ignore the warning and keep browsing as normal",
+            "Check the alert details and update your apps",
+            "Unplug your Wi-Fi router for the whole week",
+          ],
+          correctIndex: 1,
+          explanation:
+              "Checking the alert source and keeping your software patched stops most common threats before they spread.",
+        ),
+        QuizQuestion(
+          question:
+              "Why is installing system and app updates right away so important?",
+          options: [
+            "Updates fix security holes that hackers exploit",
+            "Updates make your phone screen brighter outside",
+            "Updates give you unlimited free mobile data",
           ],
           correctIndex: 0,
           explanation:
-              "Auditing system logs and applying security updates form essential defenses against persistent vulnerabilities.",
+              "Attackers scan for devices running outdated software because those known bugs are easy to break into.",
+        ),
+        QuizQuestion(
+          question:
+              "What should you avoid doing when connected to free public Wi-Fi?",
+          options: [
+            "Reading public news sites or checking weather",
+            "Logging into bank accounts without a VPN",
+            "Keeping your phone screen brightness on low",
+          ],
+          correctIndex: 1,
+          explanation:
+              "Public Wi-Fi networks can be monitored by strangers, so avoid sensitive logins unless your traffic is protected.",
+        ),
+        QuizQuestion(
+          question:
+              "Which habit keeps your personal accounts safest from unauthorized logins?",
+          options: [
+            "Using the same short password for faster typing",
+            "Saving your passwords inside a public note app",
+            "Turning on Multi-Factor Authentication everywhere",
+          ],
+          correctIndex: 2,
+          explanation:
+              "Multi-Factor Authentication adds a second check like an app prompt or code, blocking hackers even if they guess your password.",
+        ),
+        QuizQuestion(
+          question:
+              "What is the safest rule when someone sends an unexpected file or link?",
+          options: [
+            "Verify who sent it before clicking or downloading",
+            "Open it fast so the sender knows you saw it",
+            "Forward it to a group chat to see if it works",
+          ],
+          correctIndex: 0,
+          explanation:
+              "Even hacked friend accounts can send harmful links, so pausing to verify keeps malware off your device.",
         ),
       ],
     );
@@ -617,7 +678,7 @@ class QuickSpotChallengeBank {
       question: 'How should you check this offer?',
       choices: [
         QuickSpotChoice(
-          text: 'Check the offer in Shopee’s official app.',
+          text: 'Check the offer in Shopee\'s official app.',
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
@@ -662,7 +723,7 @@ class QuickSpotChallengeBank {
       question: 'Where should you check the delivery?',
       choices: [
         QuickSpotChoice(
-          text: 'Use the tracking details in DHL’s official app.',
+          text: 'Use the tracking details in DHL\'s official app.',
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
@@ -675,7 +736,7 @@ class QuickSpotChallengeBank {
         ),
       ],
       explanation:
-          'Check a delivery using the courier’s app or website that you open yourself.',
+          'Check a delivery using the courier\'s app or website that you open yourself.',
     ),
     QuickSpotQuestion(
       threatType: 'Text-based scam',
@@ -786,7 +847,7 @@ class QuickSpotChallengeBank {
         ),
       ],
       explanation:
-          'Use your bank’s official app or the number on your card to check unexpected payment alerts.',
+          'Use your bank\'s official app or the number on your card to check unexpected payment alerts.',
     ),
     QuickSpotQuestion(
       threatType: 'Phishing scam link',
@@ -1061,7 +1122,7 @@ class QuickSpotChallengeBank {
       question: 'What is the best way to handle this?',
       choices: [
         QuickSpotChoice(
-          text: 'Confirm it matches the school’s IT notice.',
+          text: 'Confirm it matches the school\'s IT notice.',
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
@@ -1069,7 +1130,7 @@ class QuickSpotChallengeBank {
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Try to block the school’s network check.',
+          text: 'Try to block the school\'s network check.',
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
@@ -1096,7 +1157,7 @@ class QuickSpotChallengeBank {
         ),
       ],
       explanation:
-          'Use your router’s controls or ask its administrator rather than accessing an unknown device.',
+          'Use your router\'s controls or ask its administrator rather than accessing an unknown device.',
     ),
     QuickSpotQuestion(
       threatType: 'Device scanning',
@@ -1141,7 +1202,7 @@ class QuickSpotChallengeBank {
         ),
       ],
       explanation:
-          'Do not install apps at a stranger’s request. Ask a trusted adult or device administrator.',
+          'Do not install apps at a stranger\'s request. Ask a trusted adult or device administrator.',
     ),
     QuickSpotQuestion(
       threatType: 'DoS attack',
@@ -1150,7 +1211,7 @@ class QuickSpotChallengeBank {
       question: 'What should you do while it is unavailable?',
       choices: [
         QuickSpotChoice(
-          text: 'Follow the provider’s status updates and wait.',
+          text: 'Follow the provider\'s status updates and wait.',
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
@@ -1195,7 +1256,7 @@ class QuickSpotChallengeBank {
       question: 'What is the safest choice?',
       choices: [
         QuickSpotChoice(
-          text: 'Wait for the school’s update before trying again.',
+          text: 'Wait for the school\'s update before trying again.',
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
@@ -1208,7 +1269,7 @@ class QuickSpotChallengeBank {
         ),
       ],
       explanation:
-          'Repeatedly refreshing can add traffic. Wait for the service owner’s update.',
+          'Repeatedly refreshing can add traffic. Wait for the service owner\'s update.',
     ),
     QuickSpotQuestion(
       threatType: 'DoS attack',

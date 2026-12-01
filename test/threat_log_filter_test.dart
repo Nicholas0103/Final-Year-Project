@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fyp_testing/threat_log_filter.dart';
+import 'package:fyp_testing/System/threat_log_filter.dart';
 
 void main() {
   group('classifyThreatLogType', () {
@@ -11,21 +11,21 @@ void main() {
             'threat_name': 'Device Scanning',
             'alert_type': 'Port Scan & Recon',
           }),
-          'Device scanning',
+          'Device Scanning',
         );
         expect(
           classifyThreatLogType({
             'threat_name': 'DoS attack',
             'alert_type': 'DoS & Brute Force',
           }),
-          'DoS attack',
+          'DoS Attack',
         );
         expect(
           classifyThreatLogType({
             'threat_name': 'Password Guessing Attack',
             'alert_type': 'DoS & Brute Force',
           }),
-          'Password guessing attack',
+          'Password Guessing Attack',
         );
       },
     );
@@ -46,17 +46,26 @@ void main() {
 
     test('classifies each supported specific threat', () {
       const expected = {
-        'Port Scanning': 'Port scanning',
-        'Device Scanning': 'Device scanning',
-        'Text-based scam': 'Text-based scam',
-        'Phishing scam link': 'Phishing scam link',
-        'DoS attack': 'DoS attack',
-        'Password guessing attack': 'Password guessing attack',
+        'Port Scanning': 'Port Scanning',
+        'Device Scanning': 'Device Scanning',
+        'Text-based scam': 'Text-Based Scam',
+        'Phishing scam link': 'Phishing Scam Link',
+        'DoS attack': 'DoS Attack',
+        'Password guessing attack': 'Password Guessing Attack',
       };
 
       for (final entry in expected.entries) {
         expect(classifyThreatLogType({'threat_name': entry.key}), entry.value);
       }
+    });
+
+    test('matches selected type filters without case sensitivity', () {
+      final dosAlert = {'threat_name': 'DoS attack'};
+
+      expect(matchesThreatLogTypeFilter(dosAlert, {'DoS Attack'}), isTrue);
+      expect(matchesThreatLogTypeFilter(dosAlert, {'DoS attack'}), isTrue);
+      expect(matchesThreatLogTypeFilter(dosAlert, {'Port Scanning'}), isFalse);
+      expect(matchesThreatLogTypeFilter(dosAlert, {}), isTrue);
     });
   });
 }

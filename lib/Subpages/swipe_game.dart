@@ -2,12 +2,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_modern_animated_loader/flutter_animated_loader.dart';
 
-import 'daily_task_progress.dart';
-import 'experience_progress.dart';
-import 'knowledge_progress.dart';
-import 'swipe_game_progress.dart';
-import 'app_colors.dart';
-import 'app_tooltip.dart';
+import '../System/daily_task_progress.dart';
+import '../System/experience_progress.dart';
+import '../System/knowledge_progress.dart';
+import '../System/swipe_game_progress.dart';
+import '../System/app_colors.dart';
+import '../System/app_tooltip.dart';
 
 class SwipeSafetyGame extends StatefulWidget {
   const SwipeSafetyGame({super.key});
@@ -148,7 +148,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       type: _ScenarioType.message,
       sender: 'Mum',
       message:
-          'I’m picking you up at the usual gate after practice. Call me if plans change.',
+          'I\'m picking you up at the usual gate after practice. Call me if plans change.',
       accent: 'usual gate after practice',
       isSuspicious: false,
       explanation:
@@ -234,7 +234,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       type: _ScenarioType.browser,
       sender: 'prize-draw.example',
       message:
-          'You are today’s lucky visitor. Enter your home address to claim a new tablet.',
+          'You are today\'s lucky visitor. Enter your home address to claim a new tablet.',
       accent: 'Enter your home address',
       isSuspicious: true,
       explanation:
@@ -245,8 +245,8 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       type: _ScenarioType.browser,
       sender: 'learn.school.example',
       message:
-          'Sponsored: Free coding workshop for students. See the schedule on your school’s learning portal.',
-      accent: 'your school’s learning portal',
+          'Sponsored: Free coding workshop for students. See the schedule on your school\'s learning portal.',
+      accent: 'your school\'s learning portal',
       isSuspicious: false,
       explanation:
           'The promotion points to a known school portal and does not request private information or rush you.',
@@ -260,7 +260,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       accent: 'official school supplies store',
       isSuspicious: false,
       explanation:
-          'This is a normal sale notice from a recognizable store. If unsure, open the store’s official site yourself.',
+          'This is a normal sale notice from a recognizable store. If unsure, open the store\'s official site yourself.',
     ),
   ];
 

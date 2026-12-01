@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fyp_testing/threat_details.dart';
+import 'package:fyp_testing/Subpages/threat_details.dart';
 
 void main() {
   testWidgets('orders threat details and formats event times locally', (

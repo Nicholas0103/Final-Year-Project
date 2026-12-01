@@ -1,12 +1,12 @@
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
-import 'app_colors.dart';
-import 'threat_details.dart';
-import 'threat_log_filter.dart';
-import 'app_tooltip.dart';
+import '../System/app_colors.dart';
+import '../Subpages/threat_details.dart';
+import '../System/threat_log_filter.dart';
+import '../System/app_tooltip.dart';
 
 import 'package:flutter_modern_animated_loader/flutter_animated_loader.dart';
-import 'alert_date_utils.dart';
+import '../System/alert_date_utils.dart';
 
 enum _LogDateMode { month, day }
 
@@ -58,7 +58,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     'Device Scanning',
     'Port Scanning',
     'Phishing Scam Link',
-    'Text-based Scam',
+    'Text-Based Scam',
     'DoS Attack',
     'Password Guessing Attack',
     'Others',
@@ -1271,15 +1271,13 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                 builder: (context, _, child) {
                   final alerts = allAlerts.where((alert) {
                     final tier = _alertTier(alert);
-                    final type = classifyThreatLogType(alert);
                     return _matchesDate(_alertDate(alert)) &&
                         _selectedTiers.contains(tier) &&
                         (_selectedBlockedStates.isEmpty ||
                             _selectedBlockedStates.contains(
                               _isAlertBlocked(alert),
                             )) &&
-                        (_selectedTypes.isEmpty ||
-                            _selectedTypes.contains(type));
+                        matchesThreatLogTypeFilter(alert, _selectedTypes);
                   }).toList();
                   final rows = _flattenByDay(alerts);
                   return RefreshIndicator(

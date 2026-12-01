@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fyp_testing/swipe_game.dart';
+import 'package:fyp_testing/Subpages/swipe_game.dart';
 
 void main() {
   test(

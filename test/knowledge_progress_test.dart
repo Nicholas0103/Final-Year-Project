@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fyp_testing/experience_progress.dart';
-import 'package:fyp_testing/knowledge_progress.dart';
+import 'package:fyp_testing/System/experience_progress.dart';
+import 'package:fyp_testing/System/knowledge_progress.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

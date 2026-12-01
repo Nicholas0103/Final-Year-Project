@@ -1,9 +1,9 @@
 import 'dart:math' as math;
-import 'app_colors.dart';
+import '../System/app_colors.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
-import 'alert_date_utils.dart';
-import 'app_tooltip.dart';
+import '../System/alert_date_utils.dart';
+import '../System/app_tooltip.dart';
 
 class AnalyticsPage extends StatelessWidget {
   AnalyticsPage({super.key});
@@ -187,7 +187,7 @@ class _AnalyticsContent extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _ChartCard(
-            title: 'Alert outcomes',
+            title: 'Alert Outcomes',
             subtitle: 'Current block status of recorded alerts',
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -214,7 +214,7 @@ class _AnalyticsContent extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _ChartCard(
-            title: 'Threat distribution',
+            title: 'Threat Distribution',
             subtitle: 'Share of alerts across six threats and others',
             child: _ThreatDistribution(
               threats: threatCounts.entries.toList(),
@@ -223,7 +223,7 @@ class _AnalyticsContent extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _ChartCard(
-            title: 'Weekday vs weekend',
+            title: 'Weekday vs Weekend',
             subtitle: 'Alerts grouped by the day they were recorded',
             child: _WeekdayWeekendSummary(
               weekdays: weekdayCount,
@@ -232,7 +232,7 @@ class _AnalyticsContent extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _ChartCard(
-            title: 'Threats by severity',
+            title: 'Threats by Severity',
             subtitle: 'Each tier as a share of all recorded alerts',
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -317,13 +317,13 @@ class _AnalyticsContent extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _ChartCard(
-            title: 'Activity calendar',
+            title: 'Activity Calendar',
             subtitle: 'Daily alerts over the past 12 weeks',
             child: _ActivityHeatmap(dailyCounts: dailyCounts),
           ),
           const SizedBox(height: 14),
           _ChartCard(
-            title: 'Alerts over time',
+            title: 'Alerts Over Time',
             subtitle: 'Daily activity across all recorded alerts',
             trailing: peakDate == null
                 ? null
@@ -343,7 +343,7 @@ class _AnalyticsContent extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _ChartCard(
-            title: 'Swipe Safety answers',
+            title: 'Swipe Card Answers',
             subtitle: 'Correct and incorrect responses across all rounds',
             child: _SwipeGameAccuracy(
               correct: correctAnswers,
@@ -488,7 +488,10 @@ class _ChartCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (trailing != null) trailing!,
+                if (trailing != null) ...[
+                  const SizedBox(width: 12), 
+                  trailing!,
+                ],
               ],
             ),
           ),
@@ -1960,21 +1963,74 @@ class _PeakBadge extends StatelessWidget {
   final int count;
   final DateTime date;
 
+  static const _months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+
   @override
   Widget build(BuildContext context) {
+    final peakColor = AppColors.colorFFFF5D68;
+    final dateText = '${_months[date.month - 1]} ${date.day}, ${date.year}';
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.colorFFFF5D68.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
+        color: peakColor.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: peakColor.withValues(alpha: 0.35)),
       ),
-      child: Text(
-        'Peak ${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}/${date.year} · $count',
-        style: const TextStyle(
-          color: AppColors.colorFFFF5D68,
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+              color: peakColor.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(
+              Icons.local_fire_department_rounded,
+              color: peakColor,
+              size: 14,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Peak: $count',
+                style: TextStyle(
+                  color: peakColor,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.2,
+                ),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                dateText,
+                style: TextStyle(
+                  color: peakColor.withValues(alpha: 0.75),
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
