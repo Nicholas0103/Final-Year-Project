@@ -427,9 +427,9 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     required VoidCallback onApply,
   }) {
     final isTablet = MediaQuery.sizeOf(context).shortestSide >= 600;
-    final buttonHeight = isTablet ? 52.0 : 44.0;
+    final buttonHeight = isTablet ? 52.0 : 40.0;
     final iconSize = isTablet ? 19.0 : 17.0;
-    final fontSize = isTablet ? 13.0 : 12.0;
+    final fontSize = isTablet ? 13.5 : 12.5;
 
     Widget action({
       required String label,
@@ -442,36 +442,36 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
       bool primary = false,
     }) {
       final button = Material(
-        color: background,
-        shape: expanded
-            ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))
-            : CircleBorder(side: BorderSide(color: border)),
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: onPressed,
-          customBorder: expanded
-              ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))
-              : const CircleBorder(),
+          borderRadius: BorderRadius.circular(14),
+          splashColor: foreground.withValues(alpha: 0.14),
+          highlightColor: foreground.withValues(alpha: 0.08),
           child: Container(
             height: buttonHeight,
             width: expanded ? null : buttonHeight,
-            padding: EdgeInsets.symmetric(horizontal: expanded ? 10 : 0),
+            padding: EdgeInsets.symmetric(horizontal: expanded ? 12 : 0),
             decoration: BoxDecoration(
+              color: primary ? null : background,
               gradient: primary
-                  ? const LinearGradient(
+                  ? LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                       colors: [
-                        AppColors.colorFF7189F4,
-                        AppColors.colorFF526DDA,
+                        AppColors.colorFF787ED9,
+                        AppColors.colorFF787ED9.withValues(alpha: 0.78),
                       ],
                     )
                   : null,
-              shape: expanded ? BoxShape.rectangle : BoxShape.circle,
-              borderRadius: expanded ? BorderRadius.circular(14) : null,
-              border: Border.all(color: border),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: border, width: primary ? 1.2 : 1),
               boxShadow: primary
                   ? [
                       BoxShadow(
-                        color: AppColors.colorFF6079E8.withValues(alpha: 0.2),
-                        blurRadius: 10,
+                        color: AppColors.colorFF787ED9.withValues(alpha: 0.32),
+                        blurRadius: 5,
                         offset: const Offset(0, 4),
                       ),
                     ]
@@ -484,14 +484,19 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(icon, size: iconSize, color: foreground),
-                          const SizedBox(width: 6),
+                          if (primary) ...[
+                            Icon(icon, size: iconSize, color: foreground),
+                            const SizedBox(width: 6),
+                          ],
                           Text(
                             label,
                             style: TextStyle(
                               color: foreground,
                               fontSize: fontSize,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: primary
+                                  ? FontWeight.w700
+                                  : FontWeight.w600,
+                              letterSpacing: 0.2,
                             ),
                           ),
                         ],
@@ -511,32 +516,34 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
           label: 'Cancel',
           icon: Icons.close_rounded,
           onPressed: onCancel,
-          foreground: AppColors.colorFFD0D5E3,
-          background: AppColors.colorFF292D3B,
-          border: AppColors.colorFF474D60,
+          foreground: AppColors.colorFF787ED9.withValues(alpha: 0.6),
+          background: AppColors.colorFF787ED9.withValues(alpha: 0.14),
+          border: AppColors.colorFF787ED9.withValues(alpha: 0.4),
           expanded: true,
         ),
         const SizedBox(width: 10),
+
         AppTooltip(
           message: isDateMode ? 'Reset to current month' : 'Reset filters',
           child: action(
             label: '',
-            icon: Icons.restart_alt_rounded,
+            icon: Icons.refresh_rounded,
             onPressed: onReset,
-            foreground: AppColors.colorFF9BE1D0,
-            background: AppColors.colorFF203A37,
-            border: AppColors.colorFF3D756C,
+            foreground: AppColors.colorFF787ED9,
+            background: AppColors.colorFF787ED9.withValues(alpha: 0.14),
+            border: AppColors.colorFF787ED9.withValues(alpha: 0.4),
             expanded: false,
           ),
         ),
         const SizedBox(width: 10),
+
         action(
           label: 'Apply',
           icon: Icons.check_rounded,
           onPressed: onApply,
           foreground: Colors.white,
-          background: AppColors.colorFF526DDA,
-          border: AppColors.colorFF8295FF,
+          background: AppColors.colorFF787ED9,
+          border: Colors.white.withValues(alpha: 0.25),
           expanded: true,
           primary: true,
         ),
@@ -1840,7 +1847,7 @@ class _DateWheelPickerState extends State<_DateWheelPicker> {
     if (widget.mode == _LogDateMode.day) return _buildDayCalendar();
 
     final wheels = <Widget>[];
-    wheels //TODO
+    wheels
       ..add(
         _wheel(
           label: 'MONTH',

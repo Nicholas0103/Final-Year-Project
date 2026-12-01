@@ -185,13 +185,40 @@ class _AnalyticsContent extends StatelessWidget {
             'Live overview of ${alerts.length} recorded alerts and your skills.',
             style: const TextStyle(color: Colors.white60, fontSize: 13),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           _ChartCard(
-            title: 'Swipe Safety answers',
-            subtitle: 'Correct and incorrect responses across all rounds',
-            child: _SwipeGameAccuracy(
-              correct: correctAnswers,
-              incorrect: incorrectAnswers,
+            title: 'Alert outcomes',
+            subtitle: 'Current block status of recorded alerts',
+            trailing: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppColors.colorFFB8B8C2.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Text(
+                '${alerts.length} total',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            child: _AlertOutcomeSummary(
+              total: alerts.length,
+              blocked: blockedCount,
+            ),
+          ),
+          const SizedBox(height: 14),
+          _ChartCard(
+            title: 'Threat distribution',
+            subtitle: 'Share of alerts across six threats and others',
+            child: _ThreatDistribution(
+              threats: threatCounts.entries.toList(),
+              total: alerts.length,
             ),
           ),
           const SizedBox(height: 14),
@@ -207,49 +234,85 @@ class _AnalyticsContent extends StatelessWidget {
           _ChartCard(
             title: 'Threats by severity',
             subtitle: 'Each tier as a share of all recorded alerts',
-            child: Column(
-              children: List.generate(3, (index) {
-                final count = tierCounts[index];
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 15),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 54,
-                        child: Text(
-                          'Tier ${index + 1}',
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 13,
+            trailing: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppColors.colorFFB8B8C2.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Text(
+                '${alerts.length} total',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                //color: AppColors.colorFF171624.withValues(alpha: 0.5),
+                gradient: LinearGradient(
+                  colors: [
+                    AppColors.colorFF1F1E31.withValues(alpha: 0.6),
+                    AppColors.colorFF1F1E31.withValues(alpha: 0.9),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppColors.colorFFB8B8C2.withValues(alpha: 0.4),
+                ),
+              ),
+              child: Column(
+                children: List.generate(3, (index) {
+                  final count = tierCounts[index];
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: index < 2 ? 15 : 0),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 54,
+                          child: Text(
+                            'Tier ${index + 1}',
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
                           ),
                         ),
-                      ),
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: LinearProgressIndicator(
-                            value: alerts.isEmpty ? 0 : count / alerts.length,
-                            minHeight: 13,
-                            backgroundColor: AppColors.colorFF171624,
-                            color: AppColors.tierColors[index],
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: LinearProgressIndicator(
+                              value: alerts.isEmpty ? 0 : count / alerts.length,
+                              minHeight: 13,
+                              backgroundColor: AppColors.colorFF171624,
+                              color: AppColors.tierColors[index],
+                            ),
                           ),
                         ),
-                      ),
-                      SizedBox(
-                        width: 42,
-                        child: Text(
-                          '$count',
-                          textAlign: TextAlign.end,
-                          style: TextStyle(
-                            color: AppColors.tierColors[index],
-                            fontWeight: FontWeight.bold,
+                        SizedBox(
+                          width: 35,
+                          child: Text(
+                            '$count',
+                            textAlign: TextAlign.end,
+                            style: TextStyle(
+                              color: AppColors.tierColors[index],
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
+                      ],
+                    ),
+                  );
+                }),
+              ),
             ),
           ),
           const SizedBox(height: 14),
@@ -257,15 +320,6 @@ class _AnalyticsContent extends StatelessWidget {
             title: 'Activity calendar',
             subtitle: 'Daily alerts over the past 12 weeks',
             child: _ActivityHeatmap(dailyCounts: dailyCounts),
-          ),
-          const SizedBox(height: 14),
-          _ChartCard(
-            title: 'Threat distribution',
-            subtitle: 'Share of alerts across six threats and others',
-            child: _ThreatDistribution(
-              threats: threatCounts.entries.toList(),
-              total: alerts.length,
-            ),
           ),
           const SizedBox(height: 14),
           _ChartCard(
@@ -287,13 +341,13 @@ class _AnalyticsContent extends StatelessWidget {
                     ),
                   ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           _ChartCard(
-            title: 'Alert outcomes',
-            subtitle: 'Current block status of recorded alerts',
-            child: _AlertOutcomeSummary(
-              total: alerts.length,
-              blocked: blockedCount,
+            title: 'Swipe Safety answers',
+            subtitle: 'Correct and incorrect responses across all rounds',
+            child: _SwipeGameAccuracy(
+              correct: correctAnswers,
+              incorrect: incorrectAnswers,
             ),
           ),
         ],
@@ -391,42 +445,54 @@ class _ChartCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.colorFF1F1E31,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        gradient: LinearGradient(
+          colors: [
+            Color.lerp(AppColors.colorFF242338, AppColors.colorFFB8B8C2, 0.2)!,
+            AppColors.colorFF242338,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(25),
+        border: Border.all(
+          color: AppColors.colorFFB8B8C2.withValues(alpha: 0.7),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 12,
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle,
+                        style: const TextStyle(
+                          color: Colors.white54,
+                          fontSize: 12,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              if (trailing != null) trailing!,
-            ],
+                if (trailing != null) trailing!,
+              ],
+            ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
           child,
         ],
       ),
@@ -443,22 +509,40 @@ class _AlertOutcomeSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final unblocked = total - blocked;
-    return Column(
-      children: [
-        _OutcomeRow(
-          label: 'Blocked',
-          count: blocked,
-          total: total,
-          color: AppColors.tierColors[0],
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        //color: AppColors.colorFF171624.withValues(alpha: 0.5),
+        gradient: LinearGradient(
+          colors: [
+            AppColors.colorFF1F1E31.withValues(alpha: 0.6),
+            AppColors.colorFF1F1E31.withValues(alpha: 0.9),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
-        const SizedBox(height: 14),
-        _OutcomeRow(
-          label: 'Unblocked',
-          count: unblocked,
-          total: total,
-          color: AppColors.tierColors[2],
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.colorFFB8B8C2.withValues(alpha: 0.4),
         ),
-      ],
+      ),
+      child: Column(
+        children: [
+          _OutcomeRow(
+            label: 'Blocked',
+            count: blocked,
+            total: total,
+            color: AppColors.tierColors[0],
+          ),
+          const SizedBox(height: 14),
+          _OutcomeRow(
+            label: 'Unblocked',
+            count: unblocked,
+            total: total,
+            color: AppColors.tierColors[2],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -472,72 +556,104 @@ class _SwipeGameAccuracy extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = correct + incorrect;
-    final accuracy = total == 0 ? null : correct / total * 100;
+    final accuracy = total == 0 ? null : (correct / total) * 100;
+    final goodColor = AppColors.tierColors[0];
+    final badColor = AppColors.tierColors[2];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          accuracy == null
-              ? 'No answers recorded yet'
-              : '${accuracy.toStringAsFixed(1)}% correct ($correct of $total)',
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(
-              child: _SwipeOutcomeTile(
-                label: 'Correct',
-                count: correct,
-                total: total,
-                color: AppColors.tierColors[0],
-                icon: Icons.check_circle_rounded,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _SwipeOutcomeTile(
-                label: 'Incorrect',
-                count: incorrect,
-                total: total,
-                color: AppColors.tierColors[2],
-                icon: Icons.cancel_rounded,
-              ),
-            ),
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        //color: AppColors.colorFF171624.withValues(alpha: 0.5),
+        gradient: LinearGradient(
+          colors: [
+            AppColors.colorFF1F1E31.withValues(alpha: 0.6),
+            AppColors.colorFF1F1E31.withValues(alpha: 0.9),
           ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
-        const SizedBox(height: 14),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: total == 0
-              ? Container(height: 10, color: AppColors.colorFF34343A)
-              : Row(
-                  children: [
-                    if (correct > 0)
-                      Expanded(
-                        flex: correct,
-                        child: Container(
-                          height: 10,
-                          color: AppColors.tierColors[0],
-                        ),
-                      ),
-                    if (incorrect > 0)
-                      Expanded(
-                        flex: incorrect,
-                        child: Container(
-                          height: 10,
-                          color: AppColors.tierColors[2],
-                        ),
-                      ),
-                  ],
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.colorFFB8B8C2.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                accuracy == null ? '--%' : '${accuracy.toStringAsFixed(1)}%',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
                 ),
-        ),
-      ],
+              ),
+              const SizedBox(width: 8),
+              Text(
+                total == 0 ? 'No swipes yet' : '$correct of $total swipes',
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: SizedBox(
+              height: 8,
+              child: total == 0
+                  ? Container(color: AppColors.colorFF34343A)
+                  : Row(
+                      children: [
+                        if (correct > 0)
+                          Expanded(
+                            flex: correct,
+                            child: Container(color: goodColor),
+                          ),
+                        if (correct > 0 && incorrect > 0)
+                          const SizedBox(width: 2),
+                        if (incorrect > 0)
+                          Expanded(
+                            flex: incorrect,
+                            child: Container(color: badColor),
+                          ),
+                      ],
+                    ),
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          Row(
+            children: [
+              Expanded(
+                child: _SwipeOutcomeTile(
+                  label: 'Correct',
+                  count: correct,
+                  total: total,
+                  color: goodColor,
+                  icon: Icons.check_circle_rounded,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _SwipeOutcomeTile(
+                  label: 'Incorrect',
+                  count: incorrect,
+                  total: total,
+                  color: badColor,
+                  icon: Icons.cancel_rounded,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -667,60 +783,159 @@ class _WeekdayWeekendSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = weekdays + weekends;
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _DayGroupTile(
-                title: 'Weekdays',
-                days: 'Mon - Fri',
-                count: weekdays,
-                total: total,
-                color: AppColors.colorFFB388FF,
-                icon: Icons.work_outline_rounded,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _DayGroupTile(
-                title: 'Weekends',
-                days: 'Sat - Sun',
-                count: weekends,
-                total: total,
-                color: AppColors.colorFFFF80AB,
-                icon: Icons.weekend_rounded,
-              ),
-            ),
+    final weekdayPct = total == 0 ? 0 : ((weekdays / total) * 100).round();
+    final weekendPct = total == 0 ? 0 : 100 - weekdayPct;
+
+    final weekdayColor = AppColors.colorFFB388FF;
+    final weekendColor = AppColors.colorFFFF80AB;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            AppColors.colorFF1F1E31.withValues(alpha: 0.6),
+            AppColors.colorFF1F1E31.withValues(alpha: 0.9),
           ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
-        const SizedBox(height: 14),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: total == 0
-              ? Container(height: 10, color: AppColors.colorFF34343A)
-              : Row(
-                  children: [
-                    if (weekdays > 0)
-                      Expanded(
-                        flex: weekdays,
-                        child: Container(
-                          height: 10,
-                          color: AppColors.colorFFB388FF,
-                        ),
-                      ),
-                    if (weekends > 0)
-                      Expanded(
-                        flex: weekends,
-                        child: Container(
-                          height: 10,
-                          color: AppColors.colorFFFF80AB,
-                        ),
-                      ),
-                  ],
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.colorFFB8B8C2.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    total == 0 ? '--%' : '$weekdayPct%',
+                    style: TextStyle(
+                      color: total == 0 ? Colors.white : Colors.white,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  const Text(
+                    'Weekdays',
+                    style: TextStyle(
+                      color: Colors.white54,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              Spacer(),
+              const Text(
+                ' | ',
+                style: TextStyle(
+                  color: Colors.white38,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
                 ),
-        ),
-      ],
+              ),
+              Spacer(),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    total == 0 ? '--%' : '$weekendPct%',
+                    style: TextStyle(
+                      color: total == 0 ? Colors.white : Colors.white,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  const Text(
+                    'Weekends',
+                    style: TextStyle(
+                      color: Colors.white54,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              //const SizedBox(width: 8),
+              /*Expanded(
+                child: Text(
+                  total == 0 ? 'No activity yet' : '$total total events',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                ),
+              ),*/
+            ],
+          ),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: SizedBox(
+              height: 8,
+              child: total == 0
+                  ? Container(color: AppColors.colorFF34343A)
+                  : Row(
+                      children: [
+                        if (weekdays > 0)
+                          Expanded(
+                            flex: weekdays,
+                            child: Container(color: weekdayColor),
+                          ),
+                        if (weekdays > 0 && weekends > 0)
+                          const SizedBox(width: 2),
+                        if (weekends > 0)
+                          Expanded(
+                            flex: weekends,
+                            child: Container(color: weekendColor),
+                          ),
+                      ],
+                    ),
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          Row(
+            children: [
+              Expanded(
+                child: _DayGroupTile(
+                  title: 'Weekdays',
+                  days: 'Mon - Fri',
+                  count: weekdays,
+                  total: total,
+                  color: weekdayColor,
+                  icon: Icons.work_outline_rounded,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _DayGroupTile(
+                  title: 'Weekends',
+                  days: 'Sat - Sun',
+                  count: weekends,
+                  total: total,
+                  color: weekendColor,
+                  icon: Icons.weekend_rounded,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -744,158 +959,486 @@ class _DayGroupTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final share = total == 0 ? 0 : count / total * 100;
+    //final share = total == 0 ? 0 : ((count / total) * 100).round();
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.09),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.22)),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: color, size: 20),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: color, size: 16),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      days,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white54,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          Text(
-            days,
-            style: const TextStyle(color: Colors.white54, fontSize: 10),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                '$count',
+                style: TextStyle(
+                  color: color,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(width: 5),
+              Text(
+                title,
+                style: TextStyle(
+                  color: Colors.white54,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            '$count',
-            style: TextStyle(
-              color: color,
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          Text(
+          //const SizedBox(height: 8),
+
+          /*Text(
             '${share.toStringAsFixed(0)}% of dated alerts',
             style: const TextStyle(color: Colors.white54, fontSize: 10),
-          ),
+          ),*/
         ],
       ),
     );
   }
 }
 
-class _ThreatDistribution extends StatelessWidget {
+enum _ThreatDistributionView { pie, breakdown }
+
+class _ThreatDistribution extends StatefulWidget {
   const _ThreatDistribution({required this.threats, required this.total});
 
   final List<MapEntry<String, int>> threats;
   final int total;
 
   @override
+  State<_ThreatDistribution> createState() => _ThreatDistributionState();
+}
+
+class _ThreatDistributionState extends State<_ThreatDistribution> {
+  var _selectedView = _ThreatDistributionView.pie;
+
+  @override
   Widget build(BuildContext context) {
-    final sortedThreats = threats.toList()
+    final sortedThreats = widget.threats.toList()
       ..sort((first, second) => second.value.compareTo(first.value));
-
     final segmentColors = sortedThreats.asMap().entries.map((entry) {
-      final index = entry.key;
-
-      // If the index is within our main palette, use it.
-      // Otherwise, fall back to the safe slate blue color.
-      if (index < AppColors.chartColors.length) {
-        return AppColors.chartColors[index];
-      } else {
-        return AppColors.colorFF577590;
-      }
+      return _colorForIndex(entry.key);
     }).toList();
-
     final segments = sortedThreats.map((threat) => threat.value).toList();
 
-    return Column(
-      children: [
-        SizedBox(
-          height: 170,
-          child: Row(
-            children: [
-              Expanded(
-                child: CustomPaint(
-                  painter: _DonutPainter(
-                    values: segments,
-                    colors: segmentColors,
-                    total: total,
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        //color: AppColors.colorFF171624.withValues(alpha: 0.5),
+        gradient: LinearGradient(
+          colors: [
+            AppColors.colorFF1F1E31.withValues(alpha: 0.6),
+            AppColors.colorFF1F1E31.withValues(alpha: 0.9),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.colorFFB8B8C2.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Align(
+            alignment: Alignment.center,
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: AppColors.colorFFB8B8C2.withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppColors.colorFFB8B8C2.withValues(alpha: 0.6),
+                ),
+              ),
+              child: SegmentedButton<_ThreatDistributionView>(
+                segments: const [
+                  ButtonSegment(
+                    value: _ThreatDistributionView.pie,
+                    label: Text('Pie'),
+                    icon: Icon(Icons.pie_chart_outline_rounded, size: 16),
                   ),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '$total',
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const Text(
-                          'alerts',
-                          style: TextStyle(color: Colors.white54, fontSize: 11),
-                        ),
-                      ],
+                  ButtonSegment(
+                    value: _ThreatDistributionView.breakdown,
+                    label: Text('Breakdown'),
+                    icon: Icon(Icons.sort_rounded, size: 16),
+                  ),
+                ],
+                selected: {_selectedView},
+                showSelectedIcon: false,
+                onSelectionChanged: (selection) {
+                  setState(() => _selectedView = selection.first);
+                },
+                style: ButtonStyle(
+                  visualDensity: const VisualDensity(
+                    horizontal: -2,
+                    vertical: -2,
+                  ),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  padding: WidgetStateProperty.all(
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  ),
+                  textStyle: WidgetStateProperty.resolveWith((states) {
+                    final isSelected = states.contains(WidgetState.selected);
+                    return TextStyle(
+                      fontSize: 12,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w500,
+                      letterSpacing: 0.2,
+                    );
+                  }),
+                  backgroundColor: WidgetStateProperty.resolveWith((states) {
+                    if (states.contains(WidgetState.selected)) {
+                      return AppColors.colorFFB8B8C2.withValues(alpha: 0.4);
+                    }
+                    return Colors.transparent;
+                  }),
+                  foregroundColor: WidgetStateProperty.resolveWith((states) {
+                    if (states.contains(WidgetState.selected)) {
+                      return Colors.white;
+                    }
+                    return Colors.white60;
+                  }),
+                  side: WidgetStateProperty.all(BorderSide.none),
+                  shape: WidgetStateProperty.all(
+                    RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        17,
+                      ), // Slightly smaller than outer 20
                     ),
                   ),
+                  overlayColor: WidgetStateProperty.all(
+                    Colors.white.withValues(alpha: 0.08),
+                  ),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ListView.separated(
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: threats.length,
-                  separatorBuilder: (_, index) => const SizedBox(height: 10),
-                  itemBuilder: (context, index) {
-                    final name = sortedThreats[index].key;
-                    final count = sortedThreats[index].value;
-                    final color = segmentColors[index];
-                    final percent = total == 0 ? 0 : count / total * 100;
-                    return Row(
-                      children: [
-                        Container(
-                          width: 9,
-                          height: 9,
-                          decoration: BoxDecoration(
-                            color: color,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 11,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          '${percent.toStringAsFixed(0)}%',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
+            ),
+          ),
+
+          const SizedBox(height: 20),
+          if (_selectedView == _ThreatDistributionView.pie)
+            _buildPieChart(sortedThreats, segments, segmentColors)
+          else
+            _buildBreakdown(sortedThreats),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPieChart(
+    List<MapEntry<String, int>> sortedThreats,
+    List<int> segments,
+    List<Color> segmentColors,
+  ) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 125,
+          height: 125,
+          child: CustomPaint(
+            painter: _DonutPainter(
+              values: segments,
+              colors: segmentColors,
+              total: widget.total,
+            ),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${widget.total}',
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const Text(
+                    'alerts',
+                    style: TextStyle(color: Colors.white54, fontSize: 11),
+                  ),
+                ],
               ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 15),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var index = 0; index < sortedThreats.length; index++) ...[
+                if (index > 0) const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Container(
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(
+                        color: segmentColors[index],
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        sortedThreats[index].key,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${(widget.total == 0 ? 0 : sortedThreats[index].value / widget.total * 100).toStringAsFixed(0)}%',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildBreakdown(List<MapEntry<String, int>> sortedThreats) {
+    final displayThreats = <MapEntry<String, int>>[];
+    if (sortedThreats.length > 5) {
+      displayThreats.addAll(sortedThreats.take(4));
+      final otherCount = sortedThreats
+          .skip(4)
+          .fold<int>(0, (sum, item) => sum + item.value);
+      displayThreats.add(MapEntry('Other', otherCount));
+    } else {
+      displayThreats.addAll(sortedThreats);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: SizedBox(
+            height: 8,
+            child: widget.total == 0 || displayThreats.isEmpty
+                ? Container(color: Colors.white.withValues(alpha: 0.1))
+                : Row(
+                    children: [
+                      for (
+                        var index = 0;
+                        index < displayThreats.length;
+                        index++
+                      ) ...[
+                        if (index > 0) const SizedBox(width: 2),
+                        Expanded(
+                          flex: displayThreats[index].value
+                              .clamp(1, widget.total)
+                              .toInt(),
+                          child: Container(color: _colorForIndex(index)),
+                        ),
+                      ],
+                    ],
+                  ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        for (var index = 0; index < displayThreats.length; index++) ...[
+          if (index > 0) const SizedBox(height: 10),
+          _ThreatRow(
+            name: displayThreats[index].key,
+            count: displayThreats[index].value,
+            total: widget.total,
+            color: _colorForIndex(index),
+            isTopThreat: index == 0 && widget.total > 0,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Color _colorForIndex(int index) {
+    if (index < AppColors.chartColors.length) {
+      return AppColors.chartColors[index];
+    }
+    return AppColors.colorFF577590;
+  }
+}
+
+class _ThreatRow extends StatelessWidget {
+  const _ThreatRow({
+    required this.name,
+    required this.count,
+    required this.total,
+    required this.color,
+    required this.isTopThreat,
+  });
+
+  final String name;
+  final int count;
+  final int total;
+  final Color color;
+  final bool isTopThreat;
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = total == 0 ? 0.0 : (count / total).clamp(0.0, 1.0).toDouble();
+    final percentage = (ratio * 100).toStringAsFixed(0);
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: isTopThreat ? 10 : 11,
+        vertical: isTopThreat ? 8 : 2,
+      ),
+      decoration: isTopThreat
+          ? BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: color.withValues(alpha: 0.25)),
+            )
+          : null,
+      child: Column(
+        children: [
+          Row(
+            children: [
+              /*Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),*/
+              //const SizedBox(width: 8),
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: isTopThreat ? Colors.white : Colors.white70,
+                          fontSize: 12,
+                          fontWeight: isTopThreat
+                              ? FontWeight.w600
+                              : FontWeight.normal,
+                        ),
+                      ),
+                    ),
+                    if (isTopThreat) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.25),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          'TOP',
+                          style: TextStyle(
+                            color: color,
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '($count)',
+                style: const TextStyle(color: Colors.white54, fontSize: 11),
+              ),
+              const SizedBox(width: 6),
+              SizedBox(
+                width: 34,
+                child: Text(
+                  '$percentage%',
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: ratio,
+              minHeight: 4,
+              backgroundColor: Colors.white.withValues(alpha: 0.08),
+              valueColor: AlwaysStoppedAnimation<Color>(color),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -904,6 +1447,21 @@ class _ActivityHeatmap extends StatelessWidget {
   const _ActivityHeatmap({required this.dailyCounts});
 
   final Map<DateTime, int> dailyCounts;
+
+  static const _monthNames = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -915,120 +1473,257 @@ class _ActivityHeatmap extends StatelessWidget {
     final firstWeekMonday = currentWeekMonday.subtract(
       const Duration(days: 11 * 7),
     );
+
     final maxCount = dailyCounts.values.fold<int>(
       0,
       (maximum, count) => math.max(maximum, count),
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 22,
-              child: Column(
+    // Sum total activity inside this 12-week window
+    var windowTotal = 0;
+    for (var dayOffset = 0; dayOffset < 12 * 7; dayOffset++) {
+      final date = firstWeekMonday.add(Duration(days: dayOffset));
+      windowTotal += dailyCounts[date] ?? 0;
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            AppColors.colorFF1F1E31.withValues(alpha: 0.6),
+            AppColors.colorFF1F1E31.withValues(alpha: 0.9),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.colorFFB8B8C2.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 1. Header Row: Total Count + Compact Legend
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                '$windowTotal',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Text(
+                'in 12 weeks',
+                style: TextStyle(color: Colors.white54, fontSize: 12),
+              ),
+              const Spacer(),
+              Row(
                 children: [
-                  for (var weekday = 0; weekday < 7; weekday++) ...[
-                    if (weekday > 0) const SizedBox(height: 4),
-                    SizedBox(
-                      height: 13,
-                      child: Center(
-                        child: weekday.isEven
-                            ? Text(
-                                const [
-                                  'M',
-                                  'T',
-                                  'W',
-                                  'T',
-                                  'F',
-                                  'S',
-                                  'S',
-                                ][weekday],
-                                style: const TextStyle(
-                                  color: Colors.white38,
-                                  fontSize: 8,
-                                ),
-                              )
-                            : null,
+                  const Text(
+                    'Less',
+                    style: TextStyle(color: Colors.white38, fontSize: 10),
+                  ),
+                  const SizedBox(width: 6),
+                  for (var level = 0; level < 5; level++) ...[
+                    if (level > 0) const SizedBox(width: 3),
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: AppColors.heatColor(level),
+                        borderRadius: BorderRadius.circular(2.5),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.08),
+                          width: 0.5,
+                        ),
                       ),
                     ),
                   ],
+                  const SizedBox(width: 6),
+                  const Text(
+                    'More',
+                    style: TextStyle(color: Colors.white38, fontSize: 10),
+                  ),
                 ],
               ),
-            ),
-            Expanded(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var week = 0; week < 12; week++)
-                    Column(
-                      children: [
-                        for (var weekday = 0; weekday < 7; weekday++) ...[
-                          if (weekday > 0) const SizedBox(height: 4),
-                          _dayCell(
+            ],
+          ),
+          Divider(
+            color: Colors.white.withOpacity(0.2),
+            thickness: 1.5,
+            height: 30,
+          ),
+          const SizedBox(height: 2),
+          Row(
+            children: [
+              const Expanded(child: SizedBox()), // Matches weekday label column
+              const SizedBox(width: 4),
+              for (var week = 0; week < 12; week++) ...[
+                if (week > 0) const SizedBox(width: 4),
+                Expanded(
+                  child: Builder(
+                    builder: (_) {
+                      final weekStart = firstWeekMonday.add(
+                        Duration(days: week * 7),
+                      );
+                      final prevWeekStart = firstWeekMonday.add(
+                        Duration(days: (week - 1) * 7),
+                      );
+                      final showMonth =
+                          week == 0 || weekStart.month != prevWeekStart.month;
+
+                      return Text(
+                        showMonth ? _monthNames[weekStart.month - 1] : '',
+                        maxLines: 1,
+                        overflow: TextOverflow.visible,
+                        softWrap: false,
+                        style: const TextStyle(
+                          color: Colors.white54,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 6),
+
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  children: [
+                    for (var weekday = 0; weekday < 7; weekday++) ...[
+                      if (weekday > 0) const SizedBox(height: 4),
+                      AspectRatio(
+                        aspectRatio: 1,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: weekday.isEven
+                              ? FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    const [
+                                      'Mon',
+                                      '',
+                                      'Wed',
+                                      '',
+                                      'Fri',
+                                      '',
+                                      'Sun',
+                                    ][weekday],
+                                    style: const TextStyle(
+                                      color: Colors.white38,
+                                      fontSize: 8.5,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                )
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 4),
+
+              for (var week = 0; week < 12; week++) ...[
+                if (week > 0) const SizedBox(width: 4),
+                Expanded(
+                  child: Column(
+                    children: [
+                      for (var weekday = 0; weekday < 7; weekday++) ...[
+                        if (weekday > 0) const SizedBox(height: 4),
+                        AspectRatio(
+                          aspectRatio: 1,
+                          child: _dayCell(
                             firstWeekMonday.add(
                               Duration(days: week * 7 + weekday),
                             ),
                             todayDate,
                             maxCount,
                           ),
-                        ],
+                        ),
                       ],
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            const Text(
-              'Less',
-              style: TextStyle(color: Colors.white54, fontSize: 10),
-            ),
-            const SizedBox(width: 8),
-            for (var level = 0; level < 5; level++) ...[
-              if (level > 0) const SizedBox(width: 4),
-              Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  color: AppColors.heatColor(level),
-                  borderRadius: BorderRadius.circular(3),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ],
-            const SizedBox(width: 8),
-            const Text(
-              'More',
-              style: TextStyle(color: Colors.white54, fontSize: 10),
-            ),
-          ],
-        ),
-      ],
+          ),
+          const SizedBox(height: 5),
+        ],
+      ),
     );
   }
 
-  Widget _dayCell(DateTime date, DateTime today, int maxCount) {
+  Widget _dayCell(DateTime date, DateTime todayDate, int maxCount) {
+    final isFuture = date.isAfter(todayDate);
+    final isToday = date == todayDate;
     final count = dailyCounts[date] ?? 0;
-    final isFuture = date.isAfter(today);
-    final level = count == 0 || maxCount == 0
+
+    final level = isFuture || count == 0 || maxCount == 0
         ? 0
-        : ((count / maxCount * 4).ceil()).clamp(1, 4);
-    final dateLabel =
-        '${date.month}/${date.day}/${date.year}: $count alert${count == 1 ? '' : 's'}';
-    return AppTooltip(
-      message: dateLabel,
+        : ((count / maxCount) * 4).ceil().clamp(1, 4);
+
+    final fillColor = isFuture
+        ? Colors.white.withValues(alpha: 0.02)
+        : AppColors.heatColor(level);
+
+    // Custom border per state
+    final Border cellBorder;
+    if (isToday) {
+      cellBorder = Border.all(color: Colors.white, width: 1.5);
+    } else if (isFuture) {
+      cellBorder = Border.all(
+        color: Colors.white.withValues(alpha: 0.04),
+        width: 0.6,
+      );
+    } else if (level == 0) {
+      cellBorder = Border.all(
+        color: AppColors.colorFFB8B8C2.withValues(alpha: 0.14),
+        width: 0.7,
+      );
+    } else {
+      // Slightly brighter version of the cell's own color for a crisp glass edge
+      final highlightBorder = Color.lerp(fillColor, Colors.white, 0.28)!;
+      cellBorder = Border.all(
+        color: highlightBorder.withValues(alpha: 0.65),
+        width: 0.9,
+      );
+    }
+
+    return Tooltip(
+      message: isFuture
+          ? ''
+          : '${_monthNames[date.month - 1]} ${date.day}: $count',
       child: Container(
-        width: 13,
-        height: 13,
         decoration: BoxDecoration(
-          color: isFuture ? Colors.transparent : AppColors.heatColor(level),
-          borderRadius: BorderRadius.circular(3),
+          color: fillColor,
+          borderRadius: BorderRadius.circular(4),
+          border: cellBorder,
+          // Subtle glow on high-threat days (level 3 & 4)
+          boxShadow: (!isFuture && level >= 3)
+              ? [
+                  BoxShadow(
+                    color: fillColor.withValues(alpha: 0.35),
+                    blurRadius: 4,
+                    spreadRadius: 0,
+                  ),
+                ]
+              : null,
         ),
       ),
     );
@@ -1083,13 +1778,31 @@ class _DailyChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: _DailyChartPainter(
-        counts: counts,
-        peakIndex: peakIndex,
-        startDate: startDate,
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        //color: AppColors.colorFF171624.withValues(alpha: 0.5),
+        gradient: LinearGradient(
+          colors: [
+            AppColors.colorFF1F1E31.withValues(alpha: 0.6),
+            AppColors.colorFF1F1E31.withValues(alpha: 0.9),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.colorFFB8B8C2.withValues(alpha: 0.4),
+        ),
       ),
-      child: const SizedBox.expand(),
+      child: CustomPaint(
+        painter: _DailyChartPainter(
+          counts: counts,
+          peakIndex: peakIndex,
+          startDate: startDate,
+        ),
+        child: const SizedBox.expand(),
+      ),
     );
   }
 }
@@ -1159,8 +1872,8 @@ class _DailyChartPainter extends CustomPainter {
         Paint()
           ..shader = LinearGradient(
             colors: [
-              AppColors.colorFFFF5D68.withValues(alpha: 0.3),
-              AppColors.colorFFFF5D68.withValues(alpha: 0.01),
+              AppColors.tierColors[2].withValues(alpha: 0.3),
+              AppColors.tierColors[2].withValues(alpha: 0.01),
             ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -1176,7 +1889,7 @@ class _DailyChartPainter extends CustomPainter {
       canvas.drawPath(
         linePath,
         Paint()
-          ..color = AppColors.colorFFFF5D68
+          ..color = AppColors.tierColors[2]
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.5
           ..strokeJoin = StrokeJoin.round,
@@ -1188,21 +1901,21 @@ class _DailyChartPainter extends CustomPainter {
       peak,
       5,
       Paint()
-        ..color = AppColors.colorFFFF5D68
+        ..color = AppColors.tierColors[2]
         ..style = PaintingStyle.fill,
     );
     canvas.drawCircle(
       peak,
       8,
       Paint()
-        ..color = AppColors.colorFFFF5D68.withValues(alpha: 0.25)
+        ..color = AppColors.tierColors[2].withValues(alpha: 0.25)
         ..style = PaintingStyle.fill,
     );
     canvas.drawCircle(
       peak,
       4,
       Paint()
-        ..color = AppColors.colorFF1F1E31
+        ..color = AppColors.colorFF9E3948
         ..style = PaintingStyle.fill,
     );
 

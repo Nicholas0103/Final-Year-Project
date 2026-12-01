@@ -2000,13 +2000,13 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
             _currentQuestion.options.length,
             (index) => _buildQuizOption(index),
           ),
-          Divider(
-            color: Colors.white.withOpacity(0.2),
-            thickness: 1.5,
-            height: 30,
-          ),
           if (_hasAnswered) ...[
-            const SizedBox(height: 8),
+            Divider(
+              color: Colors.white.withOpacity(0.2),
+              thickness: 1.5,
+              height: 30,
+            ),
+            const SizedBox(height: 7),
             Align(
               alignment: Alignment.centerLeft,
               child: _buildQuizExperienceStatus(),

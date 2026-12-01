@@ -726,6 +726,13 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
             ),
             borderRadius: BorderRadius.circular(25),
             border: Border.all(color: color.withValues(alpha: 0.5)),
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: 0.02),
+                blurRadius: 10,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -827,30 +834,30 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
         _ThreatLessonSection(
           title: 'How to recognize it?',
           icon: Icons.visibility_rounded,
-          color: recognitionColor,
+          color: definitionColor,
           child: _ThreatPointList(
             points: lesson.howToRecognize,
-            color: recognitionColor,
+            color: definitionColor,
             style: _ThreatPointStyle.bullets,
           ),
         ),
         _ThreatLessonSection(
           title: 'What should I do if it happens?',
           icon: Icons.checklist_rounded,
-          color: safetyColor,
+          color: definitionColor,
           child: _ThreatPointList(
             points: lesson.howToSolve,
-            color: safetyColor,
+            color: definitionColor,
             style: _ThreatPointStyle.steps,
           ),
         ),
         _ThreatLessonSection(
           title: 'How can I avoid it?',
           icon: Icons.shield_outlined,
-          color: safetyColor,
+          color: recognitionColor,
           child: _ThreatPointList(
             points: lesson.howToAvoid,
-            color: safetyColor,
+            color: recognitionColor,
             style: _ThreatPointStyle.avoidance,
           ),
         ),
@@ -880,40 +887,42 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
           label: _isSavingLearnedLesson
               ? 'Saving progress...'
               : isLearned
-              ? 'Undo · mark not learned'
-              : 'I learned this',
-          icon: isLearned ? Icons.undo_rounded : Icons.school_rounded,
+              ? 'Learned'
+              : 'Mark as Learned',
+          icon: isLearned
+              ? Icons.check_circle_rounded
+              : Icons.library_books_rounded,
+          isLearned: isLearned,
           onPressed: _isSavingLearnedLesson
               ? null
               : () => _setLessonLearned(lesson, isLearned: !isLearned),
           isLoading: _isSavingLearnedLesson,
         ),
+
         const SizedBox(height: 12),
       ],
     );
   }
 
   Widget _buildLessonStatusBanner(bool isLearned, Color color) {
-    final statusColor = isLearned
-        ? AppColors.colorFF78D9A8
-        : AppColors.colorFFB8B8C2;
+    final statusColor = isLearned ? color : AppColors.colorFFB8B8C2;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            AppColors.colorFF1F1E31.withValues(alpha: 0.6),
-            AppColors.colorFF1F1E31.withValues(alpha: 0.9),
+            statusColor.withValues(alpha: 0.1),
+            statusColor.withValues(alpha: 0.05),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.3), width: 0.7),
+        border: Border.all(color: statusColor.withValues(alpha: 0.5), width: 1),
         boxShadow: [
           BoxShadow(
-            color: color.withValues(alpha: 0.08),
+            color: statusColor.withValues(alpha: 0.02),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
@@ -921,31 +930,62 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
       ),
       child: Row(
         children: [
-          const Text(
-            'STATUS',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.7,
-            ),
-          ),
-          const SizedBox(width: 11),
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _ThreatLibraryPill(
-                    label: isLearned ? 'LEARNED' : 'NOT LEARNED',
-                    color: statusColor,
-                    icon: isLearned
-                        ? Icons.school_rounded
-                        : Icons.check_circle_outline_rounded,
-                  ),
-                ],
+          // Left Icon Badge
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: statusColor.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(
+                color: statusColor.withValues(alpha: 0.0),
+                width: 1,
               ),
             ),
+            child: Icon(
+              isLearned ? Icons.verified_rounded : Icons.auto_stories_outlined,
+              size: 18,
+              color: statusColor,
+            ),
+          ),
+          const SizedBox(width: 12),
+
+          // Title + Contextual Subtext
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'STATUS',
+                  style: TextStyle(
+                    color: Colors.white60,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  isLearned ? 'Saved to library!' : 'Ready to review!',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+
+          // Right Status Pill
+          _ThreatLibraryPill(
+            label: isLearned ? 'LEARNED' : 'NOT LEARNED',
+            color: statusColor,
+            icon: isLearned ? Icons.school_rounded : Icons.schedule_rounded,
           ),
         ],
       ),
@@ -1267,11 +1307,22 @@ class _ThreatLibraryPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
     decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.14),
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [color.withValues(alpha: 0.2), color.withValues(alpha: 0.2)],
+      ),
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: color.withValues(alpha: 0.6)),
+      border: Border.all(color: color.withValues(alpha: 0.55), width: 1),
+      /*boxShadow: [
+        BoxShadow(
+          color: color.withValues(alpha: 0.12),
+          blurRadius: 8,
+          offset: const Offset(0, 2),
+        ),
+      ],*/
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -1298,17 +1349,22 @@ class _ThreatLibraryActionButton extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onPressed,
+    this.isLearned = false,
     this.isLoading = false,
   });
 
   final String label;
   final IconData icon;
   final VoidCallback? onPressed;
+  final bool isLearned;
   final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
-    const color = AppColors.colorFF9AA7FF;
+    // Purple action color when unlearned; mint green to match your status pill when learned
+    final color = isLearned ? AppColors.colorFF78D9A8 : AppColors.colorFFB9A2FF;
+    final foregroundColor = isLearned ? AppColors.colorFF78D9A8 : Colors.white;
+
     return Opacity(
       opacity: onPressed == null ? 0.55 : 1,
       child: Material(
@@ -1317,43 +1373,67 @@ class _ThreatLibraryActionButton extends StatelessWidget {
         child: Ink(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [
-                color.withValues(alpha: 0.42),
-                color.withValues(alpha: 0.16),
-              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: isLearned
+                  ? [
+                      // Subtle, settled transparency when already learned
+                      color.withValues(alpha: 0.16),
+                      color.withValues(alpha: 0.06),
+                    ]
+                  : [
+                      // Richer, punchier gradient when ready to mark as learned
+                      color.withValues(alpha: 0.48),
+                      color.withValues(alpha: 0.22),
+                    ],
             ),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: color.withValues(alpha: 0.55)),
+            border: Border.all(
+              color: color.withValues(alpha: isLearned ? 0.45 : 0.65),
+              width: isLearned ? 1 : 1.2,
+            ),
+            boxShadow: isLearned
+                ? null
+                : [
+                    BoxShadow(
+                      color: color.withValues(alpha: 0.18),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
           ),
           child: InkWell(
             onTap: onPressed,
             borderRadius: BorderRadius.circular(14),
+            splashColor: color.withValues(alpha: 0.15),
+            highlightColor: color.withValues(alpha: 0.08),
             child: SizedBox(
               width: double.infinity,
               height: 48,
               child: Center(
                 child: isLoading
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: foregroundColor,
                         ),
                       )
                     : Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          Icon(icon, size: 18, color: foregroundColor),
+                          const SizedBox(width: 8),
                           Text(
                             label,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: foregroundColor,
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
+                              letterSpacing: 0.2,
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          Icon(icon, size: 18, color: Colors.white),
                         ],
                       ),
               ),
@@ -1541,7 +1621,6 @@ class _ThreatPointList extends StatelessWidget {
                 Container(
                   width: 22,
                   height: 22,
-                  margin: const EdgeInsets.only(top: 2),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
@@ -1559,13 +1638,19 @@ class _ThreatPointList extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
-                    points[index],
-                    textAlign: TextAlign.justify,
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 13,
-                      height: 1.35,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 22),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        points[index],
+                        textAlign: TextAlign.justify,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 13,
+                          height: 1.35,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -1574,69 +1659,78 @@ class _ThreatPointList extends StatelessWidget {
           ),
       ],
     ),
-    _ThreatPointStyle.steps => Column(
-      children: [
-        for (var index = 0; index < points.length; index++)
-          Padding(
-            padding: EdgeInsets.only(
-              bottom: index == points.length - 1 ? 0 : 8,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: 22,
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 22,
-                        height: 22,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.18),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: color.withValues(alpha: 0.8),
+
+    _ThreatPointStyle.steps => Builder(
+      builder: (context) {
+        const double stepGap = 16;
+
+        return Column(
+          children: [
+            for (var index = 0; index < points.length; index++)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      width: 22,
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 22,
+                            height: 22,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: color.withValues(alpha: 0.18),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: color.withValues(alpha: 0.1),
+                              ),
+                            ),
+                            child: Text(
+                              _romanNumeral(index + 1),
+                              style: TextStyle(
+                                color: color,
+                                fontSize: 8,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ),
+                          if (index < points.length - 1)
+                            Expanded(
+                              child: Container(
+                                width: 2,
+                                color: color.withValues(alpha: 0.55),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          top: 1,
+                          bottom: index == points.length - 1 ? 0 : stepGap,
                         ),
                         child: Text(
-                          _romanNumeral(index + 1),
-                          style: TextStyle(
-                            color: color,
-                            fontSize: 8,
-                            fontWeight: FontWeight.w800,
+                          points[index],
+                          textAlign: TextAlign.justify,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 13,
+                            height: 1.35,
                           ),
                         ),
                       ),
-                      if (index < points.length - 1)
-                        Container(
-                          width: 2,
-                          height: 19,
-                          color: color.withValues(alpha: 0.55),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 1),
-                    child: Text(
-                      points[index],
-                      textAlign: TextAlign.justify,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 13,
-                        height: 1.35,
-                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-      ],
+              ),
+          ],
+        );
+      },
     ),
+
     _ThreatPointStyle.avoidance => Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -1656,7 +1750,11 @@ class _ThreatPointList extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.check_rounded, color: color, size: 15),
+                Icon(
+                  Icons.check_rounded,
+                  color: AppColors.colorFF78D9A8.withValues(alpha: 0.8),
+                  size: 15,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
