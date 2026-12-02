@@ -639,7 +639,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       _buildMetricsRow(alertList.length, blockedCount),
                       const SizedBox(height: 9),
                       Divider(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(alpha:0.2),
                         thickness: 1.5,
                         height: 30,
                       ),
@@ -826,7 +826,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         return Column(
                           children: [
                             swipeTile,
-                            const SizedBox(height: 13), //TODO
+                            const SizedBox(height: 13),
                             quickSpotTile,
                           ],
                         );
@@ -1567,7 +1567,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildRecentThreatTile(Map<String, dynamic> alert, bool isLast) {
     final parsedTier = int.tryParse(alert['tier']?.toString() ?? '') ?? 1;
     final tier = parsedTier.clamp(1, 3).toInt();
-    final tierColor = AppColors.tierColors[tier - 1];
+    //final tierColor = AppColors.tierColors[tier - 1];
     final sourceIp = _alertText(alert, [
       'source_ip',
       'src_ip',
@@ -1828,7 +1828,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.deepOrange.withOpacity(0.15),
+              color: Colors.deepOrange.withValues(alpha:0.15),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: Colors.deepOrange),
             ),
@@ -1900,7 +1900,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
             decoration: BoxDecoration(
               color: AppColors.colorFF2C2C2C,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.amber.withOpacity(0.5)),
+              border: Border.all(color: Colors.amber.withValues(alpha:0.5)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1957,8 +1957,8 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
               width: double.infinity,
               decoration: BoxDecoration(
                 color: selectedOption == 1
-                    ? Colors.green.shade900.withOpacity(0.5)
-                    : Colors.red.shade900.withOpacity(0.5),
+                    ? Colors.green.shade900.withValues(alpha:0.5)
+                    : Colors.red.shade900.withValues(alpha:0.5),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -2020,7 +2020,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: isSelected
-              ? Colors.amber.withOpacity(0.1)
+              ? Colors.amber.withValues(alpha:0.1)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: borderColor, width: isSelected ? 1.5 : 1.0),

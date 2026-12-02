@@ -157,28 +157,55 @@ class _SettingsPageState extends State<SettingsPage> {
         padding: const EdgeInsets.all(16),
         children: [
           Container(
+            width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.colorFF1F1E31,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              gradient: LinearGradient(
+                colors: [
+                  Color.lerp(
+                    AppColors.colorFF242338,
+                    AppColors.colorFFB8B8C2,
+                    0.2,
+                  )!,
+                  AppColors.colorFF242338,
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(25),
+              border: Border.all(
+                color: AppColors.colorFFB8B8C2.withValues(alpha: 0.7),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Notifications',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Choose whether NetAware can send alert notifications to this device.',
-                  style: TextStyle(
-                    color: Colors.white60,
-                    fontSize: 12,
-                    height: 1.4,
+                Padding(
+                  padding: EdgeInsets.only(left: 5, right: 5),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Notifications',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Choose whether NetAware can send alert notifications to this device.',
+                        textAlign: TextAlign.justify,
+                        style: TextStyle(
+                          color: Colors.white60,
+                          fontSize: 12,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+
                 const SizedBox(height: 10),
                 if (notificationsEnabled == null && _loadError == null)
                   const Center(
@@ -188,58 +215,104 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   )
                 else if (_loadError != null)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _loadError!,
-                        style: const TextStyle(color: Colors.redAccent),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      //color: AppColors.colorFF171624.withValues(alpha: 0.5),
+                      gradient: LinearGradient(
+                        colors: [
+                          AppColors.colorFF1F1E31.withValues(alpha: 0.6),
+                          AppColors.colorFF1F1E31.withValues(alpha: 0.9),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                      TextButton(
-                        onPressed: _loadPreference,
-                        child: const Text('Try again'),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: AppColors.colorFFB8B8C2.withValues(alpha: 0.4),
                       ),
-                    ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _loadError!,
+                          style: const TextStyle(color: Colors.redAccent),
+                        ),
+                        TextButton(
+                          onPressed: _loadPreference,
+                          child: const Text('Try again'),
+                        ),
+                      ],
+                    ),
                   )
                 else
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    secondary: Icon(
-                      notificationsEnabled == true
-                          ? Icons.notifications_active_rounded
-                          : Icons.notifications_off_rounded,
-                      color: notificationsEnabled == true
-                          ? AppColors.colorFF78D9A8
-                          : AppColors.colorFF9AA7FF,
+                  Container(
+                    padding: const EdgeInsets.only(
+                      left: 16,
+                      right: 16,
+                      top: 5,
+                      bottom: 7,
                     ),
-                    title: const Text(
-                      'Alert notifications',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white70,
+                    decoration: BoxDecoration(
+                      //color: AppColors.colorFF171624.withValues(alpha: 0.5),
+                      gradient: LinearGradient(
+                        colors: [
+                          AppColors.colorFF1F1E31.withValues(alpha: 0.6),
+                          AppColors.colorFF1F1E31.withValues(alpha: 0.9),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: AppColors.colorFFB8B8C2.withValues(alpha: 0.4),
                       ),
                     ),
-                    subtitle: Text(
-                      _isSaving
-                          ? 'Updating…'
-                          : notificationsEnabled == true
-                          ? 'You can receive alert notifications.'
-                          : 'Alert notifications are turned off.',
-                      style: const TextStyle(
-                        color: Colors.white60,
-                        fontSize: 12,
+                    child: SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      secondary: Icon(
+                        notificationsEnabled == true
+                            ? Icons.notifications_active_rounded
+                            : Icons.notifications_off_rounded,
+                        color: notificationsEnabled == true
+                            ? AppColors.colorFF78D9A8
+                            : AppColors.colorFF9AA7FF,
                       ),
+                      title: const Text(
+                        'Alert notifications',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white70,
+                          fontSize: 14,
+                        ),
+                      ),
+                      subtitle: Padding(
+                        padding: EdgeInsets.only(right: 10),
+                        child: Text(
+                          _isSaving
+                              ? 'Updating…'
+                              : notificationsEnabled == true
+                              ? 'You can receive alert notifications.'
+                              : 'Alert notifications are turned off.',
+                          textAlign: TextAlign.justify,
+                          style: const TextStyle(
+                            color: Colors.white54,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                      value: notificationsEnabled == true,
+                      activeColor: AppColors.tierColors[0],
+                      activeTrackColor: AppColors.tierColors[0].withValues(
+                        alpha: 0.4,
+                      ),
+                      inactiveThumbColor: AppColors.colorFF9AA7FF,
+                      inactiveTrackColor: AppColors.colorFF9AA7FF.withValues(
+                        alpha: 0.2,
+                      ),
+                      onChanged: _isSaving ? null : _setNotificationsEnabled,
                     ),
-                    value: notificationsEnabled == true,
-                    activeColor: AppColors.tierColors[0],
-                    activeTrackColor: AppColors.tierColors[0].withValues(
-                      alpha: 0.4,
-                    ),
-                    inactiveThumbColor: AppColors.colorFF9AA7FF,
-                    inactiveTrackColor: AppColors.colorFF9AA7FF.withValues(
-                      alpha: 0.2,
-                    ),
-                    onChanged: _isSaving ? null : _setNotificationsEnabled,
                   ),
               ],
             ),

@@ -82,6 +82,44 @@ void main() {
     },
   );
 
+  test('30 scenarios keep all three categories represented every day', () {
+    final categories = [
+      ...List<String>.filled(10, 'message'),
+      ...List<String>.filled(10, 'email'),
+      ...List<String>.filled(10, 'browser'),
+    ];
+    final date = DateTime.utc(2026, 12, 1);
+    final daysSinceEpoch = date.difference(DateTime.utc(1970)).inDays;
+    final firstDay = date.subtract(
+      Duration(
+        days: daysSinceEpoch % (30 ~/ SwipeScenarioSchedule.scenariosPerDay),
+      ),
+    );
+    final cycleSelections = List.generate(
+      6,
+      (day) => SwipeScenarioSchedule.indicesForDate(
+        firstDay.add(Duration(days: day)),
+        30,
+        categories: categories,
+      ),
+    );
+
+    for (final selection in cycleSelections) {
+      expect(selection, hasLength(5));
+      expect(selection.toSet(), hasLength(5));
+      expect(selection.map((index) => categories[index]).toSet(), {
+        'message',
+        'email',
+        'browser',
+      });
+    }
+
+    expect(
+      cycleSelections.expand((selection) => selection).toSet(),
+      hasLength(30),
+    );
+  });
+
   test('requires enough scenarios to fill a daily set', () {
     expect(
       () => SwipeScenarioSchedule.indicesForDate(DateTime(2026, 11, 15), 4),

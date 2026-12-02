@@ -746,7 +746,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                 ),
                 const SizedBox(height: 9),
                 Divider(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   thickness: 1.5,
                   height: 30,
                 ),
@@ -1276,8 +1276,9 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
 
     if (days > 0) return '${days}d ${hours}h';
     if (hours > 0) return '${hours}h ${minutes}m';
-    if (minutes > 0)
+    if (minutes > 0) {
       return seconds == 0 ? '${minutes}m' : '${minutes}m ${seconds}s';
+    }
     return '${seconds}s';
   }
 
@@ -1583,9 +1584,9 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppTooltip(
-            message: 'Threat category: ${_eduData.categoryTitle}.',
+            message: 'Threat category: ${_threatGuidance.title}.',
             child: Text(
-              _eduData.categoryTitle,
+              _threatGuidance.title,
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 14,
@@ -1595,9 +1596,9 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
           ),
           const SizedBox(height: 8),
           AppTooltip(
-            message: 'Explanation: ${_eduData.overview}',
+            message: 'Explanation: ${_threatGuidance.explanation}',
             child: Text(
-              _eduData.overview,
+              _threatGuidance.explanation,
               textAlign: TextAlign.justify,
               style: const TextStyle(
                 color: Colors.white70,
@@ -2002,7 +2003,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
           ),
           if (_hasAnswered) ...[
             Divider(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               thickness: 1.5,
               height: 30,
             ),

@@ -55,36 +55,32 @@ class SwipeScenarioSchedule {
       for (var index = 0; index < categories.length; index++) {
         groups.putIfAbsent(categories[index], () => []).add(index);
       }
+
+      final expectedPerCategory = scenarioCount ~/ 3;
       if (groups.length != 3 ||
+          scenarioCount % 3 != 0 ||
           groups.values.any(
-            (indices) => indices.length != 2 * daysPerCycle - 1,
+            (indices) => indices.length != expectedPerCategory,
           )) {
         throw ArgumentError.value(
           categories,
           'categories',
-          'Expected three equally sized categories for a balanced daily mix.',
+          'Expected 3 categories with $expectedPerCategory scenarios each.',
         );
       }
 
       final random = math.Random(cycleIndex);
-      final singleScenarioDays = List<int>.generate(
-        daysPerCycle,
-        (index) => index,
-      )..shuffle(random);
       final dailyIndices = List.generate(daysPerCycle, (_) => <int>[]);
-      var categoryIndex = 0;
+      var slotOffset = 0;
+
       for (final indices in groups.values) {
         final shuffledIndices = List<int>.of(indices)..shuffle(random);
-        final singleDay = singleScenarioDays[categoryIndex++];
-        var scenarioIndex = 0;
-        for (var day = 0; day < daysPerCycle; day++) {
-          final count = day == singleDay ? 1 : 2;
-          dailyIndices[day].addAll(
-            shuffledIndices.skip(scenarioIndex).take(count),
-          );
-          scenarioIndex += count;
+        for (final idx in shuffledIndices) {
+          dailyIndices[slotOffset % daysPerCycle].add(idx);
+          slotOffset++;
         }
       }
+
       return dailyIndices[dayInCycle]..shuffle(random);
     }
 
@@ -105,7 +101,6 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       sender: 'Unknown number',
       message:
           'You won a RM500 gift card! Claim your prize in 10 minutes: [link]',
-      accent: r'$500 gift card',
       isSuspicious: true,
       explanation:
           'Unexpected prizes and a countdown are pressure tactics. Do not open the link.',
@@ -116,7 +111,6 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       sender: 'Bank Support',
       message:
           'Your bank account is locked. Send your PIN here to restore access immediately.',
-      accent: 'Send your PIN',
       isSuspicious: true,
       explanation:
           'A bank should never ask for your PIN in a message. Contact the bank using its official app or number.',
@@ -127,7 +121,6 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       sender: 'Alex',
       message:
           'Hey, I lost my phone. Can you send me the six-digit sign-in code you just got?',
-      accent: 'send me the six-digit sign-in code',
       isSuspicious: true,
       explanation:
           'Never share a sign-in code, even with someone claiming to be a friend. Verify with them another way.',
@@ -138,7 +131,6 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       sender: 'School Robotics Club',
       message:
           'Reminder: robotics club meets in Room 12 at 3:30 today. Ask Ms. Lee if you need directions.',
-      accent: 'Room 12 at 3:30',
       isSuspicious: false,
       explanation:
           'This routine reminder gives clear details and does not ask you to click, pay, or share private information.',
@@ -149,72 +141,165 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       sender: 'Mum',
       message:
           'I\'m picking you up at the usual gate after practice. Call me if plans change.',
-      accent: 'usual gate after practice',
       isSuspicious: false,
       explanation:
           'This is an expected message from a known contact with no suspicious request or link.',
     ),
     _SwipeScenario(
-      icon: Icons.lock_rounded,
-      type: _ScenarioType.email,
-      sender: 'security_alerts@bank.com',
+      icon: Icons.local_shipping_rounded,
+      type: _ScenarioType.message,
+      sender: '+60 11-5892 4410',
       message:
-          'Your account will close today. Open the attached form and enter your password to keep it active.',
-      accent: 'enter your password',
+          'Parcel delivery failed due to RM1.50 address fee. Pay here before 6 PM or item returns: [link]',
       isSuspicious: true,
       explanation:
-          'Threats of immediate account closure and requests for passwords are common phishing signs. Check through the official bank app.',
+          'Small delivery fees from random numbers are classic card scams. Check your parcel tracking inside the official courier app instead.',
+    ),
+    _SwipeScenario(
+      icon: Icons.work_outline_rounded,
+      type: _ScenarioType.message,
+      sender: 'PartTime Jobs MY',
+      message:
+          'Easy remote task paying RM250 a day! Reply YES and deposit RM50 to unlock VIP tasks.',
+      isSuspicious: true,
+      explanation:
+          'Real jobs do not ask you to pay a deposit to unlock tasks. Treat upfront payment requests as a scam.',
+    ),
+    _SwipeScenario(
+      icon: Icons.event_available_rounded,
+      type: _ScenarioType.message,
+      sender: 'Campus Library',
+      message:
+          'Your borrowed book is due on Friday. You can renew it online through the student portal.',
+      isSuspicious: false,
+      explanation:
+          'This is a normal reminder with no urgent threat, payment request, or suspicious link.',
+    ),
+    _SwipeScenario(
+      icon: Icons.people_rounded,
+      type: _ScenarioType.message,
+      sender: 'Daniel',
+      message:
+          'Bro are you still joining futsal at 8 tonight? I can grab a drink for you on the way.',
+      isSuspicious: false,
+      explanation:
+          'This is a casual message from a friend about normal plans and does not ask for money, codes, or links.',
+    ),
+    _SwipeScenario(
+      icon: Icons.card_giftcard_rounded,
+      type: _ScenarioType.message,
+      sender: 'Wallet Rewards',
+      message:
+          'Congrats! You are selected for a free gaming console. Log in with your account here: [link]',
+      isSuspicious: true,
+      explanation:
+          'Fake giveaway links often copy login pages to steal account credentials. Always check official accounts directly.',
+    ),
+    _SwipeScenario(
+      icon: Icons.lock_rounded,
+      type: _ScenarioType.email,
+      sender: 'security-alert@bank-verify-my.com',
+      message:
+          'Dear Customer,\n\nYour online banking access will be suspended today due to unusual login activity. Open the attached HTML form and enter your password to keep your account active.\n\nRegards,\nAccount Security Team',
+      isSuspicious: true,
+      explanation:
+          'Fake sender domains, threats of immediate closure, and HTML login attachments are classic phishing signs. Check your account in the official bank app instead.',
     ),
     _SwipeScenario(
       icon: Icons.sports_esports_rounded,
       type: _ScenarioType.email,
-      sender: 'game_prizes@rewards.com',
+      sender: 'rewards@valor-freecredits.net',
       message:
-          'You have been selected for free game credits! Reply with your account password to receive them.',
-      accent: 'Reply with your account password',
+          'Hey Gamer,\n\nCongrats! You were randomly picked for 5,000 free game credits. Reply to this email with your username and password within 2 hours so we can top up your account.\n\nCheers,\nPlayer Rewards Team',
       isSuspicious: true,
       explanation:
-          'A real service will not need your password by email to award a prize. Do not reply or share account details.',
+          'Real game companies will never ask for your password over email to send rewards. Do not reply or share login details.',
     ),
     _SwipeScenario(
       icon: Icons.menu_book_rounded,
       type: _ScenarioType.email,
-      sender: 'library@school.com',
+      sender: 'library@campus.edu.my',
       message:
-          'Hello, your library book is due next Wednesday. You can renew it at the school library desk.',
-      accent: 'due next Wednesday',
+          'Hi,\n\nJust a quick reminder that your borrowed book is due next Wednesday. You can renew it at the main library counter before the due date.\n\nBest regards,\nCampus Library Desk',
       isSuspicious: false,
       explanation:
-          'This ordinary reminder names a clear action that can be completed in person, without asking for sensitive details.',
+          'This normal reminder comes from an official school address and suggests an in-person action without asking for links or passwords.',
     ),
     _SwipeScenario(
       icon: Icons.science_rounded,
       type: _ScenarioType.email,
-      sender: 'mslee@school.com>',
+      sender: 'mslee@school.edu.my',
       message:
-          'The science fair is on Friday in the main hall. Please bring your project poster. See you there!',
-      accent: 'science fair is on Friday',
+          'Hi everyone,\n\nThe science exhibition starts this Friday at 9:00 AM in the main hall. Please bring your printed poster by 8:30 AM to set up your booth.\n\nSee you there,\nMs. Lee',
       isSuspicious: false,
       explanation:
-          'This expected school notice gives useful event details and does not pressure you to follow a link or reveal information.',
+          'This expected notice from a known teacher gives clear event details and does not pressure you to click links or share private info.',
     ),
     _SwipeScenario(
       icon: Icons.cloud_rounded,
       type: _ScenarioType.email,
-      sender: 'cloud_storage@support.com',
+      sender: 'no-reply@cloud-drive-alert.org',
       message:
-          'Your storage is full. Sign in using the attached page within one hour or your photos will be deleted.',
-      accent: 'within one hour',
+          'Warning,\n\nYour cloud storage is 100% full. Log in using the attached verification link within 1 hour or all your synced photos and files will be permanently deleted.\n\nThanks,\nCloud Storage Support',
       isSuspicious: true,
       explanation:
-          'A short deadline and threat of losing files can rush you into a fake sign-in page. Check storage in the official app.',
+          'A short one-hour countdown and threat of losing your photos are meant to make you panic. Check your real storage status directly inside the official app.',
+    ),
+    _SwipeScenario(
+      icon: Icons.school_rounded,
+      type: _ScenarioType.email,
+      sender: 'grants@student-aid-award.com',
+      message:
+          'Hello Student,\n\nYou qualify for a RM1,500 youth education grant! To claim your funds, reply with a clear photo of your IC and your bank card number today.\n\nSincerely,\nStudent Grant Committee',
+      isSuspicious: true,
+      explanation:
+          'Real scholarships never ask you to email photos of your IC or bank card details. This is an identity theft scam.',
+    ),
+    _SwipeScenario(
+      icon: Icons.subscriptions_rounded,
+      type: _ScenarioType.email,
+      sender: 'billing@streamflix-renew.co',
+      message:
+          'Hi,\n\nYour monthly streaming payment failed and your plan is on hold. Update your credit card details here to avoid a late penalty fee: [link]\n\nSupport Team,\nStreamFlix Billing',
+      isSuspicious: true,
+      explanation:
+          'Notice the look-alike domain name and fake penalty threat. Always check subscription billing directly inside the official app or website.',
+    ),
+    _SwipeScenario(
+      icon: Icons.folder_shared_rounded,
+      type: _ScenarioType.email,
+      sender: 'thomas.tan@student.edu.my',
+      message:
+          'Hey,\n\nI finished my part of the presentation slides for tomorrow. Let me know if the font size looks okay when you review it later.\n\nYour friend,\nThomas',
+      isSuspicious: false,
+      explanation:
+          'This is a normal message from a classmate about ongoing group work with no suspicious attachments, urgency, or login requests.',
+    ),
+    _SwipeScenario(
+      icon: Icons.confirmation_number_rounded,
+      type: _ScenarioType.email,
+      sender: 'events@youth-techfest.my',
+      message:
+          'Hi there,\n\nThanks for registering for Saturday\'s Youth Tech Workshop. Show your student ID at the registration desk when you arrive at 10:00 AM.\n\nWarm regards,\nYouth TechFest Organizers',
+      isSuspicious: false,
+      explanation:
+          'This confirmation matches an expected event registration and asks for nothing sensitive online.',
+    ),
+    _SwipeScenario(
+      icon: Icons.admin_panel_settings_rounded,
+      type: _ScenarioType.email,
+      sender: 'it-helpdesk@university-portal-login.net',
+      message:
+          'Urgent Notice,\n\nAll students must download and run the attached Password_Reset_Tool.exe file before midnight to keep campus Wi-Fi access.\n\nIT Department,\nCampus Helpdesk',
+      isSuspicious: true,
+      explanation:
+          'Real IT teams never ask students to run .exe files sent over email to reset passwords. Executable attachments often carry malware.',
     ),
     _SwipeScenario(
       icon: Icons.security_rounded,
       type: _ScenarioType.browser,
       sender: 'security-check.example',
       message: 'Your device is infected! Tap to scan and remove viruses now.',
-      accent: 'device is infected',
       isSuspicious: true,
       explanation:
           'A web ad cannot reliably diagnose your device this way. Close it and use security tools you already trust.',
@@ -224,7 +309,6 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       type: _ScenarioType.browser,
       sender: 'free-gems.example',
       message: 'Get unlimited game gems! Install this file to unlock them.',
-      accent: 'Install this file',
       isSuspicious: true,
       explanation:
           'A free-currency offer asking you to install an unknown file may expose your device or account. Use the official store.',
@@ -235,7 +319,6 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       sender: 'prize-draw.example',
       message:
           'You are today\'s lucky visitor. Enter your home address to claim a new tablet.',
-      accent: 'Enter your home address',
       isSuspicious: true,
       explanation:
           'Unrequested prizes that collect personal details are suspicious. Do not enter your address.',
@@ -246,7 +329,6 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       sender: 'learn.school.example',
       message:
           'Sponsored: Free coding workshop for students. See the schedule on your school\'s learning portal.',
-      accent: 'your school\'s learning portal',
       isSuspicious: false,
       explanation:
           'The promotion points to a known school portal and does not request private information or rush you.',
@@ -257,10 +339,59 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       sender: 'store.example',
       message:
           'Sponsored: Save 20% on notebooks in the official school supplies store. Offer ends Sunday.',
-      accent: 'official school supplies store',
       isSuspicious: false,
       explanation:
           'This is a normal sale notice from a recognizable store. If unsure, open the store\'s official site yourself.',
+    ),
+    _SwipeScenario(
+      icon: Icons.system_update_rounded,
+      type: _ScenarioType.browser,
+      sender: 'browser-patch-now.example',
+      message:
+          'Critical Browser Update Required! Download Update_Patch.exe now or your browser will stop working.',
+      isSuspicious: true,
+      explanation:
+          'Real browsers update through their built-in settings menu, never through random website pop-ups asking you to run an .exe file.',
+    ),
+    _SwipeScenario(
+      icon: Icons.notifications_active_rounded,
+      type: _ScenarioType.browser,
+      sender: 'video-stream-hd.example',
+      message:
+          'Press Allow on the browser notification box above to prove you are not a robot and unlock the video.',
+      isSuspicious: true,
+      explanation:
+          'Human verification checks never ask you to enable browser notifications. Clicking Allow lets shady sites spam fake virus alerts to your screen.',
+    ),
+    _SwipeScenario(
+      icon: Icons.extension_rounded,
+      type: _ScenarioType.browser,
+      sender: 'fast-vpn-free.example',
+      message:
+          'Add our free extension to unblock all movies and read and change all your data on every website you visit.',
+      isSuspicious: true,
+      explanation:
+          'Shady browser extensions asking to read all website data can spy on your passwords and session cookies.',
+    ),
+    _SwipeScenario(
+      icon: Icons.cookie_rounded,
+      type: _ScenarioType.browser,
+      sender: 'news.campus.example',
+      message:
+          'We use essential cookies to keep this site running smoothly. Manage your cookie preferences or accept below.',
+      isSuspicious: false,
+      explanation:
+          'This is a standard cookie notice on a normal site and does not ask you to download files or enter passwords.',
+    ),
+    _SwipeScenario(
+      icon: Icons.dark_mode_rounded,
+      type: _ScenarioType.browser,
+      sender: 'docs.workspace.example',
+      message:
+          'New Feature: Dark theme is now available in your display settings. Try it anytime from the top menu.',
+      isSuspicious: false,
+      explanation:
+          'This is a normal in-app feature tip pointing to your own menu settings without external downloads or urgent threats.',
     ),
   ];
 
@@ -991,11 +1122,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                     fontSize: 15,
                     height: 1.35,
                   ),
-                  children: _highlightMessage(
-                    scenario.message,
-                    scenario.accent,
-                    highlightColor,
-                  ),
+                  children: _highlightMessage(scenario.message, highlightColor),
                 ),
               ),
             ),
@@ -1023,33 +1150,15 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
               fontSize: 15.5,
               height: 1.35,
             ),
-            children: _highlightMessage(
-              'Hi User,\n\n${scenario.message}\n\nYour friend,\nNicholas',
-              scenario.accent,
-              highlightColor,
-            ),
+            children: _highlightMessage(scenario.message, highlightColor),
           ),
         ),
       ),
     );
   }
 
-  List<TextSpan> _highlightMessage(
-    String message,
-    String accent,
-    Color highlightColor,
-  ) {
-    final start = message.toLowerCase().indexOf(accent.toLowerCase());
-    if (start < 0) return [TextSpan(text: message)];
-    final end = start + accent.length;
-    return [
-      if (start > 0) TextSpan(text: message.substring(0, start)),
-      TextSpan(
-        text: message.substring(start, end),
-        style: TextStyle(color: highlightColor, fontWeight: FontWeight.w300),
-      ),
-      if (end < message.length) TextSpan(text: message.substring(end)),
-    ];
+  List<TextSpan> _highlightMessage(String message, Color highlightColor) {
+    return [TextSpan(text: message)];
   }
 
   Widget _buildBrowserBody(
@@ -1630,7 +1739,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                     fontSize: 13,
                   ),
                 ),
-                const SizedBox(height: 60),
+                const SizedBox(height: 20),
                 Row(
                   children: [
                     _resultCount(
@@ -1681,7 +1790,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                     valueColor: AlwaysStoppedAnimation<Color>(_safeColor),
                   ),
                 ),
-                const SizedBox(height: 60),
+                const SizedBox(height: 20),
                 Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
@@ -1788,7 +1897,6 @@ class _SwipeScenario {
     required this.type,
     required this.sender,
     required this.message,
-    required this.accent,
     required this.isSuspicious,
     required this.explanation,
   });
@@ -1797,7 +1905,6 @@ class _SwipeScenario {
   final _ScenarioType type;
   final String sender;
   final String message;
-  final String accent;
   final bool isSuspicious;
   final String explanation;
 }

@@ -1114,7 +1114,7 @@ class _RankOverviewPage extends StatelessWidget {
           ),
           const SizedBox(height: 9),
           Divider(
-            color: Colors.white.withOpacity(0.2),
+            color: Colors.white.withValues(alpha: 0.2),
             thickness: 1.5,
             height: 30,
           ),
@@ -2364,9 +2364,9 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
         )
         .toList();
     if (tiers[0] != 1 || tiers[1] != 2 || tiers[2] != 3) return false;
-        final answers = answersValue
-            .map<int?>((value) => value == null ? null : value as int)
-            .toList();
+    final answers = answersValue
+        .map<int?>((value) => value == null ? null : value as int)
+        .toList();
     for (var index = 0; index < currentValue; index++) {
       if (answers[index] == null) return false;
     }
@@ -2795,9 +2795,8 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
               children: [
                 Row(
                   children: [
-                    // 1. Left side group: Icon + Sender tightly packed together
                     Row(
-                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         CircleAvatar(
                           radius: 15,
@@ -2821,7 +2820,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
                         ),
                       ],
                     ),
-                    /*
+
                     // 2. This empty space safely fills the middle gap
                     const Spacer(),
 
@@ -2852,16 +2851,20 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                    ),*/
+                    ),
                   ],
                 ),
                 const SizedBox(height: 9),
-                Text(
-                  '"${question.message}"',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    height: 1.4,
+                Padding(
+                  padding: EdgeInsets.only(left: 2, right: 2),
+                  child: Text(
+                    question.message,
+                    textAlign: TextAlign.justify,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      height: 1.4,
+                    ),
                   ),
                 ),
               ],
@@ -3097,7 +3100,6 @@ class _QuickSpotChoiceTile extends StatelessWidget {
 
 class _QuickSpotActionButton extends StatelessWidget {
   const _QuickSpotActionButton({
-    super.key,
     required this.label,
     required this.icon,
     required this.onPressed,
@@ -3175,7 +3177,7 @@ class _QuickSpotActionButton extends StatelessWidget {
   );
 }
 
-class _LearnSectionTitle extends StatelessWidget {
+/*class _LearnSectionTitle extends StatelessWidget {
   const _LearnSectionTitle({required this.title});
 
   final String title;
@@ -3313,87 +3315,4 @@ class _LearningTag extends StatelessWidget {
       ],
     ),
   );
-}
-
-class TestingPage extends StatefulWidget {
-  const TestingPage({super.key});
-
-  @override
-  State<TestingPage> createState() => _TestingPageState();
-}
-
-class _TestingPageState extends State<TestingPage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Simple Page'),
-        backgroundColor: Colors.blueAccent,
-        foregroundColor: Colors.white,
-        centerTitle: true,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            // Icon Card Header
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.blueAccent.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.flutter_dash,
-                size: 72,
-                color: Colors.blueAccent,
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Welcome Text
-            const Text(
-              'Welcome to Flutter!',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-
-            const Text(
-              'You have pushed the button this many times:',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16, color: Colors.grey),
-            ),
-            const SizedBox(height: 12),
-
-            // Counter Display
-            Text(
-              '$_counter',
-              style: const TextStyle(
-                fontSize: 48,
-                fontWeight: FontWeight.bold,
-                color: Colors.blueAccent,
-              ),
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _incrementCounter,
-        icon: const Icon(Icons.add),
-        label: const Text('Increment'),
-        backgroundColor: Colors.blueAccent,
-        foregroundColor: Colors.white,
-      ),
-    );
-  }
-}
+}*/

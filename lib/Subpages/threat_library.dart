@@ -674,11 +674,6 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
   Widget build(BuildContext context) {
     final tier = _selectedTier;
     final lesson = _selectedLesson;
-    final subtitle = lesson != null
-        ? 'Tier $tier · lesson details'
-        : tier == null
-        ? 'Choose a tier to start'
-        : 'Tier $tier · choose a threat';
 
     return SafeArea(
       top: false,
@@ -990,7 +985,7 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
     final definitionColor = AppColors.colorFFB8B8C2;
     final attackerColor = AppColors.colorFFFF7185;
     final recognitionColor = AppColors.colorFF8AEFFF;
-    final safetyColor = AppColors.colorFF35C98A;
+    //final safetyColor = AppColors.colorFF35C98A;
     return ListView(
       key: ValueKey('lesson-${lesson.id}'),
       padding: const EdgeInsets.all(16),
@@ -1074,7 +1069,7 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
         _buildLessonStatusBanner(isLearned, color),
         const SizedBox(height: 9),
         Divider(
-          color: Colors.white.withOpacity(0.2),
+          color: Colors.white.withValues(alpha: 0.2),
           thickness: 1.5,
           height: 30,
         ),
@@ -1381,19 +1376,19 @@ class _TierLearningCard extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 1),
-                        child: Text(
-                          _tierDescription(tier),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white60,
-                            fontSize: 11,
-                          ),
+                      child: Text(
+                        _tierDescription(tier),
+                        maxLines:
+                            1, // Always 1 line — every card stays the exact same height!
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white60,
+                          fontSize: 11,
                         ),
                       ),
                     ),
+                    const SizedBox(width: 8),
+
                     //const SizedBox(height: 9),
                     /*Text(
                       '$completedCount of ${lessons.length} lessons learned',
@@ -1744,7 +1739,7 @@ String _romanNumeral(int number) => switch (number) {
 String _tierDescription(int tier) => switch (tier) {
   1 => 'Lower-severity activity to notice and monitor.',
   2 => 'Suspicious activity that deserves careful attention.',
-  3 => 'Higher-impact activity that may need an immediate response.',
+  3 => 'High impact activity needing immediate response.',
   _ => 'Explore common threat examples and safe responses.',
 };
 
@@ -1752,7 +1747,6 @@ enum _ThreatPointStyle { bullets, steps, avoidance }
 
 class _ThreatLessonSection extends StatefulWidget {
   const _ThreatLessonSection({
-    super.key,
     required this.title,
     required this.icon,
     required this.color,

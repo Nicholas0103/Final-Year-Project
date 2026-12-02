@@ -53,7 +53,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
 
   static const _surfaceColor = AppColors.colorFF1F1E31;
   static const _accentColor = AppColors.refreshIndicatorColor;
-  static const _borderColor = AppColors.colorFF3D3D61;
+  //static const _borderColor = AppColors.colorFF3D3D61;
   static const _threatTypes = [
     'Device Scanning',
     'Port Scanning',
@@ -105,12 +105,12 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
   String _periodLabel() =>
       '${_monthName(_selectedDate.month)} ${_selectedDate.year}';
 
-  DateTime _monthAtIndex(int index) =>
-      DateTime(1970 + index ~/ 12, index % 12 + 1);
+  //DateTime _monthAtIndex(int index) =>
+  //    DateTime(1970 + index ~/ 12, index % 12 + 1);
 
   int _monthIndex(DateTime date) => (date.year - 1970) * 12 + date.month - 1;
 
-  int _daysInMonth(DateTime date) => DateTime(date.year, date.month + 1, 0).day;
+  //int _daysInMonth(DateTime date) => DateTime(date.year, date.month + 1, 0).day;
 
   static String _monthName(int month) => const [
     'January',
@@ -351,7 +351,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     _selectionRevision.value++;
   }
 
-  Widget _responsiveDialog({required double height, required Widget child}) {
+  /*Widget _responsiveDialog({required double height, required Widget child}) {
     final screen = MediaQuery.sizeOf(context);
     final maxHeight = (screen.height - 48).clamp(180.0, 560.0).toDouble();
     return Dialog(
@@ -364,7 +364,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
         child: Padding(padding: const EdgeInsets.all(18), child: child),
       ),
     );
-  }
+  }*/
 
   Widget _dialogTitle(String title) => Align(
     alignment: Alignment.centerLeft,
@@ -764,7 +764,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     _selectionRevision.value++;
   }
 
-  Widget _buildMonthWheel({
+  /*Widget _buildMonthWheel({
     required DateTime date,
     required DateTime now,
     required FixedExtentScrollController controller,
@@ -1174,7 +1174,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     _dateMode = result.dateMode;
     _selectedDate = result.date;
     _selectionRevision.value++;
-  }
+  }*/
 
   bool _matchesDate(DateTime? date) {
     if (date == null) return false;
@@ -1631,7 +1631,7 @@ class _DateWheelPickerState extends State<_DateWheelPicker> {
     final daysInMonth = DateTime(_date.year, _date.month + 1, 0).day;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10), //TODO
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
       decoration: BoxDecoration(
         color: AppColors.colorFF171624,
         borderRadius: BorderRadius.circular(22),

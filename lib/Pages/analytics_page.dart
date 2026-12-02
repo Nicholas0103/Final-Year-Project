@@ -3,7 +3,7 @@ import '../System/app_colors.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import '../System/alert_date_utils.dart';
-import '../System/app_tooltip.dart';
+//import '../System/app_tooltip.dart';
 
 class AnalyticsPage extends StatelessWidget {
   AnalyticsPage({super.key});
@@ -488,10 +488,7 @@ class _ChartCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (trailing != null) ...[
-                  const SizedBox(width: 12), 
-                  trailing!,
-                ],
+                if (trailing != null) ...[const SizedBox(width: 12), trailing!],
               ],
             ),
           ),
@@ -1098,10 +1095,10 @@ class _ThreatDistributionState extends State<_ThreatDistribution> {
             child: Container(
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
-                color: AppColors.colorFFB8B8C2.withValues(alpha: 0.35),
+                color: AppColors.colorFFB8B8C2.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: AppColors.colorFFB8B8C2.withValues(alpha: 0.6),
+                  color: AppColors.colorFFB8B8C2.withValues(alpha: 0.4),
                 ),
               ),
               child: SegmentedButton<_ThreatDistributionView>(
@@ -1143,7 +1140,7 @@ class _ThreatDistributionState extends State<_ThreatDistribution> {
                   }),
                   backgroundColor: WidgetStateProperty.resolveWith((states) {
                     if (states.contains(WidgetState.selected)) {
-                      return AppColors.colorFFB8B8C2.withValues(alpha: 0.4);
+                      return AppColors.colorFFB8B8C2.withValues(alpha: 0.2);
                     }
                     return Colors.transparent;
                   }),
@@ -1560,7 +1557,7 @@ class _ActivityHeatmap extends StatelessWidget {
             ],
           ),
           Divider(
-            color: Colors.white.withOpacity(0.2),
+            color: Colors.white.withValues(alpha: 0.2),
             thickness: 1.5,
             height: 30,
           ),
