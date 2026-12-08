@@ -15,6 +15,8 @@ import '../Subpages/swipe_game.dart';
 import '../Subpages/threat_library.dart';
 import '../System/threat_questions.dart';
 
+import '../Services/scam_risk_checker_screen.dart';
+
 class LearnPage extends StatefulWidget {
   const LearnPage({super.key});
 
@@ -1601,7 +1603,7 @@ class _SwipeSafetyGameLauncher extends StatelessWidget {
     ),
   );
 }
-
+/*
 class _ScamDetectionTrainingLauncher extends StatelessWidget {
   const _ScamDetectionTrainingLauncher({required this.onTap});
 
@@ -1612,6 +1614,83 @@ class _ScamDetectionTrainingLauncher extends StatelessWidget {
     color: Colors.transparent,
     child: InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Ink(
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              AppColors.colorFF526DDA.withValues(alpha: 0.28),
+              AppColors.colorFF526DDA.withValues(alpha: 0.1),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: AppColors.colorFF8AA6FF.withValues(alpha: 0.32),
+          ),
+        ),
+        child: const Row(
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Color(0x248AA6FF),
+                borderRadius: BorderRadius.all(Radius.circular(14)),
+              ),
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Icon(
+                  Icons.psychology_alt_rounded,
+                  color: AppColors.colorFF8AA6FF,
+                  size: 25,
+                ),
+              ),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Scam Signal Lab',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                  ),
+                  SizedBox(height: 3),
+                  Text(
+                    'Practice with phishing, deepfakes and fake claims',
+                    style: TextStyle(color: Colors.white60, fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 15,
+              color: Colors.white60,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}*/
+
+class _ScamDetectionTrainingLauncher extends StatelessWidget {
+  const _ScamDetectionTrainingLauncher({this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const ScamRiskCheckerScreen()),
+        );
+      },
       borderRadius: BorderRadius.circular(20),
       child: Ink(
         padding: const EdgeInsets.all(15),
