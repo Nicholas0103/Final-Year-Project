@@ -10,6 +10,7 @@ import '../System/badge_progress.dart';
 import '../System/daily_task_progress.dart';
 import '../System/experience_progress.dart';
 import '../System/knowledge_progress.dart';
+import '../Subpages/scam_detection_training.dart';
 import '../Subpages/swipe_game.dart';
 import '../Subpages/threat_library.dart';
 import '../System/threat_questions.dart';
@@ -129,6 +130,10 @@ class _LearnPageState extends State<LearnPage> {
           _ThreatLibraryLauncher(onTap: () => _openThreatLibrary(context)),
           const SizedBox(height: 10),
           _SwipeSafetyGameLauncher(onTap: () => _openSwipeSafetyGame(context)),
+          const SizedBox(height: 10),
+          _ScamDetectionTrainingLauncher(
+            onTap: () => _openScamDetectionTraining(context),
+          ),
           const SizedBox(height: 10),
           const _QuickSpotChallengeLauncher(),
           const SizedBox(height: 14),
@@ -305,6 +310,14 @@ class _LearnPageState extends State<LearnPage> {
       builder: (context) => const SwipeSafetyGame(),
     );
     await _refreshKnowledgeStatus();
+  }
+
+  Future<void> _openScamDetectionTraining(BuildContext context) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => const ScamDetectionTrainingPage(),
+      ),
+    );
   }
 }
 
@@ -1578,6 +1591,79 @@ class _SwipeSafetyGameLauncher extends StatelessWidget {
               ),
             ),
             const Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 15,
+              color: Colors.white60,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _ScamDetectionTrainingLauncher extends StatelessWidget {
+  const _ScamDetectionTrainingLauncher({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Ink(
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              AppColors.colorFF526DDA.withValues(alpha: 0.28),
+              AppColors.colorFF526DDA.withValues(alpha: 0.1),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: AppColors.colorFF8AA6FF.withValues(alpha: 0.32),
+          ),
+        ),
+        child: const Row(
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Color(0x248AA6FF),
+                borderRadius: BorderRadius.all(Radius.circular(14)),
+              ),
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Icon(
+                  Icons.psychology_alt_rounded,
+                  color: AppColors.colorFF8AA6FF,
+                  size: 25,
+                ),
+              ),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Scam Signal Lab',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                  ),
+                  SizedBox(height: 3),
+                  Text(
+                    'Practice with phishing, deepfakes and fake claims',
+                    style: TextStyle(color: Colors.white60, fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
               Icons.arrow_forward_ios_rounded,
               size: 15,
               color: Colors.white60,
