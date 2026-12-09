@@ -1,3 +1,4 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -133,14 +134,13 @@ class KnowledgeRank {
   KnowledgeRank? get nextRank =>
       nextThreshold == null ? null : fromPercentage(nextThreshold!);
 
-  static const bands = <KnowledgeRankBand>[
+  static dynamic get bands => <KnowledgeRankBand>[
     KnowledgeRankBand(
       number: 1,
       name: 'Rookie',
-      fullName: 'Digital Rookie',
+      fullName: S.current.digitalRookie,
       description:
-          'You are starting to recognize common online threats. '
-          'Practice checking details before you act.',
+          '${S.current.youAreStartingToRecognize} ${S.current.practiceCheckingDetailsBeforeYou}',
       minimumPercentage: 0,
       maximumPercentage: 19,
       secondSublevelStart: 7,
@@ -149,10 +149,9 @@ class KnowledgeRank {
     KnowledgeRankBand(
       number: 2,
       name: 'Scout',
-      fullName: 'Cyber Scout',
+      fullName: S.current.cyberScout,
       description:
-          'You can spot familiar warning signs and are learning '
-          'to separate safe from suspicious activity.',
+          '${S.current.youCanSpotFamiliarWarning} to separate safe from suspicious activity.',
       minimumPercentage: 20,
       maximumPercentage: 34,
       secondSublevelStart: 25,
@@ -161,10 +160,9 @@ class KnowledgeRank {
     KnowledgeRankBand(
       number: 3,
       name: 'Hunter',
-      fullName: 'Threat Hunter',
+      fullName: S.current.threatHunter,
       description:
-          'You identify many threats and use evidence to make '
-          'careful decisions.',
+          '${S.current.youIdentifyManyThreatsAnd} careful decisions.',
       minimumPercentage: 35,
       maximumPercentage: 49,
       secondSublevelStart: 40,
@@ -173,10 +171,9 @@ class KnowledgeRank {
     KnowledgeRankBand(
       number: 4,
       name: 'Guardian',
-      fullName: 'Firewall Guardian',
+      fullName: S.current.firewallGuardian,
       description:
-          'You recognize online risks and choose protective '
-          'responses with growing confidence.',
+          '${S.current.youRecognizeOnlineRisksAnd} responses with growing confidence.',
       minimumPercentage: 50,
       maximumPercentage: 69,
       secondSublevelStart: 57,
@@ -185,10 +182,9 @@ class KnowledgeRank {
     KnowledgeRankBand(
       number: 5,
       name: 'Sentinel',
-      fullName: 'Shadow Sentinel',
+      fullName: S.current.shadowSentinel,
       description:
-          'You consistently notice subtle threats and make '
-          'well-informed security decisions.',
+          '${S.current.youConsistentlyNoticeSubtleThreats} well-informed security decisions.',
       minimumPercentage: 70,
       maximumPercentage: 89,
       secondSublevelStart: 77,
@@ -196,11 +192,10 @@ class KnowledgeRank {
     ),
     KnowledgeRankBand(
       number: 6,
-      name: 'Apex Master',
-      fullName: 'Apex Cyber Master',
+      name: S.current.apexMaster,
+      fullName: S.current.apexCyberMaster,
       description:
-          'You show exceptional threat awareness and reliably '
-          'assess signals before acting.',
+          '${S.current.youShowExceptionalThreatAwareness} assess signals before acting.',
       minimumPercentage: 90,
       maximumPercentage: 100,
     ),
@@ -259,8 +254,8 @@ class KnowledgeProgress {
 
     final decoded = jsonDecode(saved);
     if (decoded is! Map<String, dynamic> || decoded['answers'] is! List) {
-      throw const FormatException(
-        'Saved knowledge assessment progress is invalid.',
+      throw FormatException(
+        S.current.savedKnowledgeAssessmentProgressIs,
       );
     }
 
@@ -275,8 +270,8 @@ class KnowledgeProgress {
           answer['id'] is! String ||
           answer['activity'] is! String ||
           answer['result'] is! String) {
-        throw const FormatException(
-          'Saved knowledge assessment progress is invalid.',
+        throw FormatException(
+          S.current.savedKnowledgeAssessmentProgressIs,
         );
       }
 
@@ -287,8 +282,8 @@ class KnowledgeProgress {
       if (id.isEmpty ||
           !ids.add(id) ||
           !const {'correct', 'partial', 'incorrect'}.contains(result)) {
-        throw const FormatException(
-          'Saved knowledge assessment progress is invalid.',
+        throw FormatException(
+          S.current.savedKnowledgeAssessmentProgressIs,
         );
       }
       activityCounts.add(result);
@@ -308,7 +303,7 @@ class KnowledgeProgress {
 
     final decoded = jsonDecode(saved);
     if (decoded is! List || decoded.any((value) => value is! String)) {
-      throw const FormatException('Saved threat library progress is invalid.');
+      throw FormatException(S.current.savedThreatLibraryProgressIs);
     }
     return decoded.cast<String>().toSet();
   }
@@ -320,7 +315,7 @@ class KnowledgeProgress {
       jsonEncode(ids.toList()),
     );
     if (!saved) {
-      throw StateError('Threat library progress could not be saved.');
+      throw StateError(S.current.threatLibraryProgressCouldNot);
     }
     revision.value++;
   }
@@ -331,7 +326,7 @@ class KnowledgeProgress {
     required ExperienceAnswerResult result,
   }) async {
     if (answerId.trim().isEmpty) {
-      throw ArgumentError.value(answerId, 'answerId', 'Must not be empty.');
+      throw ArgumentError.value(answerId, 'answerId', S.current.mustNotBeEmpty);
     }
 
     final preferences = await SharedPreferences.getInstance();
@@ -340,8 +335,8 @@ class KnowledgeProgress {
     if (saved != null) {
       final decoded = jsonDecode(saved);
       if (decoded is! Map<String, dynamic> || decoded['answers'] is! List) {
-        throw const FormatException(
-          'Saved knowledge assessment progress is invalid.',
+        throw FormatException(
+          S.current.savedKnowledgeAssessmentProgressIs,
         );
       }
       for (final answer in decoded['answers'] as List) {
@@ -349,8 +344,8 @@ class KnowledgeProgress {
             answer['id'] is! String ||
             answer['activity'] is! String ||
             answer['result'] is! String) {
-          throw const FormatException(
-            'Saved knowledge assessment progress is invalid.',
+          throw FormatException(
+            S.current.savedKnowledgeAssessmentProgressIs,
           );
         }
         answers.add({
@@ -372,7 +367,7 @@ class KnowledgeProgress {
       jsonEncode({'answers': answers}),
     );
     if (!didSave) {
-      throw StateError('Knowledge assessment progress could not be saved.');
+      throw StateError(S.current.knowledgeAssessmentProgressCouldNot);
     }
     revision.value++;
   }
@@ -388,8 +383,8 @@ class KnowledgeProgress {
     for (final activity in KnowledgeActivity.values) {
       if (activity.name == name) return activity;
     }
-    throw const FormatException(
-      'Saved knowledge assessment progress is invalid.',
+    throw FormatException(
+      S.current.savedKnowledgeAssessmentProgressIs,
     );
   }
 

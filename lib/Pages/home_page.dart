@@ -828,11 +828,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final swipeTile = _buildDailyTaskTile(
-                        'Swipe Card Game',
+                        S.of(context).swipeCardGame,
                         status.swipeGameCompleted,
                       );
                       final quickSpotTile = _buildDailyTaskTile(
-                        'Decision Spot Challenge',
+                        S.of(context).decisionSpotChallenge,
                         status.quickSpotCompleted,
                       );
                       if (constraints.maxWidth < 370) {
@@ -910,7 +910,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildDailyTaskTile(String title, bool completed) {
-    final isSwipeTask = title == 'Swipe Card Game';
+    final isSwipeTask = title == S.of(context).swipeCardGame;
     final icon = isSwipeTask ? Icons.swipe_rounded : Icons.visibility_rounded;
     final accent = isSwipeTask
         ? AppColors.tierColors[1]
@@ -974,7 +974,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ),
                     Text(
-                      completed ? 'Completed today' : 'Navigate to play',
+                      completed ? S.of(context).completedToday : S.of(context).navigateToPlay,
                       style: TextStyle(
                         color: Colors.white70,
                         fontSize: 9,
@@ -1021,10 +1021,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ? AppColors.tierColors[1]
         : AppColors.tierColors[2];
     final String scoreDescription = score >= 80
-        ? 'Strong protection'
+        ? S.of(context).strongProtection
         : score >= 50
-        ? 'Stay alert'
-        : 'Threat level elevated';
+        ? S.of(context).stayAlert
+        : S.of(context).threatLevelElevated;
 
     return Container(
       width: double.infinity,
@@ -1063,10 +1063,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 4),
           Text(
             score >= 80
-                ? 'Your network is currently safe.'
+                ? S.of(context).yourNetworkIsCurrentlySafe
                 : score >= 50
-                ? 'Your network needs attention.'
-                : 'Your network is at elevated risk.',
+                ? S.of(context).yourNetworkNeedsAttention
+                : S.of(context).yourNetworkIsAtElevated,
             style: const TextStyle(
               color: Colors.white70,
               fontSize: 15,
@@ -1089,7 +1089,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Expanded(
                 child: Text(
                   recentAlertCount == 0
-                      ? 'No threats in the last 10 minutes'
+                      ? S.of(context).noThreatsInTheLast
                       : '$recentAlertCount recent alert${recentAlertCount == 1 ? '' : 's'} · last 10 min',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1122,7 +1122,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       children: [
         Expanded(
           child: _buildMetricTile(
-            'Alerts captured',
+            S.of(context).alertsCaptured,
             "$total",
             AppColors.colorFFFFC66D,
             Icons.warning_amber_rounded,
@@ -1131,7 +1131,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(width: 12),
         Expanded(
           child: _buildMetricTile(
-            'IPS blocked',
+            S.of(context).ipsBlocked,
             "$blocked",
             AppColors.colorFF78D9A8,
             Icons.shield_outlined,
@@ -1222,17 +1222,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
             'source_ip',
             'src_ip',
             'srcIp',
-          ], fallback: 'Unknown source');
+          ], fallback: S.of(context).unknownSource);
     final blocked =
         alert != null &&
         _latestIpBlocked(alerts, sourceIp, fallback: _isBlocked(alert));
     final title = alert == null
-        ? 'No recent threats'
+        ? S.of(context).noRecentThreats
         : _alertText(alert, [
             'threat_name',
             'message',
             'alert_type',
-          ], fallback: 'Threat detected');
+          ], fallback: S.of(context).threatDetected);
     final protocol = alert == null
         ? ''
         : _alertText(alert, ['protocol'], fallback: 'IP').toUpperCase();
@@ -1397,7 +1397,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     runSpacing: 7,
                     children: [
                       _threatBadge(
-                        blocked ? 'IPS BLOCKED' : 'NOT BLOCKED',
+                        blocked ? S.of(context).ipsBlocked2 : S.of(context).notBlocked,
                         statusColor,
                         blocked
                             ? Icons.verified_user_rounded
@@ -1585,13 +1585,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
       'source_ip',
       'src_ip',
       'srcIp',
-    ], fallback: 'Unknown source');
+    ], fallback: S.of(context).unknownSource);
     final title = _alertText(alert, [
       'threat_name',
       'title',
       'alert_type',
       'message',
-    ], fallback: 'Threat detected');
+    ], fallback: S.of(context).threatDetected);
 
     return Container(
       width: double.infinity,
@@ -1717,7 +1717,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       index: _selectedIndex,
       children: [
         _homeCard(),
-        const ThreatLogsPage(),
+        ThreatLogsPage(),
         AnalyticsPage(),
         const LearnPage(),
         BadgePage(),
@@ -1776,7 +1776,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
           fallback: fallbackStatus,
         );
         return Text(
-          'Blocking status: ${isBlocked ? 'Blocked by firewall' : 'Not blocked'}',
+          'Blocking status: ${isBlocked ? S.of(context).blockedByFirewall : S.of(context).notBlocked2}',
           style: TextStyle(
             color: isBlocked ? Colors.greenAccent : Colors.orangeAccent,
             fontWeight: FontWeight.bold,
@@ -1791,7 +1791,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
     final msg = _DashboardScreenState._alertText(widget.alert, [
       'threat_name',
       'message',
-    ], fallback: 'Threat Detected');
+    ], fallback: S.of(context).threatDetected2);
     final srcIp = _DashboardScreenState._alertText(widget.alert, [
       'source_ip',
       'src_ip',
@@ -1896,9 +1896,8 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
               color: const Color.fromARGB(255, 46, 46, 46),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Text(
-              "ICMP ping scan (ping probing) is often the first step attackers take in a network attack.\n\n"
-              "Attackers send a large number of ICMP Echo Request packets to your public or local IP address. If your device responds, the attacker confirms that the IP is active and can then proceed with port scanning or exploitation.",
+            child: Text(
+              'ICMP ping scan (ping probing) is often the first step attackers take in a network attack.\n\n ${S.of(context).attackersSendALargeNumber}',
               style: TextStyle(
                 color: Colors.white70,
                 height: 1.5,
@@ -1926,8 +1925,8 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  "If your personal computer or server keeps responding to ping probes on the public internet, what is the main potential security risk?",
+                Text(
+                  S.of(context).ifYourPersonalComputerOr,
                   style: TextStyle(fontSize: 13, height: 1.3),
                 ),
                 const SizedBox(height: 12),
@@ -1936,7 +1935,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
                 _buildQuizOption(
                   index: 0,
                   text:
-                      "A. This will directly damage the computer GPU hardware",
+                      S.of(context).aThisWillDirectlyDamage,
                   isCorrect: false,
                 ),
                 const SizedBox(height: 8),
@@ -1945,7 +1944,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
                 _buildQuizOption(
                   index: 1,
                   text:
-                      "B. It exposes the host as online and makes it vulnerable to DDoS or further scanning",
+                      S.of(context).bItExposesTheHost,
                   isCorrect: true,
                 ),
                 const SizedBox(height: 8),
@@ -1954,7 +1953,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
                 _buildQuizOption(
                   index: 2,
                   text:
-                      "C. It will automatically leak mobile banking passwords",
+                      S.of(context).cItWillAutomaticallyLeak,
                   isCorrect: false,
                 ),
               ],
@@ -1998,7 +1997,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
                         isSubmitted = true;
                       });
                     },
-              child: Text(isSubmitted ? "Finish learning" : "Submit answer"),
+              child: Text(isSubmitted ? S.of(context).finishLearning : S.of(context).submitAnswer),
             ),
           ),
         ],

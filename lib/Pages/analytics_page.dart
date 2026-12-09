@@ -121,12 +121,12 @@ class _AnalyticsContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final tierCounts = List<int>.filled(3, 0);
     final threatCounts = <String, int>{
-      'Device scanning': 0,
-      'Port scanning': 0,
-      'Phishing scam link': 0,
-      'Text-based scam': 0,
-      'DoS attack': 0,
-      'Password guessing': 0,
+      S.of(context).deviceScanning2: 0,
+      S.of(context).portScanning2: 0,
+      S.of(context).phishingScamLink2: 0,
+      S.of(context).textbasedScam2: 0,
+      S.of(context).dosAttack2: 0,
+      S.of(context).passwordGuessing: 0,
       'Others': 0,
     };
     final dailyCounts = <DateTime, int>{};
@@ -189,7 +189,7 @@ class _AnalyticsContent extends StatelessWidget {
           const SizedBox(height: 14),
           _ChartCard(
             title: S.of(context).alertOutcomes,
-            subtitle: 'Current block status of recorded alerts',
+            subtitle: S.of(context).currentBlockStatusOfRecorded,
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
@@ -216,7 +216,7 @@ class _AnalyticsContent extends StatelessWidget {
           const SizedBox(height: 14),
           _ChartCard(
             title: S.of(context).threatDistribution,
-            subtitle: 'Share of alerts across six threats and others',
+            subtitle: S.of(context).shareOfAlertsAcrossSix,
             child: _ThreatDistribution(
               threats: threatCounts.entries.toList(),
               total: alerts.length,
@@ -225,7 +225,7 @@ class _AnalyticsContent extends StatelessWidget {
           const SizedBox(height: 14),
           _ChartCard(
             title: S.of(context).weekdayVsWeekend,
-            subtitle: 'Alerts grouped by the day they were recorded',
+            subtitle: S.of(context).alertsGroupedByTheDay,
             child: _WeekdayWeekendSummary(
               weekdays: weekdayCount,
               weekends: weekendCount,
@@ -234,7 +234,7 @@ class _AnalyticsContent extends StatelessWidget {
           const SizedBox(height: 14),
           _ChartCard(
             title: S.of(context).threatsBySeverity,
-            subtitle: 'Each tier as a share of all recorded alerts',
+            subtitle: S.of(context).eachTierAsAShare,
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
@@ -319,19 +319,19 @@ class _AnalyticsContent extends StatelessWidget {
           const SizedBox(height: 14),
           _ChartCard(
             title: S.of(context).activityCalendar,
-            subtitle: 'Daily alerts over the past 12 weeks',
+            subtitle: S.of(context).dailyAlertsOverThePast,
             child: _ActivityHeatmap(dailyCounts: dailyCounts),
           ),
           const SizedBox(height: 14),
           _ChartCard(
             title: S.of(context).alertsOverTime,
-            subtitle: 'Daily activity across all recorded alerts',
+            subtitle: S.of(context).dailyActivityAcrossAllRecorded,
             trailing: peakDate == null
                 ? null
                 : _PeakBadge(count: peakCount, date: peakDate),
             child: dailyAlertCounts.isEmpty
-                ? const _EmptyChartMessage(
-                    'No alerts with timestamps to display',
+                ? _EmptyChartMessage(
+                    S.of(context).noAlertsWithTimestampsTo,
                   )
                 : SizedBox(
                     height: 210,
@@ -345,7 +345,7 @@ class _AnalyticsContent extends StatelessWidget {
           const SizedBox(height: 14),
           _ChartCard(
             title: S.of(context).swipeCardAnswers,
-            subtitle: 'Correct and incorrect responses across all rounds',
+            subtitle: S.of(context).correctAndIncorrectResponsesAcross,
             child: _SwipeGameAccuracy(
               correct: correctAnswers,
               incorrect: incorrectAnswers,
@@ -373,7 +373,7 @@ class _AnalyticsContent extends StatelessWidget {
       final value = alert[key]?.toString().trim();
       if (value != null && value.isNotEmpty) return value;
     }
-    return 'Unknown threat';
+    return S.current.unknownThreat;
   }
 
   static String _threatCategory(String threat) {
@@ -381,25 +381,25 @@ class _AnalyticsContent extends StatelessWidget {
         .toLowerCase()
         .replaceAll(RegExp(r'[^a-z0-9]+'), ' ')
         .trim();
-    if (normalized.contains('device scan')) return 'Device scanning';
-    if (normalized.contains('port scan')) return 'Port scanning';
+    if (normalized.contains('device scan')) return S.current.deviceScanning2;
+    if (normalized.contains('port scan')) return S.current.portScanning2;
     if (normalized.contains('text based scam') ||
         normalized.contains('text scam') ||
         normalized.contains('sms scam')) {
-      return 'Text-based scam';
+      return S.current.textbasedScam2;
     }
     if (normalized == 'dos' ||
         normalized.contains('dos attack') ||
         normalized.contains('denial of service') ||
         normalized.contains('syn flood')) {
-      return 'DoS attack';
+      return S.current.dosAttack2;
     }
     if (normalized.contains('password guess') ||
         normalized.contains('brute force')) {
-      return 'Password guessing';
+      return S.current.passwordGuessing;
     }
     if (normalized.contains('phishing') || normalized.contains('scam link')) {
-      return 'Phishing scam link';
+      return S.current.phishingScamLink2;
     }
     return 'Others';
   }
@@ -597,7 +597,7 @@ class _SwipeGameAccuracy extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                total == 0 ? 'No swipes yet' : '$correct of $total swipes',
+                total == 0 ? S.of(context).noSwipesYet : '$correct of $total swipes',
                 style: const TextStyle(color: Colors.white54, fontSize: 12),
               ),
             ],
@@ -875,7 +875,7 @@ class _WeekdayWeekendSummary extends StatelessWidget {
               //const SizedBox(width: 8),
               /*Expanded(
                 child: Text(
-                  total == 0 ? 'No activity yet' : '$total total events',
+                  total == 0 ? S.of(context).noActivityYet : '$total total events',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white54, fontSize: 12),
@@ -915,7 +915,7 @@ class _WeekdayWeekendSummary extends StatelessWidget {
               Expanded(
                 child: _DayGroupTile(
                   title: S.of(context).weekdays,
-                  days: 'Mon - Fri',
+                  days: S.of(context).monFri,
                   count: weekdays,
                   total: total,
                   color: weekdayColor,
@@ -926,7 +926,7 @@ class _WeekdayWeekendSummary extends StatelessWidget {
               Expanded(
                 child: _DayGroupTile(
                   title: S.of(context).weekends,
-                  days: 'Sat - Sun',
+                  days: S.of(context).satSun,
                   count: weekends,
                   total: total,
                   color: weekendColor,

@@ -33,7 +33,7 @@ class ThreatEducationData {
       ..shuffle(generator);
     final correctIndex = optionOrder.indexOf(question.correctIndex);
     if (correctIndex < 0) {
-      throw StateError('A quiz question must have a valid correct answer.');
+      throw StateError(S.current.aQuizQuestionMustHave);
     }
 
     return QuizQuestion(
@@ -58,67 +58,61 @@ class ThreatGuidance {
 
   static ThreatGuidance get _deviceScanning => ThreatGuidance(
     title: S.current.deviceScanning,
-    explanation:
-        'The alert detected activity looking for devices that respond on the network. This can help someone map what is connected, so treat it as an early heads-up rather than proof of a breach.',
+    explanation: S.current.theAlertDetectedActivityLooking,
     recommendedActions: [
-      'Keep device and router software updated',
-      'Turn off sharing on public Wi-Fi',
-      'Ask the network owner to review repeated scans',
+      S.current.keepDeviceAndRouterSoftware,
+      S.current.turnOffSharingOnPublic,
+      S.current.askTheNetworkOwnerTo,
     ],
   );
 
   static ThreatGuidance get _portScanning => ThreatGuidance(
     title: S.current.portScanning,
-    explanation:
-        'The alert detected checks for open network ports, which can reveal services running on a device. It is usually early reconnaissance which is worth checking, even if no entry happened yet.',
+    explanation: S.current.theAlertDetectedChecksFor,
     recommendedActions: [
-      'Turn off services you do not use',
-      'Keep apps and devices updated',
-      'Ask the network admin to review unknown scans',
+      S.current.turnOffServicesYouDo,
+      S.current.keepAppsAndDevicesUpdated,
+      S.current.askTheNetworkAdminTo,
     ],
   );
 
   static ThreatGuidance get _phishing => ThreatGuidance(
     title: S.current.possiblePhishingLink,
-    explanation:
-        'The alert matched a link pattern linked to phishing. A fake page may copy a trusted site to grab passwords, card details, or personal info, so treat the link as risky until verified.',
+    explanation: S.current.theAlertMatchedALink,
     recommendedActions: [
-      'Do not open or revisit the link',
-      'Use the official app or a saved bookmark',
-      'Change your password and turn on MFA if entered',
+      S.current.doNotOpenOrRevisit,
+      S.current.useTheOfficialAppOr,
+      S.current.changeYourPasswordAndTurn,
     ],
   );
 
   static ThreatGuidance get _textScam => ThreatGuidance(
     title: S.current.possibleTextbasedScam,
-    explanation:
-        'The alert matched a message pattern linked to SMS or chat scams. Messages may fake a bank or delivery alert to rush you into paying or sharing a code, so double-check before acting.',
+    explanation: S.current.theAlertMatchedAMessage,
     recommendedActions: [
-      'Do not reply, pay, or share a verification code',
-      'Check through the official app or website',
-      'Report and delete the suspicious message',
+      S.current.doNotReplyPayOr,
+      S.current.checkThroughTheOfficialApp,
+      S.current.reportAndDeleteTheSuspicious,
     ],
   );
 
   static ThreatGuidance get _denialOfService => ThreatGuidance(
     title: S.current.possibleDenialofserviceActivity,
-    explanation:
-        'The alert detected a burst of traffic that can slow down or knock offline a device or service. It targets availability rather than your personal files, though unusual spikes still deserve a look.',
+    explanation: S.current.theAlertDetectedABurst,
     recommendedActions: [
-      'Alert the network or service admin',
-      'Save the alert details for review',
-      'Do not send traffic back to the source',
+      S.current.alertTheNetworkOrService,
+      S.current.saveTheAlertDetailsFor,
+      S.current.doNotSendTrafficBack,
     ],
   );
 
   static ThreatGuidance get _passwordGuessing => ThreatGuidance(
     title: S.current.passwordguessingActivity,
-    explanation:
-        'The alert detected repeated attempts to guess a login password. Weak or reused passwords are the main risk here, so check your account activity and lock down sign-ins.',
+    explanation: S.current.theAlertDetectedRepeatedAttempts,
     recommendedActions: [
-      'Use a long, unique password',
-      'Turn on multi-factor authentication',
-      'Change your password if sign-ins look unfamiliar',
+      S.current.useALongUniquePassword,
+      S.current.turnOnMultifactorAuthentication,
+      S.current.changeYourPasswordIfSignins,
     ],
   );
 
@@ -127,9 +121,9 @@ class ThreatGuidance {
     explanation:
         'The app logged an unusual network pattern that may need a quick check. It is a clue to inspect, not automatic proof of an attack—stay alert and verify what happened.',
     recommendedActions: [
-      'Check the event details',
-      'Keep your device and apps updated',
-      'Ask the network admin if anything looks off',
+      S.current.checkTheEventDetails,
+      S.current.keepYourDeviceAndApps,
+      S.current.askTheNetworkAdminIf,
     ],
   );
 
@@ -172,379 +166,319 @@ class QuizBank {
     // ------------------------------------------------------------------
     // 2. Reconnaissance & Scanning (Tier 1) - 10 Questions
     // ------------------------------------------------------------------
-    "Reconnaissance Scan": ThreatEducationData(
+    S.current.reconnaissanceScan: ThreatEducationData(
       categoryTitle: "Device & Port Scanning",
-      overview:
-          "Someone on the network is checking which devices are active and which ports are open. This early step helps attackers find weak spots before launching a real attack.",
+      overview: S.current.someoneOnTheNetworkIs,
       questions: [
         QuizQuestion(
-          question:
-              "What is the main goal of an attacker running a port scan on your device?",
+          question: S.current.whatIsTheMainGoal,
           options: [
-            "To steal all your photos right away",
-            "To find open services and weak spots",
-            "To speed up your Wi-Fi connection",
+            S.current.toStealAllYourPhotos,
+            S.current.toFindOpenServicesAnd,
+            S.current.toSpeedUpYourWifi,
           ],
           correctIndex: 1,
-          explanation:
-              "A port scan checks which services are listening so the attacker can look for known bugs to exploit later.",
+          explanation: S.current.aPortScanChecksWhich,
         ),
         QuizQuestion(
-          question:
-              "What happens during a device scan on a local Wi-Fi network?",
+          question: S.current.whatHappensDuringADevice,
           options: [
-            "Your screen brightness drops on its own",
-            "Your browser history gets wiped clean",
-            "A tool checks which devices are online",
+            S.current.yourScreenBrightnessDropsOn,
+            S.current.yourBrowserHistoryGetsWiped,
+            S.current.aToolChecksWhichDevices,
           ],
           correctIndex: 2,
-          explanation:
-              "Device scanning sends quick pings across the network to list every phone, laptop, or smart gadget currently connected.",
+          explanation: S.current.deviceScanningSendsQuickPings,
         ),
         QuizQuestion(
-          question:
-              "Why can leaving UPnP turned on in your home router be risky?",
+          question: S.current.whyCanLeavingUpnpTurned,
           options: [
-            "It can open internal ports to the internet",
-            "It blocks all streaming apps from loading",
-            "It resets your Wi-Fi password every hour",
+            S.current.itCanOpenInternalPorts,
+            S.current.itBlocksAllStreamingApps,
+            S.current.itResetsYourWifiPassword,
           ],
           correctIndex: 0,
-          explanation:
-              "Universal Plug and Play lets apps open router ports automatically, which can accidentally expose home devices to outsiders.",
+          explanation: S.current.universalPlugAndPlayLets,
         ),
         QuizQuestion(
-          question:
-              "How does turning on firewall stealth mode protect your laptop?",
+          question: S.current.howDoesTurningOnFirewall,
           options: [
-            "It hides your files inside a zip folder",
-            "It ignores scan probes without replying",
-            "It turns off Bluetooth when you walk away",
+            S.current.itHidesYourFilesInside,
+            S.current.itIgnoresScanProbesWithout,
+            S.current.itTurnsOffBluetoothWhen,
           ],
           correctIndex: 1,
-          explanation:
-              "When your firewall drops scan requests silently, scanners cannot tell if your device is online.",
+          explanation: S.current.whenYourFirewallDropsScan,
         ),
         QuizQuestion(
-          question:
-              "Which well-known tool do security testers use to map networks and scan ports?",
-          options: ["VLC Media Player", "Notepad++", "Nmap"],
+          question: S.current.whichWellknownToolDoSecurity,
+          options: [S.current.vlcMediaPlayer, "Notepad++", "Nmap"],
           correctIndex: 2,
-          explanation:
-              "Nmap is a standard network scanner used by defenders to check exposed ports and by attackers to map targets.",
+          explanation: S.current.nmapIsAStandardNetwork,
         ),
         QuizQuestion(
-          question:
-              "What does it mean if a port on your computer shows up as Open?",
+          question: S.current.whatDoesItMeanIf,
           options: [
-            "An app is actively listening for connections",
-            "Your antivirus software has been deleted",
-            "Your device is disconnected from the router",
+            S.current.anAppIsActivelyListening,
+            S.current.yourAntivirusSoftwareHasBeen,
+            S.current.yourDeviceIsDisconnectedFrom,
           ],
           correctIndex: 0,
-          explanation:
-              "An open port accepts incoming traffic for a specific app or service, so that app needs to stay updated.",
+          explanation: S.current.anOpenPortAcceptsIncoming,
         ),
         QuizQuestion(
-          question:
-              "Why do attackers use banner grabbing after finding an open port?",
+          question: S.current.whyDoAttackersUseBanner,
           options: [
-            "To change your desktop wallpaper",
-            "To check the app name and version",
-            "To block your keyboard from typing",
+            S.current.toChangeYourDesktopWallpaper,
+            S.current.toCheckTheAppName,
+            S.current.toBlockYourKeyboardFrom,
           ],
           correctIndex: 1,
-          explanation:
-              "Knowing the exact software version lets an attacker search for unpatched security flaws in that version.",
+          explanation: S.current.knowingTheExactSoftwareVersion,
         ),
         QuizQuestion(
-          question:
-              "What is the smartest way to stay safe when using cafe or mall Wi-Fi?",
+          question: S.current.whatIsTheSmartestWay,
           options: [
-            "Rename your phone to your full real name",
-            "Turn off your screen lock for faster access",
-            "Turn off file sharing and network discovery",
+            S.current.renameYourPhoneToYour,
+            S.current.turnOffYourScreenLock,
+            S.current.turnOffFileSharingAnd,
           ],
           correctIndex: 2,
-          explanation:
-              "Disabling file sharing stops other people on the same public Wi-Fi from browsing your shared folders or probing your device.",
+          explanation: S.current.disablingFileSharingStopsOther,
         ),
         QuizQuestion(
-          question:
-              "How should you secure remote access ports like SSH or Remote Desktop?",
+          question: S.current.howShouldYouSecureRemote,
           options: [
-            "Use strong keys or MFA and close if unused",
-            "Leave default passwords so you never forget",
-            "Share the login port in public group chats",
+            S.current.useStrongKeysOrMfa,
+            S.current.leaveDefaultPasswordsSoYou,
+            S.current.shareTheLoginPortIn,
           ],
           correctIndex: 0,
-          explanation:
-              "Bots constantly scan default remote ports, so turning them off when unused or locking them with MFA stops easy break-ins.",
+          explanation: S.current.botsConstantlyScanDefaultRemote,
         ),
         QuizQuestion(
-          question:
-              "What is the best first step when your alert app flags a port scan?",
+          question: S.current.whatIsTheBestFirst,
           options: [
-            "Throw away your phone and buy a new one",
-            "Check the alert details and update your apps",
-            "Send attack traffic back at the sender IP",
+            S.current.throwAwayYourPhoneAnd,
+            S.current.checkTheAlertDetailsAnd,
+            S.current.sendAttackTrafficBackAt,
           ],
           correctIndex: 1,
-          explanation:
-              "A scan is an early warning rather than a confirmed hack, so reviewing the alert and keeping software patched is the right move.",
+          explanation: S.current.aScanIsAnEarly,
         ),
       ],
     ),
     // ------------------------------------------------------------------
     // 1. Text Scam & Social Engineering (Tier 2) - 10 Questions
     // ------------------------------------------------------------------
-    "Text-Based Scam Detected": ThreatEducationData(
+    S.current.textbasedScamDetected: ThreatEducationData(
       categoryTitle: "Phishing Links & Text Scams",
-      overview:
-          "Suspicious links or scam message patterns were spotted. Attackers often fake urgent alerts from banks, delivery apps, or friends to steal logins and money.",
+      overview: S.current.suspiciousLinksOrScamMessage,
       questions: [
         QuizQuestion(
-          question:
-              "You get an SMS saying your bank account is locked with a link to fix it. What should you do?",
+          question: S.current.youGetAnSmsSaying,
           options: [
-            "Open the link quickly to unlock it",
-            "Forward the link to a friend to test",
-            "Ignore the link and check the official app",
+            S.current.openTheLinkQuicklyTo,
+            S.current.forwardTheLinkToA,
+            S.current.ignoreTheLinkAndCheck,
           ],
           correctIndex: 2,
-          explanation:
-              "Real banks do not ask you to unlock accounts through random SMS links. Always open the official app directly.",
+          explanation: S.current.realBanksDoNotAsk,
         ),
         QuizQuestion(
-          question:
-              "How do fake phishing websites trick people into thinking they are real?",
+          question: S.current.howDoFakePhishingWebsites,
           options: [
-            "They use look-alike domain names with tiny typos",
-            "They only load on older desktop computers",
-            "They use bright colors on every login button",
+            S.current.theyUseLookalikeDomainNames,
+            S.current.theyOnlyLoadOnOlder,
+            S.current.theyUseBrightColorsOn,
           ],
           correctIndex: 0,
-          explanation:
-              "Scammers register domains like paypa1.com or Maybank-secure.net that look real at a quick glance.",
+          explanation: S.current.scammersRegisterDomainsLikePaypa1com,
         ),
         QuizQuestion(
-          question:
-              "Why do scam messages always sound super urgent, like acting within 10 minutes?",
+          question: S.current.whyDoScamMessagesAlways,
           options: [
-            "To help you save mobile data on replies",
-            "To make you panic and click without thinking",
-            "To show their customer service is fast",
+            S.current.toHelpYouSaveMobile,
+            S.current.toMakeYouPanicAnd,
+            S.current.toShowTheirCustomerService,
           ],
           correctIndex: 1,
-          explanation:
-              "Urgency pushes you to act on emotion before you notice spelling mistakes or fake sender numbers.",
+          explanation: S.current.urgencyPushesYouToAct,
         ),
         QuizQuestion(
-          question:
-              "You already typed your card details into a fake delivery link. What is your first move?",
+          question: S.current.youAlreadyTypedYourCard,
           options: [
-            "Close the browser tab and hope for the best",
-            "Wait until tomorrow to check your balance",
-            "Call your bank right away to freeze the card",
+            S.current.closeTheBrowserTabAnd,
+            S.current.waitUntilTomorrowToCheck,
+            S.current.callYourBankRightAway,
           ],
           correctIndex: 2,
-          explanation:
-              "Scammers use stolen card info within minutes, so freezing your card immediately stops unauthorized charges.",
+          explanation: S.current.scammersUseStolenCardInfo,
         ),
         QuizQuestion(
-          question:
-              "Does the padlock icon or HTTPS in a website link mean the site is safe to trust?",
+          question: S.current.doesThePadlockIconOr,
           options: [
-            "No, it only means the connection is encrypted",
-            "Yes, only verified businesses can get HTTPS",
-            "Yes, browsers block all scams on HTTPS sites",
+            S.current.noItOnlyMeansThe,
+            S.current.yesOnlyVerifiedBusinessesCan,
+            S.current.yesBrowsersBlockAllScams,
           ],
           correctIndex: 0,
-          explanation:
-              "HTTPS keeps traffic private in transit, but scammers can easily get free SSL certificates for fake sites too.",
+          explanation: S.current.httpsKeepsTrafficPrivateIn,
         ),
         QuizQuestion(
-          question:
-              "A text asks for a tiny RM1 fee via a link to redeliver your parcel. What is the real trap?",
+          question: S.current.aTextAsksForA,
           options: [
-            "A normal courier fuel surcharge",
-            "Stealing your full card number and CVV code",
-            "A harmless glitch in the delivery system",
+            S.current.aNormalCourierFuelSurcharge,
+            S.current.stealingYourFullCardNumber,
+            S.current.aHarmlessGlitchInThe,
           ],
           correctIndex: 1,
-          explanation:
-              "Once you enter your card details for the small fee, scammers use that card info to drain much larger amounts.",
+          explanation: S.current.onceYouEnterYourCard,
         ),
         QuizQuestion(
-          question: "What does the word Smishing mean in cybersecurity?",
+          question: S.current.whatDoesTheWordSmishing,
           options: [
-            "Scanning open ports on a home router",
-            "Cracking Wi-Fi passwords with brute force",
-            "Phishing attacks sent through SMS text messages",
+            S.current.scanningOpenPortsOnA,
+            S.current.crackingWifiPasswordsWithBrute,
+            S.current.phishingAttacksSentThroughSms,
           ],
           correctIndex: 2,
-          explanation:
-              "Smishing combines SMS and phishing, targeting victims through text messages instead of emails.",
+          explanation: S.current.smishingCombinesSmsAndPhishing,
         ),
         QuizQuestion(
-          question:
-              "Why is installing an APK file sent through WhatsApp or Telegram so dangerous?",
+          question: S.current.whyIsInstallingAnApk,
           options: [
-            "It can hide spyware that reads your OTP codes",
-            "It automatically deletes all your phone photos",
-            "It permanently breaks your phone charging port",
+            S.current.itCanHideSpywareThat,
+            S.current.itAutomaticallyDeletesAllYour,
+            S.current.itPermanentlyBreaksYourPhone,
           ],
           correctIndex: 0,
-          explanation:
-              "Fake APK installers bypass app store safety checks and often steal SMS one-time passwords in the background.",
+          explanation: S.current.fakeApkInstallersBypassApp,
         ),
         QuizQuestion(
-          question:
-              "How does turning on Multi-Factor Authentication help if you fall for a password phishing site?",
+          question: S.current.howDoesTurningOnMultifactor,
           options: [
-            "It lets you log in without typing a password",
-            "It blocks login without your second verification step",
-            "It automatically deletes the scammer website",
+            S.current.itLetsYouLogIn,
+            S.current.itBlocksLoginWithoutYour,
+            S.current.itAutomaticallyDeletesTheScammer,
           ],
           correctIndex: 1,
-          explanation:
-              "Even if scammers steal your password, they still cannot get in without your phone approval or authenticator code.",
+          explanation: S.current.evenIfScammersStealYour,
         ),
         QuizQuestion(
-          question:
-              "A friend messages you on Instagram asking to borrow money urgently. How should you verify?",
+          question: S.current.aFriendMessagesYouOn,
           options: [
-            "Transfer the money first and ask later",
-            "Reply on Instagram asking if they are real",
-            "Call or voice note them on another app first",
+            S.current.transferTheMoneyFirstAnd,
+            S.current.replyOnInstagramAskingIf,
+            S.current.callOrVoiceNoteThem,
           ],
           correctIndex: 2,
-          explanation:
-              "Hacked social accounts are often used to message friends for cash, so calling them directly confirms their identity.",
+          explanation: S.current.hackedSocialAccountsAreOften,
         ),
       ],
     ),
     // ------------------------------------------------------------------
     // 3. DoS & Password Guessing Attack (Tier 3) - 10 Questions
     // ------------------------------------------------------------------
-    "Critical Attack (SYN Flood)": ThreatEducationData(
+    S.current.criticalAttackSynFlood: ThreatEducationData(
       categoryTitle: "DoS & Password Guessing Attacks",
-      overview:
-          "High-volume flood traffic or repeated login guesses were detected. These active attacks try to knock services offline or break into user accounts.",
+      overview: S.current.highvolumeFloodTrafficOrRepeated,
       questions: [
         QuizQuestion(
-          question:
-              "What is the main goal of a Denial of Service (DoS) attack?",
+          question: S.current.whatIsTheMainGoal2,
           options: [
-            "To overload a system so real users cannot access it",
-            "To quietly copy your private chat history",
-            "To change your screen wallpaper without asking",
+            S.current.toOverloadASystemSo,
+            S.current.toQuietlyCopyYourPrivate,
+            S.current.toChangeYourScreenWallpaper,
           ],
           correctIndex: 0,
-          explanation:
-              "A DoS attack floods a device or server with fake traffic until it slows down or crashes for normal users.",
+          explanation: S.current.aDosAttackFloodsA,
         ),
         QuizQuestion(
-          question: "How does a TCP SYN Flood jam up a server or device?",
+          question: S.current.howDoesATcpSyn,
           options: [
-            "It sends huge video files over Bluetooth",
-            "It starts connections but never finishes them",
-            "It deletes all saved Wi-Fi passwords",
+            S.current.itSendsHugeVideoFiles,
+            S.current.itStartsConnectionsButNever,
+            S.current.itDeletesAllSavedWifi,
           ],
           correctIndex: 1,
-          explanation:
-              "By leaving thousands of half-open connections waiting, the target runs out of memory for real connections.",
+          explanation: S.current.byLeavingThousandsOfHalfopen,
         ),
         QuizQuestion(
-          question:
-              "What makes a DDoS attack harder to block than a basic DoS attack?",
+          question: S.current.whatMakesADdosAttack,
           options: [
-            "It only happens when your phone screen is off",
-            "It requires no internet connection to work",
-            "It comes from thousands of hacked devices at once",
+            S.current.itOnlyHappensWhenYour,
+            S.current.itRequiresNoInternetConnection,
+            S.current.itComesFromThousandsOf,
           ],
           correctIndex: 2,
-          explanation:
-              "Distributed DoS uses a botnet of many infected devices, so blocking just one IP address will not stop the flood.",
+          explanation: S.current.distributedDosUsesABotnet,
         ),
         QuizQuestion(
-          question:
-              "Which part of the CIA security triad does a DoS attack break?",
+          question: S.current.whichPartOfTheCia,
           options: ["Availability", "Confidentiality", "Integrity"],
           correctIndex: 0,
-          explanation:
-              "DoS targets Availability by stopping authorized users from reaching apps, websites, or network services.",
+          explanation: S.current.dosTargetsAvailabilityByStopping,
         ),
         QuizQuestion(
-          question:
-              "How does rate limiting protect a login page or server from floods?",
+          question: S.current.howDoesRateLimitingProtect,
           options: [
-            "It turns off the router every five minutes",
-            "It caps how many requests one IP can send per second",
-            "It lowers your monitor brightness during peak hours",
+            S.current.itTurnsOffTheRouter,
+            S.current.itCapsHowManyRequests,
+            S.current.itLowersYourMonitorBrightness,
           ],
           correctIndex: 1,
-          explanation:
-              "Rate limiting slows down or blocks bursts of repeated requests while letting normal human traffic through.",
+          explanation: S.current.rateLimitingSlowsDownOr,
         ),
         QuizQuestion(
-          question: "What is a brute-force password attack?",
+          question: S.current.whatIsABruteforcePassword,
           options: [
-            "Tricking a user into sharing their OTP code",
-            "Sending a fake parcel delivery link by SMS",
-            "Trying thousands of password combinations automatically",
+            S.current.trickingAUserIntoSharing,
+            S.current.sendingAFakeParcelDelivery,
+            S.current.tryingThousandsOfPasswordCombinations,
           ],
           correctIndex: 2,
-          explanation:
-              "Attackers use automated scripts to guess passwords rapidly until one matches the account.",
+          explanation: S.current.attackersUseAutomatedScriptsTo,
         ),
         QuizQuestion(
-          question:
-              "Why is reusing the same password across multiple apps so risky?",
+          question: S.current.whyIsReusingTheSame,
           options: [
-            "One site leak lets bots break into your other accounts",
-            "Your phone battery drains twice as fast",
-            "Apps will log you out every ten minutes",
+            S.current.oneSiteLeakLetsBots,
+            S.current.yourPhoneBatteryDrainsTwice,
+            S.current.appsWillLogYouOut,
           ],
           correctIndex: 0,
-          explanation:
-              "In credential stuffing attacks, hackers test leaked passwords from one breach on your email, bank, and social accounts.",
+          explanation: S.current.inCredentialStuffingAttacksHackers,
         ),
         QuizQuestion(
-          question:
-              "What is the best defense against automated password-guessing attacks?",
+          question: S.current.whatIsTheBestDefense,
           options: [
-            "Using your birthday so you never forget it",
-            "Using a long unique password with MFA enabled",
-            "Writing your password inside your social bio",
+            S.current.usingYourBirthdaySoYou,
+            S.current.usingALongUniquePassword,
+            S.current.writingYourPasswordInsideYour,
           ],
           correctIndex: 1,
-          explanation:
-              "A long unique password takes ages to crack, and Multi-Factor Authentication blocks entry even if a password leaks.",
+          explanation: S.current.aLongUniquePasswordTakes,
         ),
         QuizQuestion(
-          question:
-              "Why do defense systems use temporary IP bans instead of permanent ones during an attack?",
+          question: S.current.whyDoDefenseSystemsUse,
           options: [
-            "Permanent bans delete your saved browser bookmarks",
-            "Temporary bans make your Wi-Fi download faster",
-            "Attackers may fake IPs belonging to innocent users",
+            S.current.permanentBansDeleteYourSaved,
+            S.current.temporaryBansMakeYourWifi,
+            S.current.attackersMayFakeIpsBelonging,
           ],
           correctIndex: 2,
-          explanation:
-              "Because attackers can spoof source IP addresses, timed bans stop the flood without locking out real users forever.",
+          explanation: S.current.becauseAttackersCanSpoofSource,
         ),
         QuizQuestion(
-          question:
-              "You get multiple login code notifications you did not request. What should you do first?",
+          question: S.current.youGetMultipleLoginCode,
           options: [
-            "Change your account password right away",
-            "Reply STOP to the verification text message",
-            "Turn off your phone until the next morning",
+            S.current.changeYourAccountPasswordRight,
+            S.current.replyStopToTheVerification,
+            S.current.turnOffYourPhoneUntil,
           ],
           correctIndex: 0,
-          explanation:
-              "Unsolicited login alerts mean someone already has your password and is trying to get past your second factor.",
+          explanation: S.current.unsolicitedLoginAlertsMeanSomeone,
         ),
       ],
     ),
@@ -552,69 +486,58 @@ class QuizBank {
 
   static ThreatEducationData getFallbackData() {
     return ThreatEducationData(
-      categoryTitle: "General Network Security",
-      overview:
-          "An unusual network event was recorded. Stay alert, check what happened, and keep your device settings locked down.",
+      categoryTitle: S.current.generalNetworkSecurity,
+      overview: S.current.anUnusualNetworkEventWas,
       questions: [
         QuizQuestion(
-          question:
-              "What is the best first step when your app flags an unusual network alert?",
+          question: S.current.whatIsTheBestFirst2,
           options: [
-            "Ignore the warning and keep browsing as normal",
-            "Check the alert details and update your apps",
-            "Unplug your Wi-Fi router for the whole week",
+            S.current.ignoreTheWarningAndKeep,
+            S.current.checkTheAlertDetailsAnd,
+            S.current.unplugYourWifiRouterFor,
           ],
           correctIndex: 1,
-          explanation:
-              "Checking the alert source and keeping your software patched stops most common threats before they spread.",
+          explanation: S.current.checkingTheAlertSourceAnd,
         ),
         QuizQuestion(
-          question:
-              "Why is installing system and app updates right away so important?",
+          question: S.current.whyIsInstallingSystemAnd,
           options: [
-            "Updates fix security holes that hackers exploit",
-            "Updates make your phone screen brighter outside",
-            "Updates give you unlimited free mobile data",
+            S.current.updatesFixSecurityHolesThat,
+            S.current.updatesMakeYourPhoneScreen,
+            S.current.updatesGiveYouUnlimitedFree,
           ],
           correctIndex: 0,
-          explanation:
-              "Attackers scan for devices running outdated software because those known bugs are easy to break into.",
+          explanation: S.current.attackersScanForDevicesRunning,
         ),
         QuizQuestion(
-          question:
-              "What should you avoid doing when connected to free public Wi-Fi?",
+          question: S.current.whatShouldYouAvoidDoing,
           options: [
-            "Reading public news sites or checking weather",
-            "Logging into bank accounts without a VPN",
-            "Keeping your phone screen brightness on low",
+            S.current.readingPublicNewsSitesOr,
+            S.current.loggingIntoBankAccountsWithout,
+            S.current.keepingYourPhoneScreenBrightness,
           ],
           correctIndex: 1,
-          explanation:
-              "Public Wi-Fi networks can be monitored by strangers, so avoid sensitive logins unless your traffic is protected.",
+          explanation: S.current.publicWifiNetworksCanBe,
         ),
         QuizQuestion(
-          question:
-              "Which habit keeps your personal accounts safest from unauthorized logins?",
+          question: S.current.whichHabitKeepsYourPersonal,
           options: [
-            "Using the same short password for faster typing",
-            "Saving your passwords inside a public note app",
-            "Turning on Multi-Factor Authentication everywhere",
+            S.current.usingTheSameShortPassword,
+            S.current.savingYourPasswordsInsideA,
+            S.current.turningOnMultifactorAuthenticationEver,
           ],
           correctIndex: 2,
-          explanation:
-              "Multi-Factor Authentication adds a second check like an app prompt or code, blocking hackers even if they guess your password.",
+          explanation: S.current.multifactorAuthenticationAddsASecond,
         ),
         QuizQuestion(
-          question:
-              "What is the safest rule when someone sends an unexpected file or link?",
+          question: S.current.whatIsTheSafestRule,
           options: [
-            "Verify who sent it before clicking or downloading",
-            "Open it fast so the sender knows you saw it",
-            "Forward it to a group chat to see if it works",
+            S.current.verifyWhoSentItBefore,
+            S.current.openItFastSoThe,
+            S.current.forwardItToAGroup,
           ],
           correctIndex: 0,
-          explanation:
-              "Even hacked friend accounts can send harmful links, so pausing to verify keeps malware off your device.",
+          explanation: S.current.evenHackedFriendAccountsCan,
         ),
       ],
     );
@@ -649,227 +572,215 @@ class QuickSpotQuestion {
 }
 
 class QuickSpotChallengeBank {
-  static const questions = <QuickSpotQuestion>[
+  static dynamic get questions => <QuickSpotQuestion>[
     // TIER 1
     // TIER 1
     QuickSpotQuestion(
-      threatType: 'Port Scanning',
-      sender: 'Home Wi-Fi Router',
-      message: 'A report shows one device checking several network ports.',
-      question: 'What does this activity suggest?',
+      threatType: S.current.portScanning,
+      sender: S.current.homeWifiRouter,
+      message: S.current.aReportShowsOneDevice,
+      question: S.current.whatDoesThisActivitySuggest,
       choices: [
         QuickSpotChoice(
-          text: 'It may be checking which network services respond.',
+          text: S.current.itMayBeCheckingWhich,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'It may be checking whether a device is online.',
+          text: S.current.itMayBeCheckingWhether,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'It proves files were stolen from the device.',
+          text: S.current.itProvesFilesWereStolen,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'A port scan checks open network services, and the alert alone does not prove a device was accessed.',
+      explanation: S.current.aPortScanChecksOpen,
     ),
     QuickSpotQuestion(
-      threatType: 'Port Scanning',
-      sender: 'Network Monitor',
-      message: 'Many connection attempts target ports your team does not use.',
-      question: 'What is a safe response?',
+      threatType: S.current.portScanning,
+      sender: S.current.networkMonitor,
+      message: S.current.manyConnectionAttemptsTargetPorts,
+      question: S.current.whatIsASafeResponse,
       choices: [
         QuickSpotChoice(
-          text: 'Ask the network administrator to review the alert.',
+          text: S.current.askTheNetworkAdministratorTo,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Save the alert and check if it happens again.',
+          text: S.current.saveTheAlertAndCheck,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Scan the source device back without permission.',
+          text: S.current.scanTheSourceDeviceBack,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Let the responsible administrator review unfamiliar network activity using approved tools.',
+      explanation: S.current.letTheResponsibleAdministratorReview,
     ),
     QuickSpotQuestion(
-      threatType: 'Port Scanning',
-      sender: 'School IT Notice',
-      message:
-          'IT says it will check school computers during a planned update.',
-      question: 'How should you respond to the scan?',
+      threatType: S.current.portScanning,
+      sender: S.current.schoolItNotice,
+      message: S.current.itSaysItWillCheck,
+      question: S.current.howShouldYouRespondTo,
       choices: [
         QuickSpotChoice(
-          text: 'Check that the activity matches the school notice.',
+          text: S.current.checkThatTheActivityMatches,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Ask a teacher if the maintenance is expected.',
+          text: S.current.askATeacherIfThe,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Try to block or disrupt the school network scan.',
+          text: S.current.tryToBlockOrDisrupt,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Network checks can be routine. Confirm unexpected activity with school staff.',
+      explanation: S.current.networkChecksCanBeRoutine,
     ),
     QuickSpotQuestion(
-      threatType: 'Port Scanning',
-      sender: 'Router Security',
-      message: 'A service is open on your router, but you do not recognize it.',
-      question: 'What should you do next?',
+      threatType: S.current.portScanning,
+      sender: S.current.routerSecurity,
+      message: S.current.aServiceIsOpenOn,
+      question: S.current.whatShouldYouDoNext,
       choices: [
         QuickSpotChoice(
-          text: 'Ask the router administrator to identify it.',
+          text: S.current.askTheRouterAdministratorTo,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Look up the service before changing settings.',
+          text: S.current.lookUpTheServiceBefore,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Open more ports to see what they do.',
+          text: S.current.openMorePortsToSee,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Ask someone responsible for the network to check unfamiliar services and disable unneeded ones.',
+      explanation: S.current.askSomeoneResponsibleForThe,
     ),
     QuickSpotQuestion(
-      threatType: 'Port Scanning',
-      sender: 'Firewall Alert',
-      message:
-          'A device tried several unused ports and the firewall logged it.',
-      question: 'What can you conclude from the alert?',
+      threatType: S.current.portScanning,
+      sender: S.current.firewallAlert,
+      message: S.current.aDeviceTriedSeveralUnused,
+      question: S.current.whatCanYouConcludeFrom,
       choices: [
         QuickSpotChoice(
-          text: 'The attempts were logged for someone to review.',
+          text: S.current.theAttemptsWereLoggedFor,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'The firewall may have blocked some attempts.',
+          text: S.current.theFirewallMayHaveBlocked,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'The device was definitely taken over.',
+          text: S.current.theDeviceWasDefinitelyTaken,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Logs help people review unusual activity, and they do not prove a device was compromised.',
+      explanation: S.current.logsHelpPeopleReviewUnusual,
     ),
 
     QuickSpotQuestion(
-      threatType: 'Device Scanning',
-      sender: 'Home Wi-Fi',
-      message: 'A new device appears in the list of connected devices.',
-      question: 'What should you check first?',
+      threatType: S.current.deviceScanning,
+      sender: S.current.homeWifi,
+      message: S.current.aNewDeviceAppearsIn,
+      question: S.current.whatShouldYouCheckFirst,
       choices: [
         QuickSpotChoice(
-          text: 'Ask your household if they recognize the device.',
+          text: S.current.askYourHouseholdIfThey,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Check the device details in your router settings.',
+          text: S.current.checkTheDeviceDetailsIn,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Try to log in to the unfamiliar device.',
+          text: S.current.tryToLogInTo,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Check your router and ask people who use the network. Do not try to access an unknown device.',
+      explanation: S.current.checkYourRouterAndAsk,
     ),
     QuickSpotQuestion(
-      threatType: 'Device Scanning',
-      sender: 'Cafe Public Wi-Fi',
-      message: 'You connect to free cafe Wi-Fi and notice local device pings.',
-      question: 'What is the safest setting to check?',
+      threatType: S.current.deviceScanning,
+      sender: S.current.cafePublicWifi,
+      message: S.current.youConnectToFreeCafe,
+      question: S.current.whatIsTheSafestSetting,
       choices: [
         QuickSpotChoice(
-          text: 'Turn off file sharing and network discovery.',
+          text: S.current.turnOffFileSharingAnd2,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Keep browsing only on HTTPS websites.',
+          text: S.current.keepBrowsingOnlyOnHttps,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Enable public folder sharing for everyone.',
+          text: S.current.enablePublicFolderSharingFor,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Disabling file sharing and discovery keeps strangers on public Wi-Fi from finding your device.',
+      explanation: S.current.disablingFileSharingAndDiscovery,
     ),
     QuickSpotQuestion(
-      threatType: 'Device Scanning',
-      sender: 'Google Home App',
-      message: 'Your Wi-Fi app reports a device you do not recognize.',
-      question: 'What is a safe next step?',
+      threatType: S.current.deviceScanning,
+      sender: S.current.googleHomeApp,
+      message: S.current.yourWifiAppReportsA,
+      question: S.current.whatIsASafeNext,
       choices: [
         QuickSpotChoice(
-          text: 'Review the router list and ask for help if needed.',
+          text: S.current.reviewTheRouterListAnd,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Restart the router and check the list again.',
+          text: S.current.restartTheRouterAndCheck,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Connect to the device to inspect its files.',
+          text: S.current.connectToTheDeviceTo,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Use your router controls or ask its administrator rather than accessing an unknown device.',
+      explanation: S.current.useYourRouterControlsOr,
     ),
     QuickSpotQuestion(
-      threatType: 'Device Scanning',
-      sender: 'Campus Wi-Fi Monitor',
-      message: 'A scan pinged nearby laptops in the student lounge.',
-      question: 'What does this activity mainly reveal?',
+      threatType: S.current.deviceScanning,
+      sender: S.current.campusWifiMonitor,
+      message: S.current.aScanPingedNearbyLaptops,
+      question: S.current.whatDoesThisActivityMainly,
       choices: [
         QuickSpotChoice(
-          text: 'Which devices are active on the local network.',
+          text: S.current.whichDevicesAreActiveOn,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Which router channel has the strongest signal.',
+          text: S.current.whichRouterChannelHasThe,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'All saved passwords stored on those laptops.',
+          text: S.current.allSavedPasswordsStoredOn,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'A device scan maps which devices are online on the network, not the private files inside them.',
+      explanation: S.current.aDeviceScanMapsWhich,
     ),
     QuickSpotQuestion(
-      threatType: 'Device Scanning',
-      sender: 'Unknown Number',
-      message:
-          'Someone says they found your device and asks you to install an app.',
-      question: 'What should you do?',
+      threatType: S.current.deviceScanning,
+      sender: S.current.unknownNumber2,
+      message: S.current.someoneSaysTheyFoundYour,
+      question: S.current.whatShouldYouDo,
       choices: [
         QuickSpotChoice(
-          text: 'Refuse the app and ask a trusted adult for help.',
+          text: S.current.refuseTheAppAndAsk,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Search the app name before deciding what to do.',
+          text: S.current.searchTheAppNameBefore,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Install it so they can identify your device.',
+          text: S.current.installItSoTheyCan,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
@@ -879,199 +790,189 @@ class QuickSpotChallengeBank {
 
     // TIER 2
     QuickSpotQuestion(
-      threatType: 'Text Scam',
-      sender: 'Unknown Number',
-      message: 'Your e-wallet account will be frozen today. Verify it here.',
-      question: 'What is the safest next step?',
+      threatType: S.current.textScam,
+      sender: S.current.unknownNumber2,
+      message: S.current.yourEwalletAccountWillBe,
+      question: S.current.whatIsTheSafestNext,
       choices: [
         QuickSpotChoice(
-          text: 'Open your official e-wallet app to check alerts.',
+          text: S.current.openYourOfficialEwalletApp,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Ask someone you trust to check the message.',
+          text: S.current.askSomeoneYouTrustTo,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Tap the link and enter your account PIN.',
+          text: S.current.tapTheLinkAndEnter,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Check through the official app you already use, not a link in an unexpected text.',
+      explanation: S.current.checkThroughTheOfficialApp2,
     ),
     QuickSpotQuestion(
-      threatType: 'Text Scam',
-      sender: 'Shopee Rewards',
-      message: 'You won a new phone. Pay a fee today to claim your prize.',
-      question: 'How should you check this offer?',
+      threatType: S.current.textScam,
+      sender: S.current.shopeeRewards,
+      message: S.current.youWonANewPhone,
+      question: S.current.howShouldYouCheckThis,
       choices: [
         QuickSpotChoice(
           text: 'Check the offer inside Shopee\'s official app.',
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Search for the prize offer before replying.',
+          text: S.current.searchForThePrizeOffer,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Pay the fee so your prize is not cancelled.',
+          text: S.current.payTheFeeSoYour,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Unexpected prizes that ask for money or personal details are a warning sign. Check in the official app.',
+      explanation: S.current.unexpectedPrizesThatAskFor,
     ),
     QuickSpotQuestion(
-      threatType: 'Text Scam',
-      sender: 'Discord Support',
-      message: 'Send us your password by message to keep your profile open.',
-      question: 'What should you do with this message?',
+      threatType: S.current.textScam,
+      sender: S.current.discordSupport,
+      message: S.current.sendUsYourPasswordBy,
+      question: S.current.whatShouldYouDoWith,
       choices: [
         QuickSpotChoice(
-          text: 'Ignore it and check security in Discord.',
+          text: S.current.ignoreItAndCheckSecurity,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Ask the sender to prove they work for Discord.',
+          text: S.current.askTheSenderToProve,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Send your password to protect the profile.',
+          text: S.current.sendYourPasswordToProtect,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Do not send passwords in messages. Open the official app yourself to review account security.',
+      explanation: S.current.doNotSendPasswordsIn,
     ),
     QuickSpotQuestion(
-      threatType: 'Text Scam',
-      sender: 'DHL Delivery',
-      message:
-          'Your parcel is waiting. Pay a small redelivery fee using this link.',
-      question: 'Where should you check the delivery?',
+      threatType: S.current.textScam,
+      sender: S.current.dhlDelivery,
+      message: S.current.yourParcelIsWaitingPay,
+      question: S.current.whereShouldYouCheckThe,
       choices: [
         QuickSpotChoice(
           text: 'Use the tracking details in DHL\'s official app.',
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Ask the sender if they shipped a parcel to you.',
+          text: S.current.askTheSenderIfThey,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Pay through the text link to release the parcel.',
+          text: S.current.payThroughTheTextLink,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Check a delivery using the courier app or website that you open yourself.',
+      explanation: S.current.checkADeliveryUsingThe,
     ),
     QuickSpotQuestion(
-      threatType: 'Text Scam',
-      sender: 'Google Play Support',
-      message: 'Reply with the code we sent you to stop account closure.',
-      question: 'What is the safest response?',
+      threatType: S.current.textScam,
+      sender: S.current.googlePlaySupport,
+      message: S.current.replyWithTheCodeWe,
+      question: S.current.whatIsTheSafestResponse,
       choices: [
         QuickSpotChoice(
-          text: 'Keep the code private and check Google Play.',
+          text: S.current.keepTheCodePrivateAnd,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Ask a trusted adult before replying to them.',
+          text: S.current.askATrustedAdultBefore,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Share the code to keep your account open.',
+          text: S.current.shareTheCodeToKeep,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'One-time codes are for you only. Never share them with someone who contacts you.',
+      explanation: S.current.onetimeCodesAreForYou,
     ),
     QuickSpotQuestion(
-      threatType: 'Phishing Scam',
-      sender: 'Instagram Security',
-      message: 'We noticed a new login. Sign in here to secure your account.',
-      question: 'How can you check if the alert is real?',
+      threatType: S.current.phishingScam,
+      sender: S.current.instagramSecurity,
+      message: S.current.weNoticedANewLogin,
+      question: S.current.howCanYouCheckIf,
       choices: [
         QuickSpotChoice(
-          text: 'Open Instagram and check its security notices.',
+          text: S.current.openInstagramAndCheckIts,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Read the link carefully without opening it.',
+          text: S.current.readTheLinkCarefullyWithout,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Sign in through the link in the message.',
+          text: S.current.signInThroughTheLink,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Open the service yourself instead of signing in through an unexpected message link.',
+      explanation: S.current.openTheServiceYourselfInstead,
     ),
     QuickSpotQuestion(
-      threatType: 'Phishing Scam',
-      sender: 'Google Drive',
-      message: 'A classmate shared a file. Sign in here to read it now.',
-      question: 'What should you do before signing in?',
+      threatType: S.current.phishingScam,
+      sender: S.current.googleDrive,
+      message: S.current.aClassmateSharedAFile,
+      question: S.current.whatShouldYouDoBefore,
       choices: [
         QuickSpotChoice(
-          text: 'Confirm with your classmate another way.',
+          text: S.current.confirmWithYourClassmateAnother,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Check whether you expected a file from them.',
+          text: S.current.checkWhetherYouExpectedA,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Enter your Google password on that page.',
+          text: S.current.enterYourGooglePasswordOn,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'A familiar name can be copied. Confirm unexpected files with the person who sent them.',
+      explanation: S.current.aFamiliarNameCanBe,
     ),
     QuickSpotQuestion(
-      threatType: 'Phishing Scam',
-      sender: 'Google Cloud Storage',
-      message:
-          'Your files will be deleted unless you verify through this link.',
-      question: 'How can you check this warning safely?',
+      threatType: S.current.phishingScam,
+      sender: S.current.googleCloudStorage,
+      message: S.current.yourFilesWillBeDeleted,
+      question: S.current.howCanYouCheckThis,
       choices: [
         QuickSpotChoice(
-          text: 'Open Google Drive directly and check storage.',
+          text: S.current.openGoogleDriveDirectlyAnd,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Wait and ask someone to review the warning.',
+          text: S.current.waitAndAskSomeoneTo,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Use the link and enter your Google password.',
+          text: S.current.useTheLinkAndEnter,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Check storage warnings in the service you open directly, not through a pressured link.',
+      explanation: S.current.checkStorageWarningsInThe,
     ),
     QuickSpotQuestion(
-      threatType: 'Phishing Scam',
-      sender: 'Maybank Alert',
-      message: 'Unusual payment detected. Sign in here to cancel it.',
-      question: 'What is the safest way to check?',
+      threatType: S.current.phishingScam,
+      sender: S.current.maybankAlert,
+      message: S.current.unusualPaymentDetectedSignIn,
+      question: S.current.whatIsTheSafestWay,
       choices: [
         QuickSpotChoice(
-          text: 'Open the Maybank app and review transactions.',
+          text: S.current.openTheMaybankAppAnd,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Call the number on your bank card for help.',
+          text: S.current.callTheNumberOnYour,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Sign in using the message link to cancel it.',
+          text: S.current.signInUsingTheMessage,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
@@ -1079,202 +980,193 @@ class QuickSpotChallengeBank {
           'Use your bank\'s official app or the number on your card to check unexpected payment alerts.',
     ),
     QuickSpotQuestion(
-      threatType: 'Phishing Scam',
-      sender: 'Google Account',
-      message: 'Your storage payment failed. Update your card using this link.',
-      question: 'Which action is safest?',
+      threatType: S.current.phishingScam,
+      sender: S.current.googleAccount,
+      message: S.current.yourStoragePaymentFailedUpdate,
+      question: S.current.whichActionIsSafest,
       choices: [
         QuickSpotChoice(
-          text: 'Check billing in your Google account directly.',
+          text: S.current.checkBillingInYourGoogle,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Ask a family member if the notice looks real.',
+          text: S.current.askAFamilyMemberIf,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Enter your card details through the link.',
+          text: S.current.enterYourCardDetailsThrough,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Open your Google account yourself to check payment notices before changing billing details.',
+      explanation: S.current.openYourGoogleAccountYourself,
     ),
 
     // TIER 3
     // TIER 3
     QuickSpotQuestion(
-      threatType: 'Password Attack',
-      sender: 'Google Account',
-      message: 'You see several sign-in attempts that you did not make.',
-      question: 'What should you do first?',
+      threatType: S.current.passwordAttack,
+      sender: S.current.googleAccount,
+      message: S.current.youSeeSeveralSigninAttempts,
+      question: S.current.whatShouldYouDoFirst,
       choices: [
         QuickSpotChoice(
-          text: 'Change your password in Google settings.',
+          text: S.current.changeYourPasswordInGoogle,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Review recent sign-ins and tell a trusted adult.',
+          text: S.current.reviewRecentSigninsAndTell,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Ignore it because the sign-ins failed.',
+          text: S.current.ignoreItBecauseTheSignins,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Use a new, unique password and check your account activity after unexpected sign-in attempts.',
+      explanation: S.current.useANewUniquePassword,
     ),
     QuickSpotQuestion(
-      threatType: 'Password Attack',
-      sender: 'Instagram Login',
-      message: 'A login code arrives, but you are not trying to sign in.',
-      question: 'What should you do with the code?',
+      threatType: S.current.passwordAttack,
+      sender: S.current.instagramLogin,
+      message: S.current.aLoginCodeArrivesBut,
+      question: S.current.whatShouldYouDoWith2,
       choices: [
         QuickSpotChoice(
-          text: 'Keep it private and check Instagram security.',
+          text: S.current.keepItPrivateAndCheck,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Wait and see if another login notice arrives.',
+          text: S.current.waitAndSeeIfAnother,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Send it to anyone asking you to verify.',
+          text: S.current.sendItToAnyoneAsking,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Keep login codes private. Someone asking for the code may be trying to access your account.',
+      explanation: S.current.keepLoginCodesPrivateSomeone,
     ),
     QuickSpotQuestion(
-      threatType: 'Password Attack',
-      sender: 'Gmail Security',
-      message: 'You receive a password reset email you did not request.',
-      question: 'What is a sensible next step?',
+      threatType: S.current.passwordAttack,
+      sender: S.current.gmailSecurity,
+      message: S.current.youReceiveAPasswordReset,
+      question: S.current.whatIsASensibleNext,
       choices: [
         QuickSpotChoice(
-          text: 'Open Google directly and review account security.',
+          text: S.current.openGoogleDirectlyAndReview,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Delete it and check your inbox again later.',
+          text: S.current.deleteItAndCheckYour,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Approve the reset to find out who asked.',
+          text: S.current.approveTheResetToFind,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Visit the account directly and use its security settings rather than links in an unexpected email.',
+      explanation: S.current.visitTheAccountDirectlyAnd,
     ),
     QuickSpotQuestion(
-      threatType: 'Password Attack',
-      sender: 'Account Settings',
-      message: 'You use the same password for email, games, and shopping.',
-      question: 'How can you better protect your accounts?',
+      threatType: S.current.passwordAttack,
+      sender: S.current.accountSettings,
+      message: S.current.youUseTheSamePassword,
+      question: S.current.howCanYouBetterProtect,
       choices: [
         QuickSpotChoice(
-          text: 'Use a different password for every account.',
+          text: S.current.useADifferentPasswordFor,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Change the shared password every few months.',
+          text: S.current.changeTheSharedPasswordEvery,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Keep it because it is long and hard to guess.',
+          text: S.current.keepItBecauseItIs,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Unique passwords stop one exposed account from putting your other accounts at risk.',
+      explanation: S.current.uniquePasswordsStopOneExposed,
     ),
     QuickSpotQuestion(
-      threatType: 'Password Attack',
-      sender: 'Microsoft Account',
-      message: 'A caller asks you to read out a one-time sign-in code.',
-      question: 'What is the safest response?',
+      threatType: S.current.passwordAttack,
+      sender: S.current.microsoftAccount,
+      message: S.current.aCallerAsksYouTo,
+      question: S.current.whatIsTheSafestResponse,
       choices: [
         QuickSpotChoice(
-          text: 'Keep it private and contact support directly.',
+          text: S.current.keepItPrivateAndContact,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Ask who they are before sharing anything.',
+          text: S.current.askWhoTheyAreBefore,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Read the code so they can secure your account.',
+          text: S.current.readTheCodeSoThey,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'A one-time code can let someone sign in as you. Do not share it with callers.',
+      explanation: S.current.aOnetimeCodeCanLet,
     ),
 
     QuickSpotQuestion(
-      threatType: 'DoS Attack',
-      sender: 'Google Cloud Status',
-      message: 'A website is slow and its status page reports an outage.',
-      question: 'What should you do while it is unavailable?',
+      threatType: S.current.dosAttack,
+      sender: S.current.googleCloudStatus,
+      message: S.current.aWebsiteIsSlowAnd,
+      question: S.current.whatShouldYouDoWhile,
       choices: [
         QuickSpotChoice(
           text: 'Follow the provider\'s status updates and wait.',
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Try again later when the service is available.',
+          text: S.current.tryAgainLaterWhenThe,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Send extra requests to test the website.',
+          text: S.current.sendExtraRequestsToTest,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Use official updates and do not send extra traffic during a service disruption.',
+      explanation: S.current.useOfficialUpdatesAndDo,
     ),
     QuickSpotQuestion(
-      threatType: 'DoS Attack',
-      sender: 'Network Monitor',
-      message:
-          'A service receives a sudden, unusually large amount of traffic.',
-      question: 'What might this alert mean?',
+      threatType: S.current.dosAttack,
+      sender: S.current.networkMonitor,
+      message: S.current.aServiceReceivesASudden,
+      question: S.current.whatMightThisAlertMean,
       choices: [
         QuickSpotChoice(
-          text: 'The traffic may knock the service offline.',
+          text: S.current.theTrafficMayKnockThe,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'The service may be slower than usual.',
+          text: S.current.theServiceMayBeSlower,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'It proves someone stole account passwords.',
+          text: S.current.itProvesSomeoneStoleAccount,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'A denial-of-service alert is about service availability, and it does not by itself prove data theft.',
+      explanation: S.current.aDenialofserviceAlertIsAbout,
     ),
     QuickSpotQuestion(
-      threatType: 'DoS Attack',
-      sender: 'School IT',
-      message: 'The school website is unavailable during a reported outage.',
-      question: 'What is the safest choice?',
+      threatType: S.current.dosAttack,
+      sender: S.current.schoolIt,
+      message: S.current.theSchoolWebsiteIsUnavailable,
+      question: S.current.whatIsTheSafestChoice,
       choices: [
         QuickSpotChoice(
           text: 'Wait for the school\'s update before trying again.',
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Tell school IT that the website is unavailable.',
+          text: S.current.tellSchoolItThatThe,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Keep refreshing the page to bring it back.',
+          text: S.current.keepRefreshingThePageTo,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
@@ -1282,58 +1174,62 @@ class QuickSpotChallengeBank {
           'Repeatedly refreshing can add traffic. Wait for the service owner\'s update.',
     ),
     QuickSpotQuestion(
-      threatType: 'DoS Attack',
-      sender: 'Website Support',
-      message:
-          'A public site is slow while its provider investigates an incident.',
-      question: 'What should a visitor do?',
+      threatType: S.current.dosAttack,
+      sender: S.current.websiteSupport,
+      message: S.current.aPublicSiteIsSlow,
+      question: S.current.whatShouldAVisitorDo,
       choices: [
         QuickSpotChoice(
-          text: 'Use an approved alternative and check updates.',
+          text: S.current.useAnApprovedAlternativeAnd,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Wait a while, then try the site again.',
+          text: S.current.waitAWhileThenTry,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Use a copycat site asking for your password.',
+          text: S.current.useACopycatSiteAsking,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Use trusted alternatives and avoid unofficial sites during an outage.',
+      explanation: S.current.useTrustedAlternativesAndAvoid,
     ),
     QuickSpotQuestion(
-      threatType: 'DoS Attack',
-      sender: 'IT Incident Team',
-      message: 'Your team notices a sudden traffic spike affecting a service.',
-      question: 'What should the team do first?',
+      threatType: S.current.dosAttack,
+      sender: S.current.itIncidentTeam,
+      message: S.current.yourTeamNoticesASudden,
+      question: S.current.whatShouldTheTeamDo,
       choices: [
         QuickSpotChoice(
-          text: 'Follow the incident plan and review monitoring.',
+          text: S.current.followTheIncidentPlanAnd,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
-          text: 'Tell the team and keep the relevant logs.',
+          text: S.current.tellTheTeamAndKeep,
           level: QuickSpotAnswerLevel.partial,
         ),
         QuickSpotChoice(
-          text: 'Delete the logs and send more test traffic.',
+          text: S.current.deleteTheLogsAndSend,
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Use the approved incident plan and keep logs so the event can be reviewed.',
+      explanation: S.current.useTheApprovedIncidentPlan,
     ),
   ];
 
-  static int tierForThreat(String threatType) => switch (threatType) {
-    'Port Scanning' || 'Device Scanning' => 1,
-    'Text Scam' || 'Phishing Scam' => 2,
-    'DoS Attack' || 'Password Attack' => 3,
-    _ => throw ArgumentError.value(threatType, 'threatType', 'Unknown threat'),
-  };
+  static int tierForThreat(String threatType) {
+    final s = S.current;
+    if (threatType == s.portScanning || threatType == s.deviceScanning) {
+      return 1;
+    }
+    if (threatType == s.textScam || threatType == s.phishingScam) {
+      return 2;
+    }
+    if (threatType == s.dosAttack || threatType == s.passwordAttack) {
+      return 3;
+    }
+    throw ArgumentError.value(threatType, 'threatType', s.unknownThreat);
+  }
 
   static List<int> selectDailyQuestions(Random random) {
     final selected = <int>[];
@@ -1373,72 +1269,55 @@ class SwipeSafetyCard {
 }
 
 class SwipeSafetyGameBank {
-  static const cards = <SwipeSafetyCard>[
+  static List<SwipeSafetyCard> get cards => <SwipeSafetyCard>[
     SwipeSafetyCard(
-      threatType: 'Device scanning',
+      threatType: S.current.deviceScanning2,
       context: 'Campus IT · Scheduled maintenance',
-      message:
-          'The IT team says it is checking which school devices are online during the announced maintenance window.',
+      message: S.current.theItTeamSaysIt,
       isSuspicious: false,
-      explanation:
-          'This check is expected and comes from the identified IT team during a scheduled window. Device discovery is not automatically harmful.',
-      recommendedAction:
-          'If unsure, confirm the maintenance notice with school IT.',
+      explanation: S.current.thisCheckIsExpectedAnd,
+      recommendedAction: S.current.ifUnsureConfirmTheMaintenance,
     ),
     SwipeSafetyCard(
-      threatType: 'Port scanning',
+      threatType: S.current.portScanning2,
       context: 'Unknown device · Network activity',
-      message:
-          'An unfamiliar device is checking many connection points on your home router.',
+      message: S.current.anUnfamiliarDeviceIsChecking,
       isSuspicious: true,
-      explanation:
-          'Unexpected port checks can be reconnaissance: they look for services that may be exposed. A scan does not prove that the device got in.',
-      recommendedAction:
-          'Keep the router updated and ask the network owner to review it.',
+      explanation: S.current.unexpectedPortChecksCanBe,
+      recommendedAction: S.current.keepTheRouterUpdatedAnd,
     ),
     SwipeSafetyCard(
-      threatType: 'Phishing scam link',
+      threatType: S.current.phishingScamLink2,
       context: 'Cloud Storage · Unexpected message',
       message:
           '“Your files will be deleted today. Sign in here immediately to keep them.”',
       isSuspicious: true,
-      explanation:
-          'The urgent threat and unexpected sign-in link are warning signs. A fake page could try to collect your password.',
-      recommendedAction:
-          'Do not open the link. Check your account in the official app.',
+      explanation: S.current.theUrgentThreatAndUnexpected,
+      recommendedAction: S.current.doNotOpenTheLink2,
     ),
     SwipeSafetyCard(
-      threatType: 'Text-based scam',
+      threatType: S.current.textbasedScam2,
       context: 'School portal · Expected notice',
-      message:
-          'Your assignment feedback is ready. Open the school portal app you normally use to view it.',
+      message: S.current.yourAssignmentFeedbackIsReady,
       isSuspicious: false,
-      explanation:
-          'This notice does not demand payment or private codes, and it directs you to an app you already use instead of an unknown link.',
-      recommendedAction:
-          'Open the portal yourself and check that the notice appears there.',
+      explanation: S.current.thisNoticeDoesNotDemand,
+      recommendedAction: S.current.openThePortalYourselfAnd,
     ),
     SwipeSafetyCard(
-      threatType: 'DoS attack',
+      threatType: S.current.dosAttack2,
       context: 'Network monitor · Service disruption',
-      message:
-          'A service is receiving an unusual burst of requests and is becoming difficult to reach.',
+      message: S.current.aServiceIsReceivingAn,
       isSuspicious: true,
-      explanation:
-          'A large traffic burst may make a service slow or unavailable. It is an availability issue; this alert alone does not mean data was stolen.',
-      recommendedAction:
-          'Tell the service owner and avoid repeatedly refreshing the page.',
+      explanation: S.current.aLargeTrafficBurstMay,
+      recommendedAction: S.current.tellTheServiceOwnerAnd,
     ),
     SwipeSafetyCard(
-      threatType: 'Password guessing attack',
+      threatType: S.current.passwordGuessingAttack2,
       context: 'Account security · Sign-in alert',
-      message:
-          'There were repeated failed sign-in attempts that you did not make.',
+      message: S.current.thereWereRepeatedFailedSignin,
       isSuspicious: true,
-      explanation:
-          'Repeated failed attempts may be someone trying to guess a password. It does not confirm they signed in, but it is worth protecting the account.',
-      recommendedAction:
-          'Use a unique password, enable MFA, and review recent sign-ins.',
+      explanation: S.current.repeatedFailedAttemptsMayBe,
+      recommendedAction: S.current.useAUniquePasswordEnable,
     ),
   ];
 

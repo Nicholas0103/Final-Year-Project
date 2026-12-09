@@ -1,3 +1,4 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,7 +21,7 @@ class NotificationPreferences {
       );
       if (permission.authorizationStatus == AuthorizationStatus.denied) {
         throw StateError(
-          'Notification permission is denied. Enable notifications in device settings, then try again.',
+          S.current.notificationPermissionIsDeniedEnable,
         );
       }
       await messaging.setAutoInitEnabled(true);
@@ -33,7 +34,7 @@ class NotificationPreferences {
     final preferences = await SharedPreferences.getInstance();
     final saved = await preferences.setBool(_enabledKey, enabled);
     if (!saved) {
-      throw StateError('Could not save the notification preference.');
+      throw StateError(S.current.couldNotSaveTheNotification);
     }
   }
 }

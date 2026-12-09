@@ -1,3 +1,4 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'package:firebase_database/firebase_database.dart';
 
 class SwipeGameProgress {
@@ -16,7 +17,7 @@ class SwipeGameProgress {
       return Transaction.success(currentValue + 1);
     });
     if (!result.committed) {
-      throw StateError('The swipe game answer was not saved.');
+      throw StateError(S.current.theSwipeGameAnswerWas);
     }
   }
 }

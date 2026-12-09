@@ -1,3 +1,4 @@
+import 'package:fyp_testing/generated/l10n.dart';
 String classifyThreatLogType(Map<String, dynamic> alert) {
   for (final key in [
     'threat_name',
@@ -35,25 +36,25 @@ String? _threatCategory(String threat) {
   if (normalized == 'port scan recon' || normalized == 'dos brute force') {
     return null;
   }
-  if (normalized.contains('device scan')) return 'Device Scanning';
-  if (normalized.contains('port scan')) return 'Port Scanning';
+  if (normalized.contains('device scan')) return S.current.deviceScanning;
+  if (normalized.contains('port scan')) return S.current.portScanning;
   if (normalized.contains('text based scam') ||
       normalized.contains('text scam') ||
       normalized.contains('sms scam')) {
-    return 'Text-Based Scam';
+    return S.current.textbasedScam;
   }
   if (normalized == 'dos' ||
       normalized.contains('dos attack') ||
       normalized.contains('denial of service') ||
       normalized.contains('syn flood')) {
-    return 'DoS Attack';
+    return S.current.dosAttack;
   }
   if (normalized.contains('password guess') ||
       normalized.contains('brute force')) {
-    return 'Password Guessing Attack';
+    return S.current.passwordGuessingAttack;
   }
   if (normalized.contains('phishing') || normalized.contains('scam link')) {
-    return 'Phishing Scam Link';
+    return S.current.phishingScamLink;
   }
   return null;
 }

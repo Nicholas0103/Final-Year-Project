@@ -1,3 +1,4 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -46,7 +47,7 @@ class ExperienceProgress {
 
     final decoded = jsonDecode(rawValue);
     if (decoded is! Map<String, dynamic>) {
-      throw const FormatException('Saved experience progress is invalid.');
+      throw FormatException(S.current.savedExperienceProgressIsInvalid);
     }
     final savedXp = decoded['totalXp'];
     final savedAnswerIds = decoded['awardedAnswerIds'];
@@ -54,7 +55,7 @@ class ExperienceProgress {
         savedXp < 0 ||
         savedAnswerIds is! List ||
         savedAnswerIds.any((answerId) => answerId is! String)) {
-      throw const FormatException('Saved experience progress is invalid.');
+      throw FormatException(S.current.savedExperienceProgressIsInvalid);
     }
 
     totalXp.value = savedXp;
@@ -71,10 +72,10 @@ class ExperienceProgress {
     required int xp,
   }) {
     if (bonusId.trim().isEmpty) {
-      throw ArgumentError.value(bonusId, 'bonusId', 'Must not be empty.');
+      throw ArgumentError.value(bonusId, 'bonusId', S.current.mustNotBeEmpty);
     }
     if (xp <= 0) {
-      throw ArgumentError.value(xp, 'xp', 'Must be greater than zero.');
+      throw ArgumentError.value(xp, 'xp', S.current.mustBeGreaterThanZero);
     }
     return _recordXp(awardId: 'bonus:$bonusId', xp: xp);
   }
@@ -97,7 +98,7 @@ class ExperienceProgress {
       }),
     );
     if (!saved) {
-      throw StateError('Experience progress could not be saved.');
+      throw StateError(S.current.experienceProgressCouldNotBe);
     }
 
     _awardedAnswerIds.add(awardId);

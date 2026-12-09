@@ -321,8 +321,10 @@ class _BlockUnblockButtonState extends State<BlockUnblockButton> {
                           : Icons.shield_rounded,
                     ),
               label: Text(
-                isBlocked ? 'UNBLOCK SOURCE IP' : 'BLOCK SOURCE IP',
-                style: const TextStyle(
+                isBlocked
+                    ? S.of(context).unblockSourceIp
+                    : S.of(context).blockSourceIp,
+                style: TextStyle(
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.5,
                 ),
@@ -361,18 +363,18 @@ class ThreatDetailsSheet extends StatefulWidget {
     required this.alertKey,
     required this.attackType,
     required this.srcIp,
-    this.destinationIp = 'Not recorded',
-    this.sourcePort = 'Not recorded',
-    this.destinationPort = 'Not recorded',
+    this.destinationIp = '',
+    this.sourcePort = '',
+    this.destinationPort = '',
     required this.protocol,
     this.alertType = '',
     this.threatName = '',
     this.statusAction = '',
-    this.sid = 'Not recorded',
+    this.sid = '',
     required this.tier,
     required this.timestamp,
     required this.initialBlocked,
-    this.alertData = const {},
+    this.alertData = const {}, // <-- Keep 'const' here
     this.hitCount = 1,
     this.firstSeen = '',
     this.lastSeen = '',
@@ -384,14 +386,14 @@ class ThreatDetailsSheet extends StatefulWidget {
     required String alertKey,
     required String attackType,
     required String srcIp,
-    String destinationIp = 'Not recorded',
-    String sourcePort = 'Not recorded',
-    String destinationPort = 'Not recorded',
+    String destinationIp = '', // <-- Use '' here too
+    String sourcePort = '',
+    String destinationPort = '',
     required String protocol,
     String alertType = '',
     String threatName = '',
     String statusAction = '',
-    String sid = 'Not recorded',
+    String sid = '',
     required int tier,
     required String timestamp,
     required bool initialBlocked,
@@ -584,23 +586,21 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   Color get _tierColor => AppColors.tierColors[widget.tier - 1];
 
   String get _tierTooltip => switch (widget.tier) {
-    1 => 'Tier 1: less dangerous activity, such as scanning or reconnaissance.',
-    2 =>
-      'Tier 2: suspicious activity that may involve scams or social engineering.',
-    _ => 'Tier 3: high-risk attack activity that may need urgent attention.',
+    1 => S.of(context).tier1LessDangerousActivity,
+    2 => S.of(context).tier2SuspiciousActivityThat,
+    _ => S.of(context).tier3HighriskAttackActivity,
   };
 
-  String _sectionTooltip(String title) => switch (title) {
-    'Repeated Attack' =>
-      'A summary of alerts from the same recurring attack activity.',
-    'What happened?' => 'An explanation of the detected threat.',
-    'What should I do?' => 'Recommended steps to respond safely.',
-    'Network Journey' =>
-      'The recorded path and connection details for this event.',
-    'Threat Details' => 'The raw fields recorded with this alert.',
-    'Quick Test' => 'Answer a short question to learn about this threat.',
-    _ => title,
-  };
+  String _sectionTooltip(String title) {
+    final s = S.of(context);
+    if (title == s.repeatedAttack) return s.aSummaryOfAlertsFrom;
+    if (title == s.whatHappened) return s.anExplanationOfTheDetected;
+    if (title == s.whatShouldIDo) return s.recommendedStepsToRespondSafely;
+    if (title == s.networkJourney) return s.theRecordedPathAndConnection;
+    if (title == s.threatDetails) return s.theRawFieldsRecordedWith;
+    if (title == s.quickTest) return s.answerAShortQuestionTo;
+    return title;
+  }
 
   ThreatEducationData _educationForThreat() {
     final exactMatch = QuizBank.bank[widget.attackType];
@@ -613,16 +613,16 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
         threatDescription.contains('probe') ||
         threatDescription.contains('recon') ||
         threatDescription.contains('upnp')) {
-      return QuizBank.bank['Reconnaissance Scan']!;
+      return QuizBank.bank[S.of(context).reconnaissanceScan]!;
     }
     if (threatDescription.contains('phish') ||
         threatDescription.contains('scam') ||
         threatDescription.contains('smish')) {
-      return QuizBank.bank['Text-Based Scam Detected']!;
+      return QuizBank.bank[S.of(context).textbasedScamDetected]!;
     }
     if (threatDescription.contains('syn flood') ||
         threatDescription.contains('dos')) {
-      return QuizBank.bank['Critical Attack (SYN Flood)']!;
+      return QuizBank.bank[S.of(context).criticalAttackSynFlood]!;
     }
     return QuizBank.getFallbackData();
   }
@@ -709,7 +709,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                       ),
                     ),
                     AppTooltip(
-                      message: 'Close threat details.',
+                      message: S.of(context).closeThreatDetails,
                       child: IconButton(
                         onPressed: () => Navigator.pop(context),
                         icon: const Icon(Icons.close_rounded),
@@ -823,7 +823,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
 
     final timestamp = detectedAt == null
         ? (_currentTimestamp.trim().isEmpty
-              ? 'Not recorded'
+              ? S.of(context).notRecorded
               : _currentTimestamp)
         : '${detectedAt.day.toString().padLeft(2, '0')}/'
               '${detectedAt.month.toString().padLeft(2, '0')}/'
@@ -942,8 +942,8 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                         AnimatedRotation(
                           turns: isExpanded ? -0.25 : 0,
                           duration: const Duration(milliseconds: 180),
-                          child: const AppTooltip(
-                            message: 'Tap to expand or collapse this section.',
+                          child: AppTooltip(
+                            message: S.of(context).tapToExpandOrCollapse,
                             child: Icon(
                               Icons.chevron_left_rounded,
                               color: AppColors.colorFFB8B8C2,
@@ -985,8 +985,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppTooltip(
-            message:
-                'Steps that can help reduce risk from this type of threat.',
+            message: S.of(context).stepsThatCanHelpReduce,
             child: Text(
               S.of(context).recommendedActions2,
               style: TextStyle(
@@ -1051,7 +1050,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
               borderRadius: BorderRadius.circular(15),
               border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
             ),
-            child: const Row(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
@@ -1062,7 +1061,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                 SizedBox(width: 9),
                 Expanded(
                   child: Text(
-                    'Only block a source when you understand the impact and are confident it is unwanted.',
+                    S.of(context).onlyBlockASourceWhen,
                     textAlign: TextAlign.justify,
                     style: TextStyle(
                       color: Colors.white60,
@@ -1086,7 +1085,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     final startedAt = _parseAggregationTimestamp(_currentFirstSeen);
     final endedAt = _parseAggregationTimestamp(lastSeenRaw);
     final duration = startedAt == null || endedAt == null
-        ? 'Not recorded'
+        ? S.of(context).notRecorded
         : _formatDuration(endedAt.difference(startedAt));
 
     return Container(
@@ -1213,11 +1212,10 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
               ),
               Expanded(
                 child: _buildAggregationStat(
-                  label: 'TOTAL HIT COUNT',
+                  label: S.of(context).totalHitCount,
                   value: '$_currentHitCount hits',
                   alignEnd: true,
-                  tooltip:
-                      S.of(context).theTotalNumberOfAlerts,
+                  tooltip: S.of(context).theTotalNumberOfAlerts,
                 ),
               ),
             ],
@@ -1269,7 +1267,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   }
 
   String _formatDuration(Duration duration) {
-    if (duration.isNegative) return 'Not recorded';
+    if (duration.isNegative) return S.of(context).notRecorded;
     final days = duration.inDays;
     final hours = duration.inHours % 24;
     final minutes = duration.inMinutes % 60;
@@ -1294,8 +1292,8 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
       children: [
         AppTooltip(
           message: label == 'STARTED'
-              ? 'When the first alert in this repeated attack was detected.'
-              : 'When the most recent alert in this repeated attack was detected.',
+              ? S.of(context).whenTheFirstAlertIn
+              : S.of(context).whenTheMostRecentAlert,
           child: Container(
             width: 36,
             height: 36,
@@ -1313,8 +1311,8 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
             children: [
               AppTooltip(
                 message: label == 'STARTED'
-                    ? 'Start time of this grouped attack activity.'
-                    : 'End time of the latest activity in this group.',
+                    ? S.of(context).startTimeOfThisGrouped
+                    : S.of(context).endTimeOfTheLatest,
                 child: Text(
                   label,
                   style: const TextStyle(
@@ -1346,7 +1344,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
 
   String _formatAggregationTimestamp(String raw) {
     final value = raw.trim();
-    if (value.isEmpty) return 'Not recorded';
+    if (value.isEmpty) return S.of(context).notRecorded;
 
     final date = _parseAggregationTimestamp(value);
     if (date == null) return value;
@@ -1416,7 +1414,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                 child: AppTooltip(
                   message: 'Threat signature identifier: $sid.',
                   child: Text(
-                    sid.trim().isEmpty || sid == 'Not recorded'
+                    sid.trim().isEmpty || sid == S.of(context).notRecorded
                         ? '#0000000'
                         : '#$sid',
                     style: TextStyle(
@@ -1493,26 +1491,31 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
     final statusArray = <String>[
       'MONITORED',
       _statusAction,
-      _hasCompleteAlertData ? 'DATA COMPLETE' : 'DATA INCOMPLETE',
+      _hasCompleteAlertData
+          ? S.of(context).dataComplete
+          : S.of(context).dataIncomplete,
     ];
     final statuses = <(String, Color, IconData)>[
       for (final status in statusArray)
         (
           status,
-          switch (status) {
-            'MONITORED' => AppColors.colorFFFFC857,
-            'BLOCKED' => AppColors.colorFF78D9A8,
-            'UNBLOCKED' => AppColors.colorFFFF7185,
-            'DATA COMPLETE' => AppColors.colorFF79C8FF,
-            _ => AppColors.colorFFC68CFF,
-          },
-          switch (status) {
-            'MONITORED' => Icons.visibility_rounded,
-            'BLOCKED' => Icons.shield_rounded,
-            'UNBLOCKED' => Icons.lock_open_rounded,
-            'DATA COMPLETE' => Icons.check_circle_outline_rounded,
-            _ => Icons.warning_amber_rounded,
-          },
+          () {
+            if (status == 'MONITORED') return AppColors.colorFFFFC857;
+            if (status == 'BLOCKED') return AppColors.colorFF78D9A8;
+            if (status == 'UNBLOCKED') return AppColors.colorFFFF7185;
+            if (status == S.of(context).dataComplete)
+              return AppColors.colorFF79C8FF;
+            return AppColors.colorFFC68CFF;
+          }(),
+          () {
+            if (status == 'MONITORED') return Icons.visibility_rounded;
+            if (status == 'BLOCKED') return Icons.shield_rounded;
+            if (status == 'UNBLOCKED') return Icons.lock_open_rounded;
+            if (status == S.of(context).dataComplete) {
+              return Icons.check_circle_outline_rounded;
+            }
+            return Icons.warning_amber_rounded;
+          }(),
         ),
     ];
 
@@ -1531,7 +1534,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
       child: Row(
         children: [
           AppTooltip(
-            message: 'Current logging and source-IP blocking state.',
+            message: S.of(context).currentLoggingAndSourceipBlocking,
             child: Text(
               S.of(context).status2,
               style: TextStyle(
@@ -1554,17 +1557,22 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                       icon: statuses[index].$3,
                       label: statuses[index].$1,
                       color: statuses[index].$2,
-                      tooltip: switch (statuses[index].$1) {
-                        'MONITORED' => 'This threat was detected and recorded.',
-                        'BLOCKED' => 'Traffic from this source IP is blocked.',
-                        'UNBLOCKED' =>
-                          'Traffic from this source IP is not blocked.',
-                        'DATA COMPLETE' =>
-                          'All alert fields have recorded values.',
-                        'DATA INCOMPLETE' =>
-                          'At least one alert field is recorded as N/A.',
-                        _ => statuses[index].$1,
-                      },
+                      tooltip: () {
+                        final statusLabel = statuses[index].$1;
+                        final s = S.of(context);
+                        if (statusLabel == 'MONITORED')
+                          return s.thisThreatWasDetectedAnd;
+                        if (statusLabel == 'BLOCKED')
+                          return s.trafficFromThisSourceIp;
+                        if (statusLabel == 'UNBLOCKED')
+                          return s.trafficFromThisSourceIp2;
+                        if (statusLabel == s.dataComplete)
+                          return s.allAlertFieldsHaveRecorded;
+                        if (statusLabel == s.dataIncomplete) {
+                          return 'At least one alert field is recorded as N/A.';
+                        }
+                        return statusLabel;
+                      }(),
                     ),
                   ],
                 ],
@@ -1646,8 +1654,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
               const SizedBox(width: 5),
               AppTooltip(
                 message:
-                    'Protocol used for this network connection: '
-                    '${_currentText('protocol', widget.protocol).toUpperCase()}.',
+                    '${S.of(context).protocolUsedForThisNetwork} ${_currentText('protocol', widget.protocol).toUpperCase()}.',
                 child: Text(
                   _currentText('protocol', widget.protocol).toUpperCase(),
                   style: const TextStyle(
@@ -1707,8 +1714,8 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
             children: [
               AppTooltip(
                 message: label == 'SOURCE'
-                    ? 'The IP address that initiated the connection.'
-                    : 'The local IP address that received the connection.',
+                    ? S.of(context).theIpAddressThatInitiated
+                    : S.of(context).theLocalIpAddressThat,
                 child: Text(
                   label,
                   style: const TextStyle(
@@ -1740,7 +1747,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             AppTooltip(
-              message: 'Port number used by this network endpoint.',
+              message: S.of(context).portNumberUsedByThis,
               child: Text(
                 S.of(context).port,
                 style: TextStyle(
@@ -1901,10 +1908,10 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   }
 
   String _formatTooltipFieldName(String field) => switch (field) {
-    'source_ip' => 'Source IP',
-    'dest_ip' => 'Destination IP',
-    'source_port' => 'Source port',
-    'dest_port' => 'Destination port',
+    'source_ip' => S.of(context).sourceIp,
+    'dest_ip' => S.of(context).destinationIp,
+    'source_port' => S.of(context).sourcePort,
+    'dest_port' => S.of(context).destinationPort,
     _ => _formatFieldName(field),
   };
 
@@ -1984,8 +1991,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
         mainAxisSize: MainAxisSize.min,
         children: [
           AppTooltip(
-            message:
-                'Read the question, then tap the answer you think is safest.',
+            message: S.of(context).readTheQuestionThenTap,
             child: Text(
               textAlign: TextAlign.justify,
               _currentQuestion.question,
@@ -2197,7 +2203,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
               children: [
                 Expanded(
                   child: AppTooltip(
-                    message: 'Tap to choose this answer.',
+                    message: S.of(context).tapToChooseThisAnswer,
                     child: Text(
                       _currentQuestion.options[index],
                       textAlign: TextAlign.justify,

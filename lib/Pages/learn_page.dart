@@ -1,4 +1,3 @@
-import 'package:fyp_testing/generated/l10n.dart';
 import 'dart:convert';
 import 'dart:math';
 
@@ -11,7 +10,6 @@ import '../System/badge_progress.dart';
 import '../System/daily_task_progress.dart';
 import '../System/experience_progress.dart';
 import '../System/knowledge_progress.dart';
-import '../Subpages/scam_detection_training.dart';
 import '../Subpages/swipe_game.dart';
 import '../Subpages/threat_library.dart';
 import '../System/threat_questions.dart';
@@ -83,14 +81,14 @@ class _LearnPageState extends State<LearnPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            S.of(context).learnDigitalResilience,
+          const Text(
+            'Learn digital resilience',
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 3),
-          Text(
-            S.of(context).buildYourSkillsToSpot,
+          const Text(
+            'Build your skills to spot internet threats and scams.',
             style: TextStyle(color: Colors.white60, fontSize: 13, height: 1.4),
           ),
           const SizedBox(height: 18),
@@ -116,7 +114,7 @@ class _LearnPageState extends State<LearnPage> {
                 ),
                 SizedBox(height: 10),
                 Text(
-                  S.of(context).whatYouWillLearn,
+                  'What you will learn',
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                 ),
                 SizedBox(height: 6),
@@ -130,23 +128,23 @@ class _LearnPageState extends State<LearnPage> {
           const SizedBox(height: 12),
           Divider(color: Colors.white.withValues(alpha: 0.3), height: 15),
           const SizedBox(height: 12),
-          _ThreatLibraryLauncher(onTap: () => _openThreatLibrary(context)),
-          const SizedBox(height: 10),
-          _SwipeSafetyGameLauncher(onTap: () => _openSwipeSafetyGame(context)),
-          const SizedBox(height: 10),
           _ScamDetectionTrainingLauncher(
             onTap: () => _openScamDetectionTraining(context),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
+          _ThreatLibraryLauncher(onTap: () => _openThreatLibrary(context)),
+          const SizedBox(height: 12),
+          _SwipeSafetyGameLauncher(onTap: () => _openSwipeSafetyGame(context)),
+          const SizedBox(height: 12),
           const _QuickSpotChallengeLauncher(),
           const SizedBox(height: 14),
           /*
-          const _LearnSectionTitle(title: S.of(context).yourLearningPath),
+          const _LearnSectionTitle(title: 'Your learning path'),
           const SizedBox(height: 8),
           _LearnLesson(
             icon: Icons.message_rounded,
             color: AppColors.colorFFFFB547,
-            title: S.of(context).spotScamMessages,
+            title: 'Spot scam messages',
             subtitle: 'Look for pressure, impersonation, and suspicious links',
             content:
                 'Scam messages often create urgency (“act now”), threaten account closure, offer unexpected rewards, or ask for passwords and one-time codes. Check the sender and destination independently. Do not open an unexpected link; use the official app or a trusted contact method instead.',
@@ -154,7 +152,7 @@ class _LearnPageState extends State<LearnPage> {
           _LearnLesson(
             icon: Icons.radar_rounded,
             color: AppColors.colorFF78D9C0,
-            title: S.of(context).understandSnortAlerts,
+            title: 'Understand Snort alerts',
             subtitle:
                 'An alert is a signal to assess—not a verdict about a person',
             content:
@@ -163,7 +161,7 @@ class _LearnPageState extends State<LearnPage> {
           _LearnLesson(
             icon: Icons.shield_rounded,
             color: AppColors.colorFF8AA6FF,
-            title: S.of(context).respondWithoutPanic,
+            title: 'Respond without panic',
             subtitle: 'Pause, verify, protect, and report',
             content:
                 'Pause before replying or clicking. Verify claims through a known official channel. If you shared a password, change it from the official site and enable multi-factor authentication. Tell a trusted adult, school contact, or service provider, and report the message using the platform\'s reporting tools.',
@@ -171,13 +169,13 @@ class _LearnPageState extends State<LearnPage> {
           _LearnLesson(
             icon: Icons.science_rounded,
             color: AppColors.colorFFC68CFF,
-            title: S.of(context).learnSafelyInTheLab,
+            title: 'Learn safely in the lab',
             subtitle: 'Practice detection and prevention responsibly',
             content:
                 'Use only the project\'s authorized test environment and sample traffic. Review how Snort rules detect events and how the dashboard communicates them. Never scan, flood, or test systems, networks, or accounts unless you have explicit permission.',
           ),
           const SizedBox(height: 18),
-          const _LearnSectionTitle(title: S.of(context).quickPractice),
+          const _LearnSectionTitle(title: 'Quick practice'),
           const SizedBox(height: 8),
           Container(
             width: double.infinity,
@@ -208,7 +206,7 @@ class _LearnPageState extends State<LearnPage> {
             ),
           ),
           const SizedBox(height: 18),
-          const _LearnSectionTitle(title: S.of(context).howThisPlatformHelps),
+          const _LearnSectionTitle(title: 'How this platform helps'),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -264,8 +262,8 @@ class _LearnPageState extends State<LearnPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              S.of(context).couldNotLoadYourKnowledge,
+            const Text(
+              'Could not load your knowledge status.',
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
@@ -278,7 +276,7 @@ class _LearnPageState extends State<LearnPage> {
                 setState(() => _isLoadingKnowledge = true);
                 _refreshKnowledgeStatus();
               },
-              child: Text(S.of(context).tryAgain),
+              child: const Text('Try again'),
             ),
           ],
         ),
@@ -316,9 +314,21 @@ class _LearnPageState extends State<LearnPage> {
   }
 
   Future<void> _openScamDetectionTraining(BuildContext context) async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => const ScamDetectionTrainingPage(),
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      enableDrag: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.94,
+        minChildSize: 0.5,
+        maxChildSize: 0.96,
+        builder: (context, scrollController) => ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+          child: ScamRiskCheckerScreen(scrollController: scrollController),
+        ),
       ),
     );
   }
@@ -526,8 +536,8 @@ class _KnowledgeStatusCard extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      S.of(context).yourRank,
+                                    const Text(
+                                      'YOUR RANK',
                                       style: TextStyle(
                                         color: Colors.white54,
                                         fontSize: 10,
@@ -600,9 +610,9 @@ class _KnowledgeStatusCard extends StatelessWidget {
                 const SizedBox(height: 7),
                 Row(
                   children: [
-                    Expanded(
+                    const Expanded(
                       child: Text(
-                        S.of(context).toReachNextRank,
+                        'To reach next rank:',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -612,7 +622,7 @@ class _KnowledgeStatusCard extends StatelessWidget {
                     ),
                     if (nextRank == null)
                       Text(
-                        S.of(context).maxRank,
+                        'MAX RANK',
                         style: TextStyle(
                           color: color,
                           fontSize: 10,
@@ -709,12 +719,12 @@ class _KnowledgeStatusCard extends StatelessWidget {
                       size: 21,
                     ),
                   ),
-                  title: Text(
-                    S.of(context).scoreCalculation,
+                  title: const Text(
+                    'Score Calculation',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text(
-                    S.of(context).fiveEqualPartsOfYour,
+                  subtitle: const Text(
+                    'Five equal parts of your rank',
                     style: TextStyle(color: Colors.white54, fontSize: 11),
                   ),
                   children: [
@@ -759,9 +769,9 @@ class _KnowledgeStatusCard extends StatelessWidget {
                             triggerMode: TooltipTriggerMode.longPress,
                             child: Row(
                               children: [
-                                Expanded(
+                                const Expanded(
                                   child: Text(
-                                    S.of(context).totalScore,
+                                    'Total Score:',
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 14,
@@ -819,7 +829,7 @@ class _RankOverviewPage extends StatelessWidget {
       foregroundColor: Colors.white,
       centerTitle: true,
       title: const Text(
-        S.of(context).rank,
+        'RANK',
         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
       ),
       leading: AppTooltip(
@@ -835,12 +845,12 @@ class _RankOverviewPage extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
         children: [
           const Text(
-            S.of(context).allRanks,
+            'All ranks',
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 5),
           const Text(
-            S.of(context).yourPercentageSetsYourRank,
+            'Your percentage sets your rank and sublevel.',
             style: TextStyle(color: Colors.white60, fontSize: 12),
           ),
           const SizedBox(height: 18),
@@ -934,7 +944,7 @@ class _RankBandCard extends StatelessWidget {
                               ),
                             ),
                             child: Text(
-                              S.of(context).currentRank,
+                              'CURRENT RANK',
                               style: TextStyle(
                                 letterSpacing: 0.7,
                                 color: color,
@@ -1016,8 +1026,8 @@ class _RankOverviewPage extends StatelessWidget {
       backgroundColor: AppColors.colorFF17171C,
       foregroundColor: Colors.white,
       centerTitle: true,
-      title: Text(
-        S.of(context).rankPath,
+      title: const Text(
+        'RANK PATH',
         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
       ),
       leading: AppTooltip(
@@ -1078,8 +1088,8 @@ class _RankOverviewPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        S.of(context).yourCurrentRank,
+                      const Text(
+                        'YOUR CURRENT RANK',
                         style: TextStyle(
                           color: Colors.white60,
                           fontSize: 10,
@@ -1135,8 +1145,8 @@ class _RankOverviewPage extends StatelessWidget {
             height: 30,
           ),
           const SizedBox(height: 9),
-          Text(
-            S.of(context).allRanks2,
+          const Text(
+            'ALL RANKS',
             style: TextStyle(
               color: Colors.white,
               fontSize: 15,
@@ -1145,8 +1155,8 @@ class _RankOverviewPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 5),
-          Text(
-            S.of(context).buildYourScoreToUnlock,
+          const Text(
+            'Build your score to unlock the next rank.',
             style: TextStyle(color: Colors.white60, fontSize: 12),
           ),
           const SizedBox(height: 14),
@@ -1506,17 +1516,17 @@ class _ThreatLibraryLauncher extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 13),
-            Expanded(
+            const Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    S.of(context).threatLibrary,
+                    'Threat Library',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                   ),
                   SizedBox(height: 4),
                   Text(
-                    S.of(context).learnAll6ThreatsGrouped,
+                    'Learn all 6 threats, grouped by tier',
                     style: TextStyle(color: Colors.white60, fontSize: 12),
                   ),
                 ],
@@ -1577,17 +1587,17 @@ class _SwipeSafetyGameLauncher extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Expanded(
+            const Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    S.of(context).swipeCardGame,
+                    'Swipe Card Game',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                   ),
                   SizedBox(height: 3),
                   Text(
-                    S.of(context).sort6ScenariosSafeOr,
+                    'Sort 6 scenarios: safe or suspicious',
                     style: TextStyle(color: Colors.white60, fontSize: 11),
                   ),
                 ],
@@ -1655,12 +1665,12 @@ class _ScamDetectionTrainingLauncher extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    S.of(context).scamSignalLab,
+                    'Scam Signal Lab',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                   ),
                   SizedBox(height: 3),
                   Text(
-                    S.of(context).practiceWithPhishingDeepfakesAnd,
+                    'Practice with phishing, deepfakes and fake claims',
                     style: TextStyle(color: Colors.white60, fontSize: 11),
                   ),
                 ],
@@ -1679,19 +1689,15 @@ class _ScamDetectionTrainingLauncher extends StatelessWidget {
 }*/
 
 class _ScamDetectionTrainingLauncher extends StatelessWidget {
-  const _ScamDetectionTrainingLauncher({this.onTap});
+  const _ScamDetectionTrainingLauncher({required this.onTap});
 
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Material(
     color: Colors.transparent,
     child: InkWell(
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const ScamRiskCheckerScreen()),
-        );
-      },
+      onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Ink(
         padding: const EdgeInsets.all(15),
@@ -1700,28 +1706,28 @@ class _ScamDetectionTrainingLauncher extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              AppColors.colorFF526DDA.withValues(alpha: 0.28),
-              AppColors.colorFF526DDA.withValues(alpha: 0.1),
+              AppColors.colorFF64B5F6.withValues(alpha: 0.28),
+              AppColors.colorFF64B5F6.withValues(alpha: 0.1),
             ],
           ),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: AppColors.colorFF8AA6FF.withValues(alpha: 0.32),
+            color: AppColors.colorFF64B5F6.withValues(alpha: 0.3),
           ),
         ),
-        child: Row(
+        child: const Row(
           children: [
             DecoratedBox(
               decoration: BoxDecoration(
-                color: Color(0x248AA6FF),
+                color: Color(0x2464B5F6),
                 borderRadius: BorderRadius.all(Radius.circular(14)),
               ),
               child: SizedBox(
                 width: 44,
                 height: 44,
                 child: Icon(
-                  Icons.psychology_alt_rounded,
-                  color: AppColors.colorFF8AA6FF,
+                  Icons.auto_awesome_rounded,
+                  color: AppColors.colorFF64B5F6,
                   size: 25,
                 ),
               ),
@@ -1732,12 +1738,12 @@ class _ScamDetectionTrainingLauncher extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    S.of(context).scamSignalLab,
+                    'Scam Signal Lab',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                   ),
                   SizedBox(height: 3),
                   Text(
-                    S.of(context).practiceWithPhishingDeepfakesAnd,
+                    'Analyze suspicious messages and links',
                     style: TextStyle(color: Colors.white60, fontSize: 11),
                   ),
                 ],
@@ -1746,7 +1752,7 @@ class _ScamDetectionTrainingLauncher extends StatelessWidget {
             Icon(
               Icons.arrow_forward_ios_rounded,
               size: 15,
-              color: Colors.white60,
+              color: AppColors.colorFF64B5F6,
             ),
           ],
         ),
@@ -1824,12 +1830,12 @@ class _QuickSpotChallengeLauncherState
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Expanded(
+                      const Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              S.of(context).decisionSpotChallenge,
+                              'Decision Spot Challenge',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w800,
@@ -1837,7 +1843,7 @@ class _QuickSpotChallengeLauncherState
                             ),
                             SizedBox(height: 3),
                             Text(
-                              S.of(context).practiceSpottingThreatsIn3,
+                              'Practice spotting threats in 3 questions',
                               style: TextStyle(
                                 color: Colors.white60,
                                 fontSize: 11,
@@ -2005,9 +2011,9 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
               const SizedBox(height: 18),
               Row(
                 children: [
-                  Expanded(
+                  const Expanded(
                     child: Text(
-                      S.of(context).swipeCardGame,
+                      'Swipe Card Game',
                       style: TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.w800,
@@ -2015,7 +2021,7 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
                     ),
                   ),
                   IconButton(
-                    tooltip: S.of(context).closeGame,
+                    tooltip: 'Close game',
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -2054,8 +2060,8 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
                 ),
               ] else if (!isComplete) ...[
                 const SizedBox(height: 14),
-                Text(
-                  S.of(context).swipeLeftForSafeOr,
+                const Text(
+                  'Swipe left for SAFE or right for SUSPICIOUS',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white70, fontSize: 12),
                 ),
@@ -2194,12 +2200,12 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
               ),
             ),
             const SizedBox(height: 16),
-            Row(
+            const Row(
               children: [
                 Icon(Icons.arrow_back_rounded, color: Colors.white38, size: 15),
                 SizedBox(width: 4),
                 Text(
-                  S.of(context).safe,
+                  'SAFE',
                   style: TextStyle(
                     color: Colors.white54,
                     fontSize: 10,
@@ -2208,7 +2214,7 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
                 ),
                 Spacer(),
                 Text(
-                  S.of(context).suspicious,
+                  'SUSPICIOUS',
                   style: TextStyle(
                     color: Colors.white54,
                     fontSize: 10,
@@ -2310,8 +2316,8 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
           size: 42,
         ),
         const SizedBox(height: 12),
-        Text(
-          S.of(context).roundComplete,
+        const Text(
+          'Round complete!',
           style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 6),
@@ -2320,8 +2326,8 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
           style: const TextStyle(color: Colors.white70, fontSize: 14),
         ),
         const SizedBox(height: 8),
-        Text(
-          S.of(context).rememberPauseCheckTheSource,
+        const Text(
+          'Remember: pause, check the source, and choose a safe next step.',
           textAlign: TextAlign.center,
           style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.4),
         ),
@@ -2822,7 +2828,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
             OutlinedButton.icon(
               onPressed: _loadChallenge,
               icon: const Icon(Icons.refresh_rounded),
-              label: Text(S.of(context).tryAgain),
+              label: const Text('Try again'),
             ),
           ],
         ),
@@ -2853,7 +2859,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
     Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        const Row(
           children: [
             Icon(
               Icons.celebration_rounded,
@@ -2863,7 +2869,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
             SizedBox(width: 9),
             Expanded(
               child: Text(
-                S.of(context).youDidIt,
+                'You did it!',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
               ),
             ),
@@ -2910,7 +2916,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
               const SizedBox(width: 7),
               const Expanded(
                 child: Text(
-                  S.of(context).decisionSpotChallenge,
+                  'Decision Spot Challenge',
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                 ),
               ),
@@ -3086,9 +3092,9 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
                 children: [
                   Row(
                     children: [
-                      Expanded(
+                      const Expanded(
                         child: Text(
-                          S.of(context).yourAnswerIs,
+                          'Your answer is:',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 12,

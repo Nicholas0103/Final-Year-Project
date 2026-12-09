@@ -1,3 +1,4 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -36,7 +37,7 @@ class ScamRiskCheckerService {
   Future<ScamRiskAnalysisResult> analyzeMessage(String message) async {
     final text = message.trim();
     if (text.isEmpty) {
-      throw ArgumentError.value(message, 'message', 'Message cannot be empty.');
+      throw ArgumentError.value(message, 'message', S.current.messageCannotBeEmpty);
     }
     if (text.length > maxMessageLength) {
       throw ArgumentError.value(
@@ -86,12 +87,12 @@ $message
     final jsonStart = responseText.indexOf('{');
     final jsonEnd = responseText.lastIndexOf('}');
     if (jsonStart < 0 || jsonEnd <= jsonStart) {
-      throw const FormatException('AI response did not contain JSON.');
+      throw FormatException(S.current.aiResponseDidNotContain);
     }
 
     final decoded = jsonDecode(responseText.substring(jsonStart, jsonEnd + 1));
     if (decoded is! Map<String, dynamic>) {
-      throw const FormatException('AI response was not a JSON object.');
+      throw FormatException(S.current.aiResponseWasNotA);
     }
 
     final rawRisk = decoded['riskLevel'];
@@ -99,14 +100,14 @@ $message
       'Low' || 'low' => 'Low',
       'Medium' || 'medium' => 'Medium',
       'High' || 'high' => 'High',
-      _ => throw const FormatException(
-        'AI response had an invalid risk level.',
+      _ => throw FormatException(
+        S.current.aiResponseHadAnInvalid,
       ),
     };
     final signals = _cleanStringList(decoded['suspiciousSignals']);
     final actions = _cleanStringList(decoded['recommendedActions']);
     if (signals.length < 2 || actions.isEmpty) {
-      throw const FormatException('AI response omitted required guidance.');
+      throw FormatException(S.current.aiResponseOmittedRequiredGuidance);
     }
 
     return ScamRiskAnalysisResult(
@@ -119,7 +120,7 @@ $message
 
   List<String> _cleanStringList(Object? value) {
     if (value is! List) {
-      throw const FormatException('AI response contained an invalid list.');
+      throw FormatException(S.current.aiResponseContainedAnInvalid);
     }
     return value
         .whereType<String>()
@@ -158,19 +159,19 @@ $message
 
     if (hasTransfer) {
       signals.add(
-        'The message mentions sending money or making a bank transfer.',
+        S.current.theMessageMentionsSendingMoney,
       );
     }
     if (hasCodeRequest) {
-      signals.add('It refers to an OTP, TAC, or verification code.');
+      signals.add(S.current.itRefersToAnOtp);
     }
     if (hasLure) {
       signals.add(
-        'It contains a prize, lottery, or unusually attractive job lure.',
+        S.current.itContainsAPrizeLottery,
       );
     }
     if (hasShortenedUrl) {
-      signals.add('It includes a shortened link that hides the destination.');
+      signals.add(S.current.itIncludesAShortenedLink);
     }
 
     final riskLevel = signals.isEmpty
@@ -180,23 +181,23 @@ $message
         : 'Medium';
 
     if (signals.isEmpty) {
-      signals.add('No common scam keywords or shortened links were detected.');
+      signals.add(S.current.noCommonScamKeywordsOr);
       signals.add(
-        'Automated checks can miss context, impersonation, or new tactics.',
+        S.current.automatedChecksCanMissContext,
       );
     } else if (signals.length == 1) {
       signals.add(
-        'A keyword match alone does not prove that a message is a scam.',
+        S.current.aKeywordMatchAloneDoes,
       );
     }
 
     final actions = <String>[
-      'Verify the request through the official app, website, or a contact you already trust.',
+      S.current.verifyTheRequestThroughThe,
       'Do not share OTP/TAC codes, passwords, or banking details in response to a message.',
     ];
     if (hasShortenedUrl) {
       actions.add(
-        'Avoid the shortened link; visit the official website directly.',
+        S.current.avoidTheShortenedLinkVisit,
       );
     }
 

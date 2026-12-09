@@ -82,13 +82,13 @@ class _SettingsPageState extends State<SettingsPage> {
         : Icons.error_outline_rounded;
     final title = success
         ? enabled == true
-              ? 'Notifications enabled'
-              : 'Notifications disabled'
-        : 'Could not update notifications';
+              ? S.of(context).notificationsEnabled
+              : S.of(context).notificationsDisabled
+        : S.of(context).couldNotUpdateNotifications;
     final message = success
         ? enabled == true
               ? 'You\'ll receive alert notifications on this device.'
-              : 'Alert notifications are turned off on this device.'
+              : S.of(context).alertNotificationsAreTurnedOff
         : error.toString();
 
     final messenger = ScaffoldMessenger.of(context);
@@ -379,8 +379,8 @@ class _SettingsPageState extends State<SettingsPage> {
                           _isSaving
                               ? 'Updating…'
                               : notificationsEnabled == true
-                              ? 'You can receive alert notifications.'
-                              : 'Alert notifications are turned off.',
+                              ? S.of(context).youCanReceiveAlertNotifications
+                              : S.of(context).alertNotificationsAreTurnedOff2,
                           textAlign: TextAlign.justify,
                           style: const TextStyle(
                             color: Colors.white54,

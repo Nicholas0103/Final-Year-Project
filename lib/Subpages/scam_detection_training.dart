@@ -1,3 +1,4 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../System/app_colors.dart';
@@ -5,7 +6,7 @@ import '../System/app_colors.dart';
 enum _TrainingLanguage { english, malay }
 
 class ScamDetectionTrainingPage extends StatefulWidget {
-  const ScamDetectionTrainingPage({super.key});
+  ScamDetectionTrainingPage({super.key});
 
   @override
   State<ScamDetectionTrainingPage> createState() =>
@@ -13,140 +14,113 @@ class ScamDetectionTrainingPage extends StatefulWidget {
 }
 
 class _ScamDetectionTrainingPageState extends State<ScamDetectionTrainingPage> {
-  static const _scenarios = <_TrainingScenario>[
+  static dynamic get _scenarios => <_TrainingScenario>[
     _TrainingScenario(
       category: 'Phishing',
-      categoryMalay: 'Pancingan data',
+      categoryMalay: S.current.pancinganData,
       message:
-          'BANK: Unusual activity detected. Verify your account now at '
-          'mybank-secure.example and reply with your one-time code to avoid a '
-          'lock.',
+          '${S.current.bankUnusualActivityDetectedVerify} mybank-secure.example and reply with your one-time code to avoid a  lock.',
       messageMalay:
-          'BANK: Aktiviti luar biasa dikesan. Sahkan akaun anda sekarang di '
-          'mybank-secure.example dan balas dengan kod sekali guna untuk '
-          'mengelakkan akaun dikunci.',
+          '${S.current.bankAktivitiLuarBiasaDikesan} mybank-secure.example dan balas dengan kod sekali guna untuk  mengelakkan akaun dikunci.',
       isSuspicious: true,
       clues: [
-        'Urgent threat and an unfamiliar link',
-        'A bank should never ask you to send a one-time code in a message',
+        S.current.urgentThreatAndAnUnfamiliar,
+        S.current.aBankShouldNeverAsk,
       ],
       cluesMalay: [
-        'Ancaman segera dan pautan yang tidak dikenali',
-        'Bank tidak sepatutnya meminta kod sekali guna melalui mesej',
+        S.current.ancamanSegeraDanPautanYang,
+        S.current.bankTidakSepatutnyaMemintaKod,
       ],
       nextStep:
-          'Do not open the link or share a code. Check your account in the '
-          'official banking app or call the number on your card.',
+          '${S.current.doNotOpenTheLink} official banking app or call the number on your card.',
       nextStepMalay:
-          'Jangan buka pautan atau kongsi kod. Semak akaun melalui aplikasi '
-          'bank rasmi atau hubungi nombor pada kad anda.',
+          '${S.current.janganBukaPautanAtauKongsi} bank rasmi atau hubungi nombor pada kad anda.',
     ),
     _TrainingScenario(
       category: 'Financial / job scam',
       categoryMalay: 'Penipuan kewangan / pekerjaan',
       message:
-          'Remote student job: earn RM500 a day with no experience. Pay an '
-          'RM80 registration fee by e-wallet today to reserve your place.',
+          '${S.current.remoteStudentJobEarnRm500} ${S.current.rm80RegistrationFeeByEwallet}',
       messageMalay:
-          'Kerja pelajar dari rumah: jana RM500 sehari tanpa pengalaman. '
-          'Bayar yuran pendaftaran RM80 melalui e-dompet hari ini untuk '
-          'menempah tempat anda.',
+          '${S.current.kerjaPelajarDariRumahJana} ${S.current.bayarYuranPendaftaranRm80Melalui} menempah tempat anda.',
       isSuspicious: true,
       clues: [
-        'Unusually high pay and pressure to act quickly',
-        'An upfront fee is requested through an informal payment channel',
+        S.current.unusuallyHighPayAndPressure,
+        S.current.anUpfrontFeeIsRequested,
       ],
       cluesMalay: [
-        'Gaji luar biasa tinggi dan desakan untuk bertindak segera',
-        'Bayaran pendahuluan diminta melalui saluran pembayaran tidak rasmi',
+        S.current.gajiLuarBiasaTinggiDan,
+        S.current.bayaranPendahuluanDimintaMelaluiSalura,
       ],
       nextStep:
-          'Do not pay. Verify the employer using contact details from its '
-          'official website and ask a trusted person before sharing details.',
+          '${S.current.doNotPayVerifyThe} official website and ask a trusted person before sharing details.',
       nextStepMalay:
-          'Jangan bayar. Sahkan majikan melalui maklumat di laman web rasmi '
-          'dan minta pandangan orang dipercayai sebelum berkongsi maklumat.',
+          '${S.current.janganBayarSahkanMajikanMelalui} dan minta pandangan orang dipercayai sebelum berkongsi maklumat.',
     ),
     _TrainingScenario(
       category: 'Deepfake / impersonation',
       categoryMalay: 'Deepfake / penyamaran',
       message:
-          'A voice note that sounds like your cousin says they are stranded '
-          'and asks you to transfer RM900 immediately. They say not to call '
-          'because their phone is almost out of battery.',
+          '${S.current.aVoiceNoteThatSounds} and asks you to transfer RM900 immediately. They say not to call  because their phone is almost out of battery.',
       messageMalay:
-          'Nota suara yang kedengaran seperti sepupu anda mengatakan mereka '
-          'terkandas dan meminta anda memindahkan RM900 dengan segera. Mereka '
-          'meminta anda jangan menelefon kerana bateri telefon hampir habis.',
+          '${S.current.notaSuaraYangKedengaranSeperti} terkandas dan meminta anda memindahkan RM900 dengan segera. Mereka  meminta anda jangan menelefon kerana bateri telefon hampir habis.',
       isSuspicious: true,
       clues: [
-        'An urgent request for money and pressure to avoid a call',
-        'A familiar voice can be cloned; voice alone is not proof of identity',
+        S.current.anUrgentRequestForMoney,
+        S.current.aFamiliarVoiceCanBe,
       ],
       cluesMalay: [
-        'Permintaan wang segera dan desakan supaya tidak menelefon',
-        'Suara yang dikenali boleh ditiru; suara sahaja bukan bukti identiti',
+        S.current.permintaanWangSegeraDanDesakan,
+        S.current.suaraYangDikenaliBolehDitiru,
       ],
       nextStep:
-          'Pause the transfer. Contact your cousin or another family member '
-          'using a number you already know.',
+          '${S.current.pauseTheTransferContactYour} using a number you already know.',
       nextStepMalay:
-          'Tangguhkan pemindahan wang. Hubungi sepupu atau ahli keluarga lain '
-          'menggunakan nombor yang anda sudah kenali.',
+          '${S.current.tangguhkanPemindahanWangHubungiSepupu} menggunakan nombor yang anda sudah kenali.',
     ),
     _TrainingScenario(
       category: 'Misinformation',
-      categoryMalay: 'Maklumat palsu',
+      categoryMalay: S.current.maklumatPalsu,
       message:
-          'A forwarded screenshot claims every Malaysian can collect RM1,000 '
-          'today. It has no date, source, or official link and says: "Share '
-          'before midnight!"',
+          '${S.current.aForwardedScreenshotClaimsEvery} today. It has no date, source, or official link and says: "Share  before midnight!"',
       messageMalay:
-          'Tangkapan skrin yang dikongsi semula mendakwa setiap rakyat '
-          'Malaysia boleh menerima RM1,000 hari ini. Tiada tarikh, sumber '
-          'atau pautan rasmi dan tertulis: "Kongsi sebelum tengah malam!"',
+          '${S.current.tangkapanSkrinYangDikongsiSemula} ${S.current.malaysiaBolehMenerimaRm1000Hari} atau pautan rasmi dan tertulis: S.of(context).kongsiSebelumTengahMalam',
       isSuspicious: true,
       clues: [
-        'No source or date is provided',
-        'A share-now demand is not evidence that the claim is true',
+        S.current.noSourceOrDateIs,
+        S.current.aSharenowDemandIsNot,
       ],
       cluesMalay: [
-        'Tiada sumber atau tarikh diberikan',
-        'Desakan untuk berkongsi bukan bukti bahawa dakwaan itu benar',
+        S.current.tiadaSumberAtauTarikhDiberikan,
+        S.current.desakanUntukBerkongsiBukanBukti,
       ],
       nextStep:
-          'Treat the claim as unverified, not automatically true or false. '
-          'Check relevant official sources before sharing it.',
+          '${S.current.treatTheClaimAsUnverified} ${S.current.checkRelevantOfficialSourcesBefore}',
       nextStepMalay:
-          'Anggap dakwaan itu belum disahkan, bukan terus benar atau palsu. '
-          'Semak sumber rasmi yang berkaitan sebelum berkongsi.',
+          '${S.current.anggapDakwaanItuBelumDisahkan} ${S.current.semakSumberRasmiYangBerkaitan}',
     ),
     _TrainingScenario(
-      category: 'Likely safe',
-      categoryMalay: 'Kemungkinan selamat',
+      category: S.current.likelySafe,
+      categoryMalay: S.current.kemungkinanSelamat,
       message:
           'Your teacher posts in the class group you already use: "Please '
           'bring a calculator for tomorrow\'s maths lesson." There is no link, '
           'payment request, or request for private information.',
       messageMalay:
-          'Guru anda menulis dalam kumpulan kelas yang biasa digunakan: '
-          '"Sila bawa kalkulator untuk kelas matematik esok." Tiada pautan, '
-          'permintaan bayaran atau permintaan maklumat peribadi.',
+          '${S.current.guruAndaMenulisDalamKumpulan} ${S.current.silaBawaKalkulatorUntukKelas} Tiada pautan,  permintaan bayaran atau permintaan maklumat peribadi.',
       isSuspicious: false,
       clues: [
-        'A routine message in a known channel',
-        'No pressure, unexpected link, money request, or sensitive-data request',
+        S.current.aRoutineMessageInA,
+        S.current.noPressureUnexpectedLinkMoney,
       ],
       cluesMalay: [
-        'Mesej biasa dalam saluran yang dikenali',
-        'Tiada desakan, pautan luar jangka, permintaan wang atau data sensitif',
+        S.current.mesejBiasaDalamSaluranYang,
+        S.current.tiadaDesakanPautanLuarJangka,
       ],
       nextStep:
-          'This looks consistent with a normal class update. If anything '
-          'seems unusual, confirm with your teacher through a known channel.',
+          '${S.current.thisLooksConsistentWithA} seems unusual, confirm with your teacher through a known channel.',
       nextStepMalay:
-          'Mesej ini kelihatan seperti makluman kelas biasa. Jika ada perkara '
-          'yang meragukan, sahkan dengan guru melalui saluran yang dikenali.',
+          '${S.current.mesejIniKelihatanSepertiMakluman} yang meragukan, sahkan dengan guru melalui saluran yang dikenali.',
     ),
   ];
 
@@ -191,14 +165,14 @@ class _ScamDetectionTrainingPageState extends State<ScamDetectionTrainingPage> {
       appBar: AppBar(
         backgroundColor: AppColors.colorFF0E0E16,
         title: Text(
-          _text('Scam Signal Lab', 'Makmal Isyarat Penipuan'),
+          _text(S.of(context).scamSignalLab, S.of(context).makmalIsyaratPenipuan),
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
           Tooltip(
             message: _text(
-              'Change language to Bahasa Melayu',
-              'Change language to English',
+              S.of(context).changeLanguageToBahasaMelayu,
+              S.of(context).changeLanguageToEnglish,
             ),
             child: TextButton(
               onPressed: () {
@@ -243,12 +217,8 @@ class _ScamDetectionTrainingPageState extends State<ScamDetectionTrainingPage> {
             ),
             child: Text(
               _text(
-                'Practice simulator only: this build does not use a live AI '
-                    'model or analyze real messages. Do not enter private '
-                    'messages or personal information.',
-                'Simulasi latihan sahaja: versi ini tidak menggunakan model '
-                    'AI langsung atau menganalisis mesej sebenar. Jangan masukkan '
-                    'mesej peribadi atau maklumat diri.',
+                '${S.of(context).practiceSimulatorOnlyThisBuild} model or analyze real messages. Do not enter private  messages or personal information.',
+                '${S.of(context).simulasiLatihanSahajaVersiIni} ${S.of(context).aiLangsungAtauMenganalisisMesej} mesej peribadi atau maklumat diri.',
               ),
               style: const TextStyle(color: Colors.white70, height: 1.45),
             ),
@@ -312,8 +282,8 @@ class _ScamDetectionTrainingPageState extends State<ScamDetectionTrainingPage> {
           const SizedBox(height: 18),
           Text(
             _text(
-              'What would you do with this message?',
-              'Apakah tindakan anda terhadap mesej ini?',
+              S.of(context).whatWouldYouDoWith,
+              S.of(context).apakahTindakanAndaTerhadapMesej,
             ),
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
           ),
@@ -323,7 +293,7 @@ class _ScamDetectionTrainingPageState extends State<ScamDetectionTrainingPage> {
             onPressed: selectedSuspicious == null ? () => _answer(true) : null,
             icon: const Icon(Icons.warning_amber_rounded),
             label: Text(
-              _text('Scam or suspicious', 'Penipuan atau mencurigakan'),
+              _text(S.of(context).scamOrSuspicious, S.of(context).penipuanAtauMencurigakan),
             ),
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(50),
@@ -336,7 +306,7 @@ class _ScamDetectionTrainingPageState extends State<ScamDetectionTrainingPage> {
             key: const ValueKey('training-safe-answer'),
             onPressed: selectedSuspicious == null ? () => _answer(false) : null,
             icon: const Icon(Icons.verified_user_outlined),
-            label: Text(_text('Likely safe', 'Kemungkinan selamat')),
+            label: Text(_text(S.of(context).likelySafe, S.of(context).kemungkinanSelamat)),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(50),
               foregroundColor: AppColors.colorFF78D9C0,
@@ -357,8 +327,8 @@ class _ScamDetectionTrainingPageState extends State<ScamDetectionTrainingPage> {
               ),
               child: Text(
                 _questionIndex == _scenarios.length - 1
-                    ? _text('See results', 'Lihat keputusan')
-                    : _text('Next scenario', 'Senario seterusnya'),
+                    ? _text(S.of(context).seeResults, S.of(context).lihatKeputusan)
+                    : _text(S.of(context).nextScenario, S.of(context).senarioSeterusnya),
               ),
             ),
           ],
@@ -385,8 +355,8 @@ class _ScamDetectionTrainingPageState extends State<ScamDetectionTrainingPage> {
         children: [
           Text(
             _text(
-              isCorrect ? 'Good call!' : 'Take another look',
-              isCorrect ? 'Pilihan yang baik!' : 'Cuba pertimbangkan semula',
+              isCorrect ? S.of(context).goodCall : S.of(context).takeAnotherLook,
+              isCorrect ? S.of(context).pilihanYangBaik : S.of(context).cubaPertimbangkanSemula,
             ),
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
           ),
@@ -404,10 +374,8 @@ class _ScamDetectionTrainingPageState extends State<ScamDetectionTrainingPage> {
           const SizedBox(height: 8),
           Text(
             _text(
-              'A practice answer is not proof. Verify through a trusted, '
-                  'independent channel.',
-              'Jawapan latihan bukan bukti. Sahkan melalui saluran lain yang '
-                  'dipercayai.',
+              '${S.of(context).aPracticeAnswerIsNot} independent channel.',
+              '${S.of(context).jawapanLatihanBukanBuktiSahkan} dipercayai.',
             ),
             style: const TextStyle(
               color: Colors.white60,
@@ -435,7 +403,7 @@ class _ScamDetectionTrainingPageState extends State<ScamDetectionTrainingPage> {
             ),
             const SizedBox(height: 16),
             Text(
-              _text('Practice complete!', 'Latihan selesai!'),
+              _text(S.of(context).practiceComplete, S.of(context).latihanSelesai),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
             ),
@@ -451,11 +419,8 @@ class _ScamDetectionTrainingPageState extends State<ScamDetectionTrainingPage> {
             const SizedBox(height: 12),
             Text(
               _text(
-                'When unsure, pause, verify with an official source or known '
-                    'contact, and do not share codes or rush payments.',
-                'Jika tidak pasti, berhenti seketika, sahkan melalui sumber '
-                    'rasmi atau kenalan yang diketahui, dan jangan kongsi kod '
-                    'atau terburu-buru membuat bayaran.',
+                '${S.of(context).whenUnsurePauseVerifyWith} contact, and do not share codes or rush payments.',
+                '${S.of(context).jikaTidakPastiBerhentiSeketika} rasmi atau kenalan yang diketahui, dan jangan kongsi kod  atau terburu-buru membuat bayaran.',
               ),
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white60, height: 1.5),
@@ -464,7 +429,7 @@ class _ScamDetectionTrainingPageState extends State<ScamDetectionTrainingPage> {
             FilledButton.icon(
               onPressed: _restart,
               icon: const Icon(Icons.replay_rounded),
-              label: Text(_text('Practice again', 'Berlatih semula')),
+              label: Text(_text(S.of(context).practiceAgain, S.of(context).berlatihSemula)),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(50),
                 backgroundColor: AppColors.colorFF526DDA,

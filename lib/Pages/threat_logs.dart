@@ -12,14 +12,14 @@ import '../System/alert_date_utils.dart';
 enum _LogDateMode { month, day }
 
 class _LogDateSelection {
-  const _LogDateSelection(this.mode, this.date);
+  _LogDateSelection(this.mode, this.date);
 
   final _LogDateMode mode;
   final DateTime date;
 }
 
 class _ThreatLogFilter {
-  const _ThreatLogFilter({
+  _ThreatLogFilter({
     required this.tiers,
     required this.types,
     required this.blockedStates,
@@ -35,7 +35,7 @@ class _ThreatLogFilter {
 }
 
 class ThreatLogsPage extends StatefulWidget {
-  const ThreatLogsPage({super.key});
+  ThreatLogsPage({super.key});
 
   @override
   State<ThreatLogsPage> createState() => _ThreatLogsPageState();
@@ -52,16 +52,16 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
   final GlobalKey _dateButtonKey = GlobalKey();
   late Stream<DatabaseEvent> _alertsStream;
 
-  static const _surfaceColor = AppColors.colorFF1F1E31;
-  static const _accentColor = AppColors.refreshIndicatorColor;
-  //static const _borderColor = AppColors.colorFF3D3D61;
-  static const _threatTypes = [
-    'Device Scanning',
-    'Port Scanning',
-    'Phishing Scam Link',
-    'Text-Based Scam',
-    'DoS Attack',
-    'Password Guessing Attack',
+  static dynamic get _surfaceColor => AppColors.colorFF1F1E31;
+  static dynamic get _accentColor => AppColors.refreshIndicatorColor;
+  //static dynamic get _borderColor => AppColors.colorFF3D3D61;
+  static dynamic get _threatTypes => [
+    S.current.deviceScanning,
+    S.current.portScanning,
+    S.current.phishingScamLink,
+    S.current.textbasedScam,
+    S.current.dosAttack,
+    S.current.passwordGuessingAttack,
     'Others',
   ];
 
@@ -304,7 +304,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                     children: [
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: _dialogTitle('Choose date'),
+                        child: _dialogTitle(S.of(context).chooseDate),
                       ),
                       const SizedBox(height: 12),
                       _modeSelector(
@@ -525,7 +525,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
         const SizedBox(width: 10),
 
         AppTooltip(
-          message: isDateMode ? 'Reset to current month' : 'Reset filters',
+          message: isDateMode ? S.of(context).resetToCurrentMonth : S.of(context).resetFilters,
           child: action(
             label: '',
             icon: Icons.refresh_rounded,
@@ -1321,8 +1321,8 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                                       padding: const EdgeInsets.all(24),
                                       child: Text(
                                         allAlerts.isEmpty
-                                            ? 'No alerts yet. The system is running safely.'
-                                            : 'No threat logs match this date and filter.',
+                                            ? S.of(context).noAlertsYetTheSystem
+                                            : S.of(context).noThreatLogsMatchThis,
                                         textAlign: TextAlign.center,
                                         style: const TextStyle(
                                           color: Colors.white60,
@@ -1897,7 +1897,7 @@ class _ThreatLogTile extends StatelessWidget {
   final Map<String, dynamic> alert;
 
   String _formatTimestamp(String raw) {
-    if (raw == 'Unknown time') return raw;
+    if (raw == S.current.unknownTime) return raw;
 
     try {
       DateTime? date;
@@ -1958,9 +1958,9 @@ class _ThreatLogTile extends StatelessWidget {
         } else if (diff.inMinutes > 0) {
           relativeTime = '${diff.inMinutes}m ago';
         } else if (diff.inSeconds >= 0) {
-          relativeTime = 'Just now';
+          relativeTime = S.current.justNow;
         } else {
-          relativeTime = 'Just now';
+          relativeTime = S.current.justNow;
         }
 
         final formattedDate =
@@ -1992,34 +1992,34 @@ class _ThreatLogTile extends StatelessWidget {
       'dstIp',
       'destination_ip',
       'destinationIp',
-    ], 'Not recorded');
+    ], S.of(context).notRecorded);
     final sourcePort = _alertText(alert, [
       'src_port',
       'srcPort',
       'source_port',
       'sourcePort',
-    ], 'Not recorded');
+    ], S.of(context).notRecorded);
     final destinationPort = _alertText(alert, [
       'dest_port',
       'dst_port',
       'dstPort',
       'destination_port',
       'destinationPort',
-    ], 'Not recorded');
+    ], S.of(context).notRecorded);
     final threatName = _alertText(alert, [
       'threat_name',
       'title',
       'message',
-    ], 'Unknown threat');
+    ], S.of(context).unknownThreat);
     final protocol = _alertText(alert, ['protocol'], 'IP');
     final statusAction = _alertText(alert, [
       'status_action',
     ], isBlocked ? 'BLOCKED' : 'UNBLOCKED');
-    final sid = _alertText(alert, ['sid', 'signature_id'], 'Not recorded');
+    final sid = _alertText(alert, ['sid', 'signature_id'], S.of(context).notRecorded);
     final timestamp = _alertText(alert, [
       'timestamp',
       'created_at',
-    ], 'Unknown time');
+    ], S.of(context).unknownTime);
     final formattedTime = _formatTimestamp(timestamp);
     final parsedTier = int.tryParse(alert['tier']?.toString() ?? '') ?? 1;
     final tier = parsedTier.clamp(1, 3).toInt();

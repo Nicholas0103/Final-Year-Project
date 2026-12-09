@@ -1,3 +1,4 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -74,7 +75,7 @@ class DailyTaskProgress {
 
     final decoded = jsonDecode(rawValue);
     if (decoded is! Map<String, dynamic>) {
-      throw const FormatException('Saved daily task progress is invalid.');
+      throw FormatException(S.current.savedDailyTaskProgressIs);
     }
     if (decoded['date'] != today) {
       status.value = DailyTaskStatus.empty(today);
@@ -89,7 +90,7 @@ class DailyTaskProgress {
         bonusAwarded is! bool ||
         (bonusAwarded &&
             !(swipeGameCompleted && quickSpotCompleted))) {
-      throw const FormatException('Saved daily task progress is invalid.');
+      throw FormatException(S.current.savedDailyTaskProgressIs);
     }
 
     status.value = DailyTaskStatus(
@@ -165,7 +166,7 @@ class DailyTaskProgress {
       }),
     );
     if (!saved) {
-      throw StateError('Daily task progress could not be saved.');
+      throw StateError(S.current.dailyTaskProgressCouldNot);
     }
   }
 }
