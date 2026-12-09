@@ -137,6 +137,134 @@
   "cancel": "Cancel",
   "apply": "Apply",
   "suspiciousMessageRiskAnalysis": "Suspicious Message Risk Analysis",
+  "pasteMessageOrLinkTextToReview": "Paste a message or link text to review its risk signals.",
+  "messageContent": "Message Content",
+  "paste": "Paste",
+  "clear": "Clear",
+  "pasteSuspiciousTextHere": "Paste a suspicious SMS, WhatsApp message, email, or link here...",
+  "unableToReadTextFromClipboard": "Unable to read text from the clipboard.",
+  "analysisNotice": "Analysis Notice",
+  "dismiss": "Dismiss",
+  "scanEngine": "Scan Engine",
+  "scanEngineTooltip": "Engine used to evaluate this message.",
+  "aiAssessmentTooltip": "Assessed in real time by Google Gemini AI.",
+  "localRulesFallbackTooltip": "Gemini was unavailable or timed out; built-in rules produced this result.",
+  "messageExceedsMaximumLength": "Message cannot exceed {maxLength} characters.",
+  "@messageExceedsMaximumLength": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int"
+      }
+    }
+  },
+  "doNotShareSensitiveDetailsInResponse": "Do not share OTP/TAC codes, passwords, or banking details in response to a message.",
+  "repeatTodaysQuestions": "Repeat Today's Questions",
+  "noLessonsAvailableContributesZero": "No lessons are available, so this part contributes 0%.",
+  "experienceLevelTooltip": "Level {level} = {percentage}% (Max: 100%)",
+  "@experienceLevelTooltip": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "percentage": {
+        "type": "int"
+      }
+    }
+  },
+  "experienceLevelCapped": "Level {level} · capped at 100%",
+  "@experienceLevelCapped": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "experienceLevelOf100": "Level {level} of 100",
+  "@experienceLevelOf100": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonCountDetail": "{learned} of {total} learned",
+  "@lessonCountDetail": {
+    "placeholders": {
+      "learned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statsDetailWithoutPartial": "{correct} correct of {total}",
+  "@statsDetailWithoutPartial": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statsDetailWithPartial": "{correct} correct{partial} of {total}",
+  "@statsDetailWithPartial": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "partial": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "partialAnswerCount": ", {count} partial",
+  "@partialAnswerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardProgress": "Card {current} of {total}",
+  "@cardProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSpotProgress": "{current} of {total}",
+  "@quickSpotProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "correctAnswersSummary": "You got {correct} out of {total} right.",
+  "@correctAnswersSummary": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyDecisionSpotCompleted": "You're so great! You've finished today's Decision Spot Challenge. Come back tomorrow for three new questions.",
   "whenAiAnalysisIsAvailable": "When AI analysis is available, avoid pasting private or sensitive information.",
   "messageLinkOrTextTo": "Message, link, or text to assess",
   "pasteTheTextHere": "Paste the text here...",
@@ -1287,5 +1415,11 @@
   "tellTheServiceOwnerAnd": "Tell the service owner and avoid repeatedly refreshing the page.",
   "thereWereRepeatedFailedSignin": "There were repeated failed sign-in attempts that you did not make.",
   "repeatedFailedAttemptsMayBe": "Repeated failed attempts may be someone trying to guess a password. It does not confirm they signed in, but it is worth protecting the account.",
-  "useAUniquePasswordEnable": "Use a unique password, enable MFA, and review recent sign-ins."
+  "useAUniquePasswordEnable": "Use a unique password, enable MFA, and review recent sign-ins.",
+  "analyzeSuspiciousMessagesAndLinks": "Analyze suspicious messages and links",
+  "result": "RESULT",
+  "suspiciousMessageAnalysis": "SUSPICIOUS MESSAGE ANALYSIS",
+  "messageContent2": "MESSAGE CONTENT",
+  "assessmentResult": "ASSESSMENT RESULT",
+  "scanEngine2": "SCAN ENGINE"
 }

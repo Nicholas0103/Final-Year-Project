@@ -455,16 +455,12 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
   bool _isSavingQuickLearningXp = false;
   bool _quickLearningXpSaved = false;
   Object? _quickLearningXpError;
+  bool _isInitialized = false;
 
   @override
   void initState() {
     super.initState();
     _alertData = Map<String, dynamic>.from(widget.alertData);
-    _eduData = _educationForThreat();
-    _threatGuidance = ThreatGuidance.forThreat(
-      '${widget.attackType} ${widget.alertType} ${widget.threatName}',
-    );
-    _currentQuestion = _eduData.getRandomQuestion();
     _isBlocked = _readBlocked(
       _alertData['blocked'],
       fallback: widget.initialBlocked,
@@ -489,6 +485,19 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
             },
           );
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_isInitialized) return;
+
+    _eduData = _educationForThreat();
+    _threatGuidance = ThreatGuidance.forThreat(
+      '${widget.attackType} ${widget.alertType} ${widget.threatName}',
+    );
+    _currentQuestion = _eduData.getRandomQuestion();
+    _isInitialized = true;
   }
 
   @override
@@ -613,16 +622,23 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
         threatDescription.contains('probe') ||
         threatDescription.contains('recon') ||
         threatDescription.contains('upnp')) {
-      return QuizBank.bank[S.of(context).reconnaissanceScan]!;
+      return _educationForCategory('Device & Port Scanning');
     }
     if (threatDescription.contains('phish') ||
         threatDescription.contains('scam') ||
         threatDescription.contains('smish')) {
-      return QuizBank.bank[S.of(context).textbasedScamDetected]!;
+      return _educationForCategory('Phishing Links & Text Scams');
     }
     if (threatDescription.contains('syn flood') ||
         threatDescription.contains('dos')) {
-      return QuizBank.bank[S.of(context).criticalAttackSynFlood]!;
+      return _educationForCategory('DoS & Password Guessing Attacks');
+    }
+    return QuizBank.getFallbackData();
+  }
+
+  ThreatEducationData _educationForCategory(String categoryTitle) {
+    for (final education in QuizBank.bank.values) {
+      if (education.categoryTitle == categoryTitle) return education;
     }
     return QuizBank.getFallbackData();
   }

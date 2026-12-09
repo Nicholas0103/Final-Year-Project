@@ -1224,6 +1224,256 @@ class S {
     );
   }
 
+  /// `Paste a message or link text to review its risk signals.`
+  String get pasteMessageOrLinkTextToReview {
+    return Intl.message(
+      'Paste a message or link text to review its risk signals.',
+      name: 'pasteMessageOrLinkTextToReview',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Message Content`
+  String get messageContent {
+    return Intl.message(
+      'Message Content',
+      name: 'messageContent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Paste`
+  String get paste {
+    return Intl.message('Paste', name: 'paste', desc: '', args: []);
+  }
+
+  /// `Clear`
+  String get clear {
+    return Intl.message('Clear', name: 'clear', desc: '', args: []);
+  }
+
+  /// `Paste a suspicious SMS, WhatsApp message, email, or link here...`
+  String get pasteSuspiciousTextHere {
+    return Intl.message(
+      'Paste a suspicious SMS, WhatsApp message, email, or link here...',
+      name: 'pasteSuspiciousTextHere',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unable to read text from the clipboard.`
+  String get unableToReadTextFromClipboard {
+    return Intl.message(
+      'Unable to read text from the clipboard.',
+      name: 'unableToReadTextFromClipboard',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Analysis Notice`
+  String get analysisNotice {
+    return Intl.message(
+      'Analysis Notice',
+      name: 'analysisNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Dismiss`
+  String get dismiss {
+    return Intl.message('Dismiss', name: 'dismiss', desc: '', args: []);
+  }
+
+  /// `Scan Engine`
+  String get scanEngine {
+    return Intl.message('Scan Engine', name: 'scanEngine', desc: '', args: []);
+  }
+
+  /// `Engine used to evaluate this message.`
+  String get scanEngineTooltip {
+    return Intl.message(
+      'Engine used to evaluate this message.',
+      name: 'scanEngineTooltip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Assessed in real time by Google Gemini AI.`
+  String get aiAssessmentTooltip {
+    return Intl.message(
+      'Assessed in real time by Google Gemini AI.',
+      name: 'aiAssessmentTooltip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Gemini was unavailable or timed out; built-in rules produced this result.`
+  String get localRulesFallbackTooltip {
+    return Intl.message(
+      'Gemini was unavailable or timed out; built-in rules produced this result.',
+      name: 'localRulesFallbackTooltip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Message cannot exceed {maxLength} characters.`
+  String messageExceedsMaximumLength(int maxLength) {
+    return Intl.message(
+      'Message cannot exceed $maxLength characters.',
+      name: 'messageExceedsMaximumLength',
+      desc: '',
+      args: [maxLength],
+    );
+  }
+
+  /// `Do not share OTP/TAC codes, passwords, or banking details in response to a message.`
+  String get doNotShareSensitiveDetailsInResponse {
+    return Intl.message(
+      'Do not share OTP/TAC codes, passwords, or banking details in response to a message.',
+      name: 'doNotShareSensitiveDetailsInResponse',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Repeat Today's Questions`
+  String get repeatTodaysQuestions {
+    return Intl.message(
+      'Repeat Today\'s Questions',
+      name: 'repeatTodaysQuestions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No lessons are available, so this part contributes 0%.`
+  String get noLessonsAvailableContributesZero {
+    return Intl.message(
+      'No lessons are available, so this part contributes 0%.',
+      name: 'noLessonsAvailableContributesZero',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Level {level} = {percentage}% (Max: 100%)`
+  String experienceLevelTooltip(int level, int percentage) {
+    return Intl.message(
+      'Level $level = $percentage% (Max: 100%)',
+      name: 'experienceLevelTooltip',
+      desc: '',
+      args: [level, percentage],
+    );
+  }
+
+  /// `Level {level} · capped at 100%`
+  String experienceLevelCapped(int level) {
+    return Intl.message(
+      'Level $level · capped at 100%',
+      name: 'experienceLevelCapped',
+      desc: '',
+      args: [level],
+    );
+  }
+
+  /// `Level {level} of 100`
+  String experienceLevelOf100(int level) {
+    return Intl.message(
+      'Level $level of 100',
+      name: 'experienceLevelOf100',
+      desc: '',
+      args: [level],
+    );
+  }
+
+  /// `{learned} of {total} learned`
+  String lessonCountDetail(int learned, int total) {
+    return Intl.message(
+      '$learned of $total learned',
+      name: 'lessonCountDetail',
+      desc: '',
+      args: [learned, total],
+    );
+  }
+
+  /// `{correct} correct of {total}`
+  String statsDetailWithoutPartial(int correct, int total) {
+    return Intl.message(
+      '$correct correct of $total',
+      name: 'statsDetailWithoutPartial',
+      desc: '',
+      args: [correct, total],
+    );
+  }
+
+  /// `{correct} correct{partial} of {total}`
+  String statsDetailWithPartial(int correct, String partial, int total) {
+    return Intl.message(
+      '$correct correct$partial of $total',
+      name: 'statsDetailWithPartial',
+      desc: '',
+      args: [correct, partial, total],
+    );
+  }
+
+  /// `, {count} partial`
+  String partialAnswerCount(int count) {
+    return Intl.message(
+      ', $count partial',
+      name: 'partialAnswerCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Card {current} of {total}`
+  String cardProgress(int current, int total) {
+    return Intl.message(
+      'Card $current of $total',
+      name: 'cardProgress',
+      desc: '',
+      args: [current, total],
+    );
+  }
+
+  /// `{current} of {total}`
+  String quickSpotProgress(int current, int total) {
+    return Intl.message(
+      '$current of $total',
+      name: 'quickSpotProgress',
+      desc: '',
+      args: [current, total],
+    );
+  }
+
+  /// `You got {correct} out of {total} right.`
+  String correctAnswersSummary(int correct, int total) {
+    return Intl.message(
+      'You got $correct out of $total right.',
+      name: 'correctAnswersSummary',
+      desc: '',
+      args: [correct, total],
+    );
+  }
+
+  /// `You're so great! You've finished today's Decision Spot Challenge. Come back tomorrow for three new questions.`
+  String get dailyDecisionSpotCompleted {
+    return Intl.message(
+      'You\'re so great! You\'ve finished today\'s Decision Spot Challenge. Come back tomorrow for three new questions.',
+      name: 'dailyDecisionSpotCompleted',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `When AI analysis is available, avoid pasting private or sensitive information.`
   String get whenAiAnalysisIsAvailable {
     return Intl.message(
@@ -12502,6 +12752,56 @@ class S {
       desc: '',
       args: [],
     );
+  }
+
+  /// `Analyze suspicious messages and links`
+  String get analyzeSuspiciousMessagesAndLinks {
+    return Intl.message(
+      'Analyze suspicious messages and links',
+      name: 'analyzeSuspiciousMessagesAndLinks',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `RESULT`
+  String get result {
+    return Intl.message('RESULT', name: 'result', desc: '', args: []);
+  }
+
+  /// `SUSPICIOUS MESSAGE ANALYSIS`
+  String get suspiciousMessageAnalysis {
+    return Intl.message(
+      'SUSPICIOUS MESSAGE ANALYSIS',
+      name: 'suspiciousMessageAnalysis',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `MESSAGE CONTENT`
+  String get messageContent2 {
+    return Intl.message(
+      'MESSAGE CONTENT',
+      name: 'messageContent2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `ASSESSMENT RESULT`
+  String get assessmentResult {
+    return Intl.message(
+      'ASSESSMENT RESULT',
+      name: 'assessmentResult',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `SCAN ENGINE`
+  String get scanEngine2 {
+    return Intl.message('SCAN ENGINE', name: 'scanEngine2', desc: '', args: []);
   }
 }
 

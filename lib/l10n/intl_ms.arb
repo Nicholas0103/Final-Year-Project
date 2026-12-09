@@ -138,6 +138,134 @@
   "cancel": "Batal",
   "apply": "Gunakan",
   "suspiciousMessageRiskAnalysis": "Analisis Risiko Mesej Mencurigakan",
+  "pasteMessageOrLinkTextToReview": "Tampal teks mesej atau pautan untuk menyemak isyarat risikonya.",
+  "messageContent": "Kandungan Mesej",
+  "paste": "Tampal",
+  "clear": "Kosongkan",
+  "pasteSuspiciousTextHere": "Tampal SMS, mesej WhatsApp, e-mel, atau pautan yang mencurigakan di sini...",
+  "unableToReadTextFromClipboard": "Tidak dapat membaca teks daripada papan keratan.",
+  "analysisNotice": "Notis Analisis",
+  "dismiss": "Tutup",
+  "scanEngine": "Enjin Imbasan",
+  "scanEngineTooltip": "Enjin yang digunakan untuk menilai mesej ini.",
+  "aiAssessmentTooltip": "Dinilai secara masa nyata oleh Google Gemini AI.",
+  "localRulesFallbackTooltip": "Gemini tidak tersedia atau tamat masa; peraturan terbina dalam menghasilkan keputusan ini.",
+  "messageExceedsMaximumLength": "Mesej tidak boleh melebihi {maxLength} aksara.",
+  "@messageExceedsMaximumLength": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int"
+      }
+    }
+  },
+  "doNotShareSensitiveDetailsInResponse": "Jangan kongsi kod OTP/TAC, kata laluan, atau butiran perbankan sebagai balasan kepada mesej.",
+  "repeatTodaysQuestions": "Ulang Soalan Hari Ini",
+  "noLessonsAvailableContributesZero": "Tiada pelajaran tersedia, jadi bahagian ini menyumbang 0%.",
+  "experienceLevelTooltip": "Tahap {level} = {percentage}% (Maks: 100%)",
+  "@experienceLevelTooltip": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "percentage": {
+        "type": "int"
+      }
+    }
+  },
+  "experienceLevelCapped": "Tahap {level} · dihadkan pada 100%",
+  "@experienceLevelCapped": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "experienceLevelOf100": "Tahap {level} daripada 100",
+  "@experienceLevelOf100": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonCountDetail": "{learned} daripada {total} dipelajari",
+  "@lessonCountDetail": {
+    "placeholders": {
+      "learned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statsDetailWithoutPartial": "{correct} betul daripada {total}",
+  "@statsDetailWithoutPartial": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statsDetailWithPartial": "{correct} betul{partial} daripada {total}",
+  "@statsDetailWithPartial": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "partial": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "partialAnswerCount": ", {count} sebahagian",
+  "@partialAnswerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardProgress": "Kad {current} daripada {total}",
+  "@cardProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSpotProgress": "{current} daripada {total}",
+  "@quickSpotProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "correctAnswersSummary": "Anda mendapat {correct} daripada {total} dengan betul.",
+  "@correctAnswersSummary": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyDecisionSpotCompleted": "Hebat sekali! Anda telah menyelesaikan Cabaran Pilihan Keputusan hari ini. Kembali esok untuk tiga soalan baharu.",
   "whenAiAnalysisIsAvailable": "Apabila analisis AI tersedia, elakkan menampal maklumat peribadi atau sensitif.",
   "messageLinkOrTextTo": "Mesej, pautan, atau teks untuk dinilai",
   "pasteTheTextHere": "Tampal teks di sini...",
@@ -427,7 +555,6 @@
   "nextScenario": "Senario seterusnya",
   "senarioSeterusnya": "Senario seterusnya",
   "takeAnotherLook": "Cuba pertimbangkan semula",
-"ambilMasaUntukMenelitiSemula": "Ambil masa untuk meneliti semula",
   "pilihanYangBaik": "Pilihan yang baik!",
   "cubaPertimbangkanSemula": "Cuba pertimbangkan semula",
   "aPracticeAnswerIsNot": "Jawapan latihan bukan bukti. Sahkan melalui saluran lain yang dipercayai.",
@@ -435,7 +562,7 @@
   "practiceComplete": "Latihan selesai!",
   "latihanSelesai": "Latihan selesai!",
   "whenUnsurePauseVerifyWith": "Apabila tidak pasti, berhenti sejenak, sahkan dengan sumber rasmi atau kenalan yang dikenali.",
-  "jikaTidakPastiBerhentiSeketika": "Jika tidak pasti, berhenti sejenak, sahkan melalui sumber rasmi atau kenalan yang dikenali.",
+  "jikaTidakPastiBerhentiSeketika": "Jika tidak pasti, berhenti seketika, sahkan melalui sumber rasmi atau kenalan yang dikenali.",
   "practiceAgain": "Berlatih semula",
   "berlatihSemula": "Berlatih semula",
   "notificationsEnabled": "Pemberitahuan diaktifkan",
@@ -1289,5 +1416,11 @@
   "tellTheServiceOwnerAnd": "Maklumkan kepada pemilik perkhidmatan dan elakkan menekan muat semula berulang kali.",
   "thereWereRepeatedFailedSignin": "Terdapat percubaan log masuk gagal yang berulang yang tidak anda lakukan.",
   "repeatedFailedAttemptsMayBe": "Percubaan gagal yang berulang mungkin disebabkan seseorang cuba meneka kata laluan. Ia tidak mengesahkan mereka berjaya log masuk, tetapi akaun tersebut wajar dilindungi.",
-  "useAUniquePasswordEnable": "Gunakan kata laluan yang unik, aktifkan MFA, dan semak log masuk terkini."
+  "useAUniquePasswordEnable": "Gunakan kata laluan yang unik, aktifkan MFA, dan semak log masuk terkini.",
+  "analyzeSuspiciousMessagesAndLinks": "Analisis mesej dan pautan yang mencurigakan",
+  "result": "KEPUTUSAN",
+  "suspiciousMessageAnalysis": "ANALISIS MESEJ MENCURIGAKAN",
+  "messageContent2": "KANDUNGAN MESEJ",
+  "assessmentResult": "KEPUTUSAN PENILAIAN",
+  "scanEngine2": "ENJIN IMBASAN"
 }

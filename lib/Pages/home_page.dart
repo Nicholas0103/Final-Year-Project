@@ -25,7 +25,7 @@ class SecurityDashboardApp extends StatelessWidget {
       valueListenable: AppLocaleController.locale,
       builder: (context, locale, _) => MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'NetAware',
+        onGenerateTitle: (context) => S.of(context).netaware,
         locale: locale,
         localizationsDelegates: const [
           S.delegate,
@@ -652,7 +652,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       _buildMetricsRow(alertList.length, blockedCount),
                       const SizedBox(height: 9),
                       Divider(
-                        color: Colors.white.withValues(alpha:0.2),
+                        color: Colors.white.withValues(alpha: 0.2),
                         thickness: 1.5,
                         height: 30,
                       ),
@@ -974,7 +974,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ),
                     Text(
-                      completed ? S.of(context).completedToday : S.of(context).navigateToPlay,
+                      completed
+                          ? S.of(context).completedToday
+                          : S.of(context).navigateToPlay,
                       style: TextStyle(
                         color: Colors.white70,
                         fontSize: 9,
@@ -1108,8 +1110,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ],
           ),
           const SizedBox(height: 5),
-          /*const Text(
-            S.of(context).blockedTier3ThreatsDo,
+          /*Text(S.of(context).blockedTier3ThreatsDo,
             style: TextStyle(color: Colors.white54, fontSize: 10),
           ),*/
         ],
@@ -1325,8 +1326,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
                 icon: const Icon(Icons.list_alt_rounded, size: 15),
-                label: const Text(
-                  S.of(context).logs,
+                label: Text(S.of(context).logs,
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
                 ),
               ),
@@ -1841,7 +1841,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.deepOrange.withValues(alpha:0.15),
+              color: Colors.deepOrange.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: Colors.deepOrange),
             ),
@@ -1912,7 +1912,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
             decoration: BoxDecoration(
               color: AppColors.colorFF2C2C2C,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.amber.withValues(alpha:0.5)),
+              border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1934,8 +1934,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
                 // Option 1
                 _buildQuizOption(
                   index: 0,
-                  text:
-                      S.of(context).aThisWillDirectlyDamage,
+                  text: S.of(context).aThisWillDirectlyDamage,
                   isCorrect: false,
                 ),
                 const SizedBox(height: 8),
@@ -1943,8 +1942,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
                 // Option 2
                 _buildQuizOption(
                   index: 1,
-                  text:
-                      S.of(context).bItExposesTheHost,
+                  text: S.of(context).bItExposesTheHost,
                   isCorrect: true,
                 ),
                 const SizedBox(height: 8),
@@ -1952,8 +1950,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
                 // Option 3
                 _buildQuizOption(
                   index: 2,
-                  text:
-                      S.of(context).cItWillAutomaticallyLeak,
+                  text: S.of(context).cItWillAutomaticallyLeak,
                   isCorrect: false,
                 ),
               ],
@@ -1969,8 +1966,8 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
               width: double.infinity,
               decoration: BoxDecoration(
                 color: selectedOption == 1
-                    ? Colors.green.shade900.withValues(alpha:0.5)
-                    : Colors.red.shade900.withValues(alpha:0.5),
+                    ? Colors.green.shade900.withValues(alpha: 0.5)
+                    : Colors.red.shade900.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -1997,7 +1994,11 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
                         isSubmitted = true;
                       });
                     },
-              child: Text(isSubmitted ? S.of(context).finishLearning : S.of(context).submitAnswer),
+              child: Text(
+                isSubmitted
+                    ? S.of(context).finishLearning
+                    : S.of(context).submitAnswer,
+              ),
             ),
           ),
         ],
@@ -2032,7 +2033,7 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: isSelected
-              ? Colors.amber.withValues(alpha:0.1)
+              ? Colors.amber.withValues(alpha: 0.1)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: borderColor, width: isSelected ? 1.5 : 1.0),

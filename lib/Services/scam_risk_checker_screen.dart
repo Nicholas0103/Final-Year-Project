@@ -1,3 +1,4 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../System/app_colors.dart';
@@ -106,7 +107,7 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 5),
                     child: Text(
-                      'Paste a message or link text to review its risk signals.',
+                      S.of(context).pasteMessageOrLinkTextToReview,
                       textAlign: TextAlign.justify,
                       style: TextStyle(
                         color: Colors.white70,
@@ -133,7 +134,7 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
                     /*const SizedBox(height: 12),
                     const Center(
                       child: Text(
-                        'RESULT',
+                        S.of(context).result,
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w900,
@@ -173,12 +174,12 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
           ),
         ),
         const SizedBox(width: 14),
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'SUSPICIOUS MESSAGE ANALYSIS',
+                S.of(context).suspiciousMessageAnalysis,
                 style: TextStyle(
                   color: AppColors.colorFF64B5F6,
                   fontSize: 9,
@@ -187,7 +188,7 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
                 ),
               ),
               Text(
-                'Scam Signal Lab',
+                S.of(context).scamSignalLab,
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
               ),
             ],
@@ -252,8 +253,7 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Text(
-                  'MESSAGE CONTENT',
+                Text(S.of(context).messageContent2,
                   style: TextStyle(
                     color: Colors.white60,
                     fontSize: 11,
@@ -316,7 +316,7 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
                 ),
                 decoration: InputDecoration(
                   hintText:
-                      'Paste a suspicious SMS, WhatsApp message, email, or link here...',
+                      S.of(context).pasteSuspiciousTextHere,
                   hintStyle: TextStyle(
                     color: Colors.white.withValues(alpha: 0.38),
                     fontSize: 13.5,
@@ -432,11 +432,11 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
                           color: Colors.white,
                         ),
                       )
-                    : const Row(
+                    : Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'Analyze Message',
+                            S.of(context).analyzeMessage,
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 13,
@@ -510,7 +510,7 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'ASSESSMENT RESULT',
+                      S.of(context).assessmentResult,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.55),
                         fontSize: 10.5,
@@ -586,7 +586,7 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
           ),
           const SizedBox(height: 16),
           _buildResultSection(
-            title: 'Suspicious Signals',
+            title: S.of(context).suspiciousSignals,
             icon: Icons.flag_rounded,
             items: result.suspiciousSignals,
             color: color,
@@ -594,7 +594,7 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
           const SizedBox(height: 18),
 
           _buildResultSection(
-            title: 'Recommended Actions',
+            title: S.of(context).recommendedActions,
             icon: Icons.verified_user_rounded,
             items: result.recommendedActions,
             color: color,
@@ -744,10 +744,10 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
       decoration: _cardDecoration(color: cardColor),
       child: Row(
         children: [
-          const AppTooltip(
+          AppTooltip(
             message: 'Engine used to evaluate this message.',
             child: Text(
-              'SCAN ENGINE',
+              S.of(context).scanEngine2,
               style: TextStyle(
                 color: Colors.white70,
                 fontSize: 11,
@@ -834,7 +834,7 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Analysis Notice',
+                  S.of(context).analysisNotice,
                   style: TextStyle(
                     color: color,
                     fontSize: 12,

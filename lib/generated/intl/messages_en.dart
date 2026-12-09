@@ -20,6 +20,32 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'en';
 
+  static String m0(current, total) => "Card ${current} of ${total}";
+
+  static String m1(correct, total) =>
+      "You got ${correct} out of ${total} right.";
+
+  static String m2(level) => "Level ${level} · capped at 100%";
+
+  static String m3(level) => "Level ${level} of 100";
+
+  static String m4(level, percentage) =>
+      "Level ${level} = ${percentage}% (Max: 100%)";
+
+  static String m5(learned, total) => "${learned} of ${total} learned";
+
+  static String m6(maxLength) =>
+      "Message cannot exceed ${maxLength} characters.";
+
+  static String m7(count) => ", ${count} partial";
+
+  static String m8(current, total) => "${current} of ${total}";
+
+  static String m9(correct, partial, total) =>
+      "${correct} correct${partial} of ${total}";
+
+  static String m10(correct, total) => "${correct} correct of ${total}";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "aBankShouldNeverAsk": MessageLookupByLibrary.simpleMessage(
@@ -217,6 +243,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Add our free extension to unblock all movies and read and change all your data on every website you visit.",
     ),
     "aggregated": MessageLookupByLibrary.simpleMessage("AGGREGATED"),
+    "aiAssessmentTooltip": MessageLookupByLibrary.simpleMessage(
+      "Assessed in real time by Google Gemini AI.",
+    ),
     "aiLangsungAtauMenganalisisMesej": MessageLookupByLibrary.simpleMessage(
       "AI langsung atau menganalisis mesej sebenar. Jangan masukkan ",
     ),
@@ -299,7 +328,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "anUrgentRequestForMoney": MessageLookupByLibrary.simpleMessage(
       "An urgent request for money and pressure to avoid a call",
     ),
+    "analysisNotice": MessageLookupByLibrary.simpleMessage("Analysis Notice"),
     "analyzeMessage": MessageLookupByLibrary.simpleMessage("Analyze Message"),
+    "analyzeSuspiciousMessagesAndLinks": MessageLookupByLibrary.simpleMessage(
+      "Analyze suspicious messages and links",
+    ),
     "analyzing": MessageLookupByLibrary.simpleMessage("Analyzing..."),
     "ancamanSegeraDanPautanYang": MessageLookupByLibrary.simpleMessage(
       "Ancaman segera dan pautan yang tidak dikenali",
@@ -414,6 +447,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "askYourHouseholdIfThey": MessageLookupByLibrary.simpleMessage(
       "Ask your household if they recognize the device.",
+    ),
+    "assessmentResult": MessageLookupByLibrary.simpleMessage(
+      "ASSESSMENT RESULT",
     ),
     "attackersMayFakeIpsBelonging": MessageLookupByLibrary.simpleMessage(
       "Attackers may fake IPs belonging to innocent users",
@@ -554,6 +590,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "cardPaymentsSentToA": MessageLookupByLibrary.simpleMessage(
       "Card payments sent to a scammer account",
     ),
+    "cardProgress": m0,
     "catchThePressureTacticsIn": MessageLookupByLibrary.simpleMessage(
       "Catch the pressure tactics in suspicious texts",
     ),
@@ -695,6 +732,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "chooseWhetherNetawareCanSend": MessageLookupByLibrary.simpleMessage(
       "Choose whether NetAware can send alert notifications to this device.",
     ),
+    "clear": MessageLookupByLibrary.simpleMessage("Clear"),
     "clearAlerts": MessageLookupByLibrary.simpleMessage("Clear alerts"),
     "cloneAFriendProfilePhoto": MessageLookupByLibrary.simpleMessage(
       "Clone a friend profile photo and username or take over their login",
@@ -769,6 +807,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Correct and incorrect responses across all rounds",
     ),
     "correctAnswer": MessageLookupByLibrary.simpleMessage("Correct answer"),
+    "correctAnswersSummary": m1,
     "couldNotIdentifyThisReview": MessageLookupByLibrary.simpleMessage(
       "Could not identify this review. Please restart it.",
     ),
@@ -824,6 +863,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "dailyAlertsOverThePast": MessageLookupByLibrary.simpleMessage(
       "Daily alerts over the past 12 weeks",
+    ),
+    "dailyDecisionSpotCompleted": MessageLookupByLibrary.simpleMessage(
+      "You\'re so great! You\'ve finished today\'s Decision Spot Challenge. Come back tomorrow for three new questions.",
     ),
     "dailyTaskProgressCouldNot": MessageLookupByLibrary.simpleMessage(
       "Daily task progress could not be saved.",
@@ -906,6 +948,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Disconnect your device from Wi-Fi and mobile data",
     ),
     "discordSupport": MessageLookupByLibrary.simpleMessage("Discord Support"),
+    "dismiss": MessageLookupByLibrary.simpleMessage("Dismiss"),
     "displayARansomNoteDemanding": MessageLookupByLibrary.simpleMessage(
       "Display a ransom note demanding payment for the decryption key",
     ),
@@ -935,6 +978,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "doNotSendTrafficBack": MessageLookupByLibrary.simpleMessage(
       "Do not send traffic back to the source",
+    ),
+    "doNotShareSensitiveDetailsInResponse": MessageLookupByLibrary.simpleMessage(
+      "Do not share OTP/TAC codes, passwords, or banking details in response to a message.",
     ),
     "doesThePadlockIconOr": MessageLookupByLibrary.simpleMessage(
       "Does the padlock icon or HTTPS in a website link mean the site is safe to trust?",
@@ -985,6 +1031,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Even if scammers steal your password, they still cannot get in without your phone approval or authenticator code.",
     ),
     "experienceLevel": MessageLookupByLibrary.simpleMessage("Experience Level"),
+    "experienceLevelCapped": m2,
+    "experienceLevelOf100": m3,
+    "experienceLevelTooltip": m4,
     "experienceProgressCouldNotBe": MessageLookupByLibrary.simpleMessage(
       "Experience progress could not be saved.",
     ),
@@ -1448,6 +1497,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Leave default passwords so you never forget",
     ),
     "less": MessageLookupByLibrary.simpleMessage("Less"),
+    "lessonCountDetail": m5,
     "letTheResponsibleAdministratorReview": MessageLookupByLibrary.simpleMessage(
       "Let the responsible administrator review unfamiliar network activity using approved tools.",
     ),
@@ -1461,6 +1511,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "localRuleAnalysis": MessageLookupByLibrary.simpleMessage(
       "Local Rule Analysis",
+    ),
+    "localRulesFallbackTooltip": MessageLookupByLibrary.simpleMessage(
+      "Gemini was unavailable or timed out; built-in rules produced this result.",
     ),
     "lockYouOutAsSoon": MessageLookupByLibrary.simpleMessage(
       "Lock you out as soon as a reused password works",
@@ -1528,6 +1581,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "messageCannotBeEmpty": MessageLookupByLibrary.simpleMessage(
       "Message cannot be empty.",
     ),
+    "messageContent": MessageLookupByLibrary.simpleMessage("Message Content"),
+    "messageContent2": MessageLookupByLibrary.simpleMessage("MESSAGE CONTENT"),
+    "messageExceedsMaximumLength": m6,
     "messageLinkOrTextTo": MessageLookupByLibrary.simpleMessage(
       "Message, link, or text to assess",
     ),
@@ -1624,6 +1680,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "noItOnlyMeansThe": MessageLookupByLibrary.simpleMessage(
       "No, it only means the connection is encrypted",
+    ),
+    "noLessonsAvailableContributesZero": MessageLookupByLibrary.simpleMessage(
+      "No lessons are available, so this part contributes 0%.",
     ),
     "noPressureUnexpectedLinkMoney": MessageLookupByLibrary.simpleMessage(
       "No pressure, unexpected link, money request, or sensitive-data request",
@@ -1739,6 +1798,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Oversharing Online",
     ),
     "pancinganData": MessageLookupByLibrary.simpleMessage("Pancingan data"),
+    "partialAnswerCount": m7,
     "partlyCorrect": MessageLookupByLibrary.simpleMessage("Partly correct"),
     "parttimeJobsMy": MessageLookupByLibrary.simpleMessage("PartTime Jobs MY"),
     "passwordAttack": MessageLookupByLibrary.simpleMessage("Password Attack"),
@@ -1763,8 +1823,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "passwordsOrSmsVerificationCodes": MessageLookupByLibrary.simpleMessage(
       "Passwords or SMS verification codes",
     ),
+    "paste": MessageLookupByLibrary.simpleMessage("Paste"),
     "pasteFakeQrStickersOver": MessageLookupByLibrary.simpleMessage(
       "Paste fake QR stickers over real parking or payment codes",
+    ),
+    "pasteMessageOrLinkTextToReview": MessageLookupByLibrary.simpleMessage(
+      "Paste a message or link text to review its risk signals.",
+    ),
+    "pasteSuspiciousTextHere": MessageLookupByLibrary.simpleMessage(
+      "Paste a suspicious SMS, WhatsApp message, email, or link here...",
     ),
     "pasteTheTextHere": MessageLookupByLibrary.simpleMessage(
       "Paste the text here...",
@@ -1908,6 +1975,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Quick money transfers sent out of trust",
     ),
     "quickPractice": MessageLookupByLibrary.simpleMessage("Quick practice"),
+    "quickSpotProgress": m8,
     "quickTest": MessageLookupByLibrary.simpleMessage("Quick Test"),
     "quietlyEncryptFilesAcrossYour": MessageLookupByLibrary.simpleMessage(
       "Quietly encrypt files across your device and connected drives",
@@ -2016,6 +2084,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "renameYourPhoneToYour": MessageLookupByLibrary.simpleMessage(
       "Rename your phone to your full real name",
     ),
+    "repeatTodaysQuestions": MessageLookupByLibrary.simpleMessage(
+      "Repeat Today\'s Questions",
+    ),
     "repeatedAttack": MessageLookupByLibrary.simpleMessage("Repeated Attack"),
     "repeatedAttackActivity": MessageLookupByLibrary.simpleMessage(
       "Repeated attack activity",
@@ -2088,6 +2159,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "restartYourRouterIfA": MessageLookupByLibrary.simpleMessage(
       "Restart your router if a home IP flood is targeting your connection",
     ),
+    "result": MessageLookupByLibrary.simpleMessage("RESULT"),
     "retry": MessageLookupByLibrary.simpleMessage("Retry"),
     "retryBonus": MessageLookupByLibrary.simpleMessage("Retry bonus"),
     "retryLoading": MessageLookupByLibrary.simpleMessage("Retry loading"),
@@ -2190,6 +2262,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "scanDownloadedFilesBeforeOpening": MessageLookupByLibrary.simpleMessage(
       "Scan downloaded files before opening them",
+    ),
+    "scanEngine": MessageLookupByLibrary.simpleMessage("Scan Engine"),
+    "scanEngine2": MessageLookupByLibrary.simpleMessage("SCAN ENGINE"),
+    "scanEngineTooltip": MessageLookupByLibrary.simpleMessage(
+      "Engine used to evaluate this message.",
     ),
     "scanTheSourceDeviceBack": MessageLookupByLibrary.simpleMessage(
       "Scan the source device back without permission.",
@@ -2383,6 +2460,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "startWithYourMainEmail": MessageLookupByLibrary.simpleMessage(
       "Start with your main email and banking accounts first",
     ),
+    "statsDetailWithPartial": m9,
+    "statsDetailWithoutPartial": m10,
     "status": MessageLookupByLibrary.simpleMessage("Status"),
     "status2": MessageLookupByLibrary.simpleMessage("STATUS"),
     "stayAlert": MessageLookupByLibrary.simpleMessage("Stay alert"),
@@ -2438,6 +2517,9 @@ class MessageLookup extends MessageLookupByLibrary {
         ),
     "suspiciousLinksOrScamMessage": MessageLookupByLibrary.simpleMessage(
       "Suspicious links or scam message patterns were spotted. Attackers often fake urgent alerts from banks, delivery apps, or friends to steal logins and money.",
+    ),
+    "suspiciousMessageAnalysis": MessageLookupByLibrary.simpleMessage(
+      "SUSPICIOUS MESSAGE ANALYSIS",
     ),
     "suspiciousMessageRiskAnalysis": MessageLookupByLibrary.simpleMessage(
       "Suspicious Message Risk Analysis",
@@ -2876,6 +2958,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "unableToLoadSwipeSafety": MessageLookupByLibrary.simpleMessage(
       "Unable to load Swipe Safety progress",
+    ),
+    "unableToReadTextFromClipboard": MessageLookupByLibrary.simpleMessage(
+      "Unable to read text from the clipboard.",
     ),
     "unblockAnIpAddressFor": MessageLookupByLibrary.simpleMessage(
       "Unblock an IP address for the first time.",
