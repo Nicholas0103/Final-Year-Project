@@ -1,3 +1,4 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../System/app_colors.dart';
@@ -29,11 +30,11 @@ class ThreatLesson {
   final List<String> howToAvoid;
 }
 
-const threatLessonsByTier = <int, List<ThreatLesson>>{
+Map<int, List<ThreatLesson>> get threatLessonsByTier => <int, List<ThreatLesson>>{
   1: [
     ThreatLesson(
       id: 'device-scanning',
-      title: 'Device Scanning',
+      title: S.current.deviceScanning,
       icon: Icons.devices_rounded,
       summary: 'Spot devices being discovered on a network',
       whatIsThis:
@@ -68,7 +69,7 @@ const threatLessonsByTier = <int, List<ThreatLesson>>{
     ),
     ThreatLesson(
       id: 'port-scanning',
-      title: 'Port Scanning',
+      title: S.current.portScanning,
       icon: Icons.settings_ethernet_rounded,
       summary: 'Check which network services are exposed',
       whatIsThis:
@@ -105,7 +106,7 @@ const threatLessonsByTier = <int, List<ThreatLesson>>{
     ),
     ThreatLesson(
       id: 'service-fingerprinting',
-      title: 'Service Fingerprinting',
+      title: S.current.serviceFingerprinting,
       icon: Icons.fingerprint_rounded,
       summary: 'Identify exact software and OS versions',
       whatIsThis:
@@ -138,7 +139,7 @@ const threatLessonsByTier = <int, List<ThreatLesson>>{
     ),
     ThreatLesson(
       id: 'public-wi-fi-sniffing',
-      title: 'Public Wi-Fi Sniffing',
+      title: S.current.publicWifiSniffing,
       icon: Icons.wifi_tethering_error_rounded,
       summary: 'Spy on unencrypted traffic over shared Wi-Fi',
       whatIsThis:
@@ -176,7 +177,7 @@ const threatLessonsByTier = <int, List<ThreatLesson>>{
     ),
     ThreatLesson(
       id: 'oversharing-online',
-      title: 'Oversharing Online',
+      title: S.current.oversharingOnline,
       icon: Icons.person_search_rounded,
       summary: 'Gather personal clues from public social posts',
       whatIsThis:
@@ -213,7 +214,7 @@ const threatLessonsByTier = <int, List<ThreatLesson>>{
   2: [
     ThreatLesson(
       id: 'phishing-scam-link',
-      title: 'Phishing Scam Link',
+      title: S.current.phishingScamLink,
       icon: Icons.link_rounded,
       summary: 'Follow the clues before you tap a link',
       whatIsThis:
@@ -249,7 +250,7 @@ const threatLessonsByTier = <int, List<ThreatLesson>>{
     ),
     ThreatLesson(
       id: 'text-based-scam',
-      title: 'Text-Based Scam',
+      title: S.current.textbasedScam,
       icon: Icons.sms_rounded,
       summary: 'Catch the pressure tactics in suspicious texts',
       whatIsThis:
@@ -285,7 +286,7 @@ const threatLessonsByTier = <int, List<ThreatLesson>>{
     ),
     ThreatLesson(
       id: 'fake-app-download',
-      title: 'Fake App Download',
+      title: S.current.fakeAppDownload,
       icon: Icons.install_mobile_rounded,
       summary: 'Spot risky app files sent outside app stores',
       whatIsThis:
@@ -322,7 +323,7 @@ const threatLessonsByTier = <int, List<ThreatLesson>>{
     ),
     ThreatLesson(
       id: 'qr-code-scam',
-      title: 'QR Code Scam',
+      title: S.current.qrCodeScam,
       icon: Icons.qr_code_scanner_rounded,
       summary: 'Check where a QR code leads before scanning',
       whatIsThis:
@@ -356,7 +357,7 @@ const threatLessonsByTier = <int, List<ThreatLesson>>{
     ),
     ThreatLesson(
       id: 'account-impersonation',
-      title: 'Account Impersonation',
+      title: S.current.accountImpersonation,
       icon: Icons.switch_account_rounded,
       summary: 'Verify when a friend asks for money or codes',
       whatIsThis:
@@ -392,7 +393,7 @@ const threatLessonsByTier = <int, List<ThreatLesson>>{
   3: [
     ThreatLesson(
       id: 'dos-attack',
-      title: 'DoS Attack',
+      title: S.current.dosAttack,
       icon: Icons.speed_rounded,
       summary: 'Recognize traffic floods that disrupt a service',
       whatIsThis:
@@ -426,7 +427,7 @@ const threatLessonsByTier = <int, List<ThreatLesson>>{
     ),
     ThreatLesson(
       id: 'password-guessing-attack',
-      title: 'Password Guessing Attack',
+      title: S.current.passwordGuessingAttack,
       icon: Icons.password_rounded,
       summary: 'Spot repeated attempts to get into an account',
       whatIsThis:
@@ -462,7 +463,7 @@ const threatLessonsByTier = <int, List<ThreatLesson>>{
     ),
     ThreatLesson(
       id: 'credential-stuffing',
-      title: 'Credential Stuffing',
+      title: S.current.credentialStuffing,
       icon: Icons.vpn_key_off_rounded,
       summary: 'Stop bots reusing leaked passwords on your accounts',
       whatIsThis:
@@ -496,7 +497,7 @@ const threatLessonsByTier = <int, List<ThreatLesson>>{
     ),
     ThreatLesson(
       id: 'malware-infection',
-      title: 'Malware Infection',
+      title: S.current.malwareInfection,
       icon: Icons.bug_report_rounded,
       summary: 'Detect harmful programs hiding on your device',
       whatIsThis:
@@ -533,7 +534,7 @@ const threatLessonsByTier = <int, List<ThreatLesson>>{
     ),
     ThreatLesson(
       id: 'ransomware-lockout',
-      title: 'Ransomware Lockout',
+      title: S.current.ransomwareLockout,
       icon: Icons.lock_clock_rounded,
       summary: 'Protect your files from being locked for ransom',
       whatIsThis:
@@ -731,7 +732,7 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'THREAT LESSONS',
+                            S.of(context).threatLessons,
                             style: const TextStyle(
                               color: AppColors.colorFFB9A2FF,
                               fontSize: 9,
@@ -740,7 +741,7 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
                             ),
                           ),
                           Text(
-                            'Threat Library',
+                            S.of(context).threatLibrary,
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
@@ -757,7 +758,7 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Close',
+                      tooltip: S.of(context).close,
                       onPressed: () => Navigator.pop(context),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -799,8 +800,8 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
                 size: 30,
               ),
               const SizedBox(height: 10),
-              const Text(
-                'Could not load your lesson progress.',
+              Text(
+                S.of(context).couldNotLoadYourLesson,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
@@ -813,7 +814,7 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: _retryLoadLearnedLessons,
-                child: const Text('Try again'),
+                child: Text(S.of(context).tryAgain),
               ),
             ],
           ),
@@ -834,13 +835,13 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
     key: const ValueKey('tier-list'),
     padding: const EdgeInsets.all(16),
     children: [
-      const Text(
-        'Choose a tier',
+      Text(
+        S.of(context).chooseATier,
         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
       ),
       const SizedBox(height: 4),
-      const Text(
-        'Learn about threats and track what you have covered.',
+      Text(
+        S.of(context).learnAboutThreatsAndTrack,
         style: TextStyle(color: Colors.white60, fontSize: 12),
       ),
       const SizedBox(height: 14),
@@ -1075,7 +1076,7 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
         ),
         const SizedBox(height: 9),
         _ThreatLessonSection(
-          title: 'What is this?',
+          title: S.of(context).whatIsThis,
           icon: Icons.help_outline_rounded,
           color: definitionColor,
           child: Text(
@@ -1089,7 +1090,7 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
           ),
         ),
         _ThreatLessonSection(
-          title: 'What do they want?',
+          title: S.of(context).whatDoTheyWant,
           icon: Icons.flag_outlined,
           color: attackerColor,
           child: _ThreatPointList(
@@ -1099,7 +1100,7 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
           ),
         ),
         _ThreatLessonSection(
-          title: 'What do they do?',
+          title: S.of(context).whatDoTheyDo,
           icon: Icons.route_rounded,
           color: attackerColor,
           child: _ThreatPointList(
@@ -1109,7 +1110,7 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
           ),
         ),
         _ThreatLessonSection(
-          title: 'How to recognize it?',
+          title: S.of(context).howToRecognizeIt,
           icon: Icons.visibility_rounded,
           color: definitionColor,
           child: _ThreatPointList(
@@ -1119,7 +1120,7 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
           ),
         ),
         _ThreatLessonSection(
-          title: 'What should I do if it happens?',
+          title: S.of(context).whatShouldIDoIf,
           icon: Icons.checklist_rounded,
           color: definitionColor,
           child: _ThreatPointList(
@@ -1129,7 +1130,7 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
           ),
         ),
         _ThreatLessonSection(
-          title: 'How can I avoid it?',
+          title: S.of(context).howCanIAvoidIt,
           icon: Icons.shield_outlined,
           color: recognitionColor,
           child: _ThreatPointList(
@@ -1139,7 +1140,7 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
           ),
         ),
         /*_ThreatLessonSection(
-          title: 'In this app',
+          title: S.of(context).inThisApp,
           icon: Icons.radar_rounded,
           color: color,
           child: _ThreatPointList(
@@ -1233,8 +1234,8 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'STATUS',
+                Text(
+                  S.of(context).status2,
                   style: TextStyle(
                     color: Colors.white60,
                     fontSize: 10,
@@ -1530,7 +1531,7 @@ class _ThreatLessonCard extends StatelessWidget {
                     if (isLearned) ...[
                       const SizedBox(height: 2),
                       Text(
-                        'Learned',
+                        S.of(context).learned,
                         style: TextStyle(
                           color: statusColor,
                           fontSize: 9,

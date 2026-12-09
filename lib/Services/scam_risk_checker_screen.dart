@@ -1,5 +1,7 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'package:flutter/material.dart';
 
+import '../System/app_colors.dart';
 import 'scam_risk_checker_service.dart';
 
 class ScamRiskCheckerScreen extends StatefulWidget {
@@ -27,7 +29,7 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
     final message = _messageController.text.trim();
     if (message.isEmpty) {
       setState(() {
-        _errorMessage = 'Enter a message to analyze.';
+        _errorMessage = S.of(context).enterMessageToAnalyze;
         _result = null;
       });
       return;
@@ -46,7 +48,7 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = 'Unable to analyze this text. Please try again.';
+        _errorMessage = S.of(context).unableToAnalyzeText;
       });
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -56,7 +58,7 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Suspicious Message Risk Analysis')),
+      appBar: AppBar(title: Text(S.of(context).suspiciousMessageRiskAnalysis)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -68,9 +70,8 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
                 children: [
                   _buildDisclaimer(),
                   const SizedBox(height: 12),
-                  const Text(
-                    'When AI analysis is available, your text is sent to Gemini. '
-                    'Avoid pasting private or sensitive information.',
+                  Text(
+                    S.of(context).whenAiAnalysisIsAvailable,
                     style: TextStyle(color: Colors.white70, height: 1.4),
                   ),
                   const SizedBox(height: 18),
@@ -80,9 +81,9 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
                     maxLines: 10,
                     maxLength: ScamRiskCheckerService.maxMessageLength,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(
-                      labelText: 'Message, link, or text to assess',
-                      hintText: 'Paste the text here...',
+                    decoration: InputDecoration(
+                      labelText: S.of(context).messageLinkOrTextTo,
+                      hintText: S.of(context).pasteTheTextHere,
                       alignLabelWithHint: true,
                       border: OutlineInputBorder(),
                     ),
@@ -98,7 +99,9 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
                           )
                         : const Icon(Icons.manage_search_rounded),
                     label: Text(
-                      _isLoading ? 'Analyzing...' : 'Analyze Message',
+                      _isLoading
+                          ? S.of(context).analyzing
+                          : S.of(context).analyzeMessage,
                     ),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
@@ -117,14 +120,16 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
                     const SizedBox(height: 24),
                     _buildRiskLevel(result),
                     const SizedBox(height: 12),
+                    _buildAnalysisSource(result),
+                    const SizedBox(height: 12),
                     _buildListSection(
-                      title: 'Suspicious Signals',
+                      title: S.of(context).suspiciousSignals,
                       icon: Icons.flag_outlined,
                       items: result.suspiciousSignals,
                     ),
                     const SizedBox(height: 12),
                     _buildListSection(
-                      title: 'Recommended Actions',
+                      title: S.of(context).recommendedActions,
                       icon: Icons.shield_outlined,
                       items: result.recommendedActions,
                     ),
@@ -146,16 +151,14 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.amber.withValues(alpha: 0.7)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.info_outline_rounded, color: Colors.amber),
           SizedBox(width: 12),
           Expanded(
             child: Text(
-              'For risk signal analysis and scam-awareness reference only. '
-              'Does not guarantee safety, scan files for viruses, or verify '
-              'URL safety.',
+              S.of(context).forRiskSignalAnalysisAnd,
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w700,
@@ -170,9 +173,9 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
 
   Widget _buildRiskLevel(ScamRiskAnalysisResult result) {
     final (color, icon) = switch (result.riskLevel) {
-      'High' => (Colors.redAccent, Icons.gpp_bad_rounded),
-      'Medium' => (Colors.orangeAccent, Icons.warning_amber_rounded),
-      _ => (Colors.greenAccent, Icons.verified_user_outlined),
+      'High' => (AppColors.tierColors[2], Icons.gpp_bad_rounded),
+      'Medium' => (AppColors.tierColors[1], Icons.warning_amber_rounded),
+      _ => (AppColors.tierColors[0], Icons.verified_user_outlined),
     };
 
     return Card(
@@ -182,9 +185,9 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
           children: [
             Icon(icon, color: color, size: 30),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Risk Level',
+                S.of(context).riskLevel,
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ),
@@ -201,6 +204,52 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildAnalysisSource(ScamRiskAnalysisResult result) {
+    final isAi = result.source == ScamRiskAnalysisSource.aiPowered;
+    final color = isAi ? AppColors.colorFF64B5F6 : AppColors.tierColors[1];
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.55)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            isAi ? Icons.auto_awesome_rounded : Icons.offline_bolt_rounded,
+            color: color,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isAi
+                      ? S.of(context).aiPowered
+                      : S.of(context).localRuleAnalysis,
+                  style: TextStyle(color: color, fontWeight: FontWeight.w800),
+                ),
+                if (!isAi) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    S.of(context).aiUnavailableFallbackNotice,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

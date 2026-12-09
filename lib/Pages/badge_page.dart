@@ -1,3 +1,4 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import '../System/app_colors.dart';
@@ -14,10 +15,10 @@ class BadgePage extends StatelessWidget {
   static final DatabaseReference _swipeProgressRef = FirebaseDatabase.instance
       .ref('app_stats/swipe_game');
 
-  static const _badges = [
+    static List<_BadgeDefinition> get _badges => [
     // BLOCK / UNBLOCK
     _BadgeDefinition(
-      title: 'First Line',
+      title: S.current.firstLine,
       description: 'Block an IP address for the first time.',
       icon: Icons.shield_rounded,
       color: AppColors.colorFF69D6A8,
@@ -25,7 +26,7 @@ class BadgePage extends StatelessWidget {
       target: 1,
     ),
     _BadgeDefinition(
-      title: 'Second Chance',
+      title: S.current.secondChance,
       description: 'Unblock an IP address for the first time.',
       icon: Icons.lock_open_rounded,
       color: AppColors.colorFF79C8FF,
@@ -34,7 +35,7 @@ class BadgePage extends StatelessWidget {
     ),
 
     _BadgeDefinition(
-      title: 'Steady Guardian',
+      title: S.current.steadyGuardian,
       description: 'Complete 10 block or unblock actions.',
       icon: Icons.security_rounded,
       color: AppColors.colorFFB49BFF,
@@ -42,7 +43,7 @@ class BadgePage extends StatelessWidget {
       target: 10,
     ),
     _BadgeDefinition(
-      title: 'Cyber Sentinel',
+      title: S.current.cyberSentinel,
       description: 'Complete 50 block or unblock actions.',
       icon: Icons.policy_rounded,
       color: AppColors.colorFFFFC66D,
@@ -50,7 +51,7 @@ class BadgePage extends StatelessWidget {
       target: 50,
     ),
     _BadgeDefinition(
-      title: 'Network Champion',
+      title: S.current.networkChampion,
       description: 'Complete 100 block or unblock actions.',
       icon: Icons.military_tech_rounded,
       color: AppColors.colorFFFF8A80,
@@ -58,7 +59,7 @@ class BadgePage extends StatelessWidget {
       target: 100,
     ),
     _BadgeDefinition(
-      title: 'Network Protector',
+      title: S.current.networkProtector,
       description: 'Complete 200 block or unblock actions.',
       icon: Icons.health_and_safety_rounded,
       color: AppColors.colorFF8AA6FF,
@@ -66,7 +67,7 @@ class BadgePage extends StatelessWidget {
       target: 200,
     ),
     _BadgeDefinition(
-      title: 'Guardian Elite',
+      title: S.current.guardianElite,
       description: 'Complete 500 block or unblock actions.',
       icon: Icons.shield_moon_rounded,
       color: AppColors.colorFFB388FF,
@@ -76,7 +77,7 @@ class BadgePage extends StatelessWidget {
 
     // THREAT ALERTS
     _BadgeDefinition(
-      title: 'First Signals',
+      title: S.current.firstSignals,
       description: 'Reach 10 captured alerts.',
       icon: Icons.find_in_page_rounded,
       color: AppColors.colorFF8BE0D0,
@@ -84,7 +85,7 @@ class BadgePage extends StatelessWidget {
       target: 10,
     ),
     _BadgeDefinition(
-      title: 'Signal Spotter',
+      title: S.current.signalSpotter,
       description: 'Reach 50 captured alerts.',
       icon: Icons.notifications_active_rounded,
       color: AppColors.colorFF64B5F6,
@@ -92,7 +93,7 @@ class BadgePage extends StatelessWidget {
       target: 50,
     ),
     _BadgeDefinition(
-      title: 'Alert Watcher',
+      title: S.current.alertWatcher,
       description: 'Reach 100 captured alerts.',
       icon: Icons.my_location_rounded,
       color: AppColors.colorFF9CCC65,
@@ -100,7 +101,7 @@ class BadgePage extends StatelessWidget {
       target: 100,
     ),
     _BadgeDefinition(
-      title: 'Threat Tracker',
+      title: S.current.threatTracker,
       description: 'Reach 500 captured alerts.',
       icon: Icons.radar_rounded,
       color: AppColors.colorFFFFB74D,
@@ -108,7 +109,7 @@ class BadgePage extends StatelessWidget {
       target: 500,
     ),
     _BadgeDefinition(
-      title: 'Alert Archivist',
+      title: S.current.alertArchivist,
       description: 'Reach 1,000 captured alerts.',
       icon: Icons.inventory_2_rounded,
       color: AppColors.colorFF80CBC4,
@@ -118,7 +119,7 @@ class BadgePage extends StatelessWidget {
 
     // QUICK TEST (ANSWERED)
     _BadgeDefinition(
-      title: 'Curious Mind',
+      title: S.current.curiousMind,
       description: 'Answer your first Quick Test.',
       icon: Icons.lightbulb_rounded,
       color: AppColors.colorFFFFD54F,
@@ -126,7 +127,7 @@ class BadgePage extends StatelessWidget {
       target: 1,
     ),
     _BadgeDefinition(
-      title: 'Quick Learner',
+      title: S.current.quickLearner,
       description: 'Answer 5 Quick Tests.',
       icon: Icons.menu_book_rounded,
       color: AppColors.colorFF80DEEA,
@@ -134,7 +135,7 @@ class BadgePage extends StatelessWidget {
       target: 5,
     ),
     _BadgeDefinition(
-      title: 'Knowledge Seeker',
+      title: S.current.knowledgeSeeker,
       description: 'Answer 10 Quick Tests.',
       icon: Icons.school_rounded,
       color: AppColors.colorFFCE93D8,
@@ -142,7 +143,7 @@ class BadgePage extends StatelessWidget {
       target: 10,
     ),
     _BadgeDefinition(
-      title: 'Cyber Scholar',
+      title: S.current.cyberScholar,
       description: 'Answer 25 Quick Tests.',
       icon: Icons.workspace_premium_rounded,
       color: AppColors.colorFFFFAB91,
@@ -150,7 +151,7 @@ class BadgePage extends StatelessWidget {
       target: 25,
     ),
     _BadgeDefinition(
-      title: 'Threat Authority',
+      title: S.current.threatAuthority,
       description: 'Answer 50 Quick Tests.',
       icon: Icons.auto_stories_rounded,
       color: AppColors.colorFFB39DDB,
@@ -158,7 +159,7 @@ class BadgePage extends StatelessWidget {
       target: 50,
     ),
     _BadgeDefinition(
-      title: 'Quiz Whiz',
+      title: S.current.quizWhiz,
       description: 'Answer 100 Quick Tests.',
       icon: Icons.quiz_rounded,
       color: AppColors.colorFF78D9C0,
@@ -166,7 +167,7 @@ class BadgePage extends StatelessWidget {
       target: 100,
     ),
     _BadgeDefinition(
-      title: 'Knowledge Legend',
+      title: S.current.knowledgeLegend,
       description: 'Answer 500 Quick Tests.',
       icon: Icons.local_library_rounded,
       color: AppColors.colorFFFF6B9C,
@@ -176,7 +177,7 @@ class BadgePage extends StatelessWidget {
 
     // SWIPE CARD GAME (CORRECT)
     _BadgeDefinition(
-      title: 'Sharp Eye',
+      title: S.current.sharpEye,
       description: 'Answer 10 Swipe Safety scenarios correctly.',
       icon: Icons.center_focus_strong_rounded,
       color: AppColors.colorFF84D1CA,
@@ -184,7 +185,7 @@ class BadgePage extends StatelessWidget {
       target: 10,
     ),
     _BadgeDefinition(
-      title: 'Trust Tracker',
+      title: S.current.trustTracker,
       description: 'Answer 30 Swipe Safety scenarios correctly.',
       icon: Icons.fact_check_rounded,
       color: AppColors.colorFF90DCFC,
@@ -192,7 +193,7 @@ class BadgePage extends StatelessWidget {
       target: 30,
     ),
     _BadgeDefinition(
-      title: 'Safety Expert',
+      title: S.current.safetyExpert,
       description: 'Answer 50 Swipe Safety scenarios correctly.',
       icon: Icons.verified_user_rounded,
       color: AppColors.colorFFE8F2A0,
@@ -200,7 +201,7 @@ class BadgePage extends StatelessWidget {
       target: 50,
     ),
     _BadgeDefinition(
-      title: 'Swipe Champion',
+      title: S.current.swipeChampion,
       description: 'Answer 100 Swipe Safety scenarios correctly.',
       icon: Icons.emoji_events_rounded,
       color: AppColors.colorFFFFA385,
@@ -208,7 +209,7 @@ class BadgePage extends StatelessWidget {
       target: 100,
     ),
     _BadgeDefinition(
-      title: 'Precision Defender',
+      title: S.current.precisionDefender,
       description: 'Answer 200 Swipe Safety scenarios correctly.',
       icon: Icons.gpp_good_rounded,
       color: AppColors.colorFFFFB179,
@@ -218,7 +219,7 @@ class BadgePage extends StatelessWidget {
 
     // SWIPE CARD GAME (ANSWERED)
     _BadgeDefinition(
-      title: 'Getting Started',
+      title: S.current.gettingStarted,
       description: 'Swipe 10 Swipe Safety scenarios.',
       icon: Icons.swipe_rounded,
       color: AppColors.colorFFC4EB9B,
@@ -226,7 +227,7 @@ class BadgePage extends StatelessWidget {
       target: 10,
     ),
     _BadgeDefinition(
-      title: 'Swipe Regular',
+      title: S.current.swipeRegular,
       description: 'Swipe 50 Swipe Safety scenarios.',
       icon: Icons.touch_app_rounded,
       color: AppColors.colorFF8EE1E8,
@@ -234,7 +235,7 @@ class BadgePage extends StatelessWidget {
       target: 50,
     ),
     _BadgeDefinition(
-      title: 'Swipe Veteran',
+      title: S.current.swipeVeteran,
       description: 'Swipe 100 Swipe Safety scenarios.',
       icon: Icons.stars_rounded,
       color: AppColors.colorFFD497DE,
@@ -242,7 +243,7 @@ class BadgePage extends StatelessWidget {
       target: 100,
     ),
     _BadgeDefinition(
-      title: 'Swipe Legend',
+      title: S.current.swipeLegend,
       description: 'Swipe 500 Swipe Safety scenarios.',
       icon: Icons.all_inclusive_rounded,
       color: AppColors.colorFFFFE47A,
@@ -250,7 +251,7 @@ class BadgePage extends StatelessWidget {
       target: 500,
     ),
     _BadgeDefinition(
-      title: 'Swipe Master',
+      title: S.current.swipeMaster,
       description: 'Swipe 1,000 Swipe Safety scenarios.',
       icon: Icons.bolt_rounded,
       color: AppColors.colorFF9BE1D0,
@@ -260,7 +261,7 @@ class BadgePage extends StatelessWidget {
 
     // DECISION SPOT CHALLENGE (ANSWERED)
     _BadgeDefinition(
-      title: 'Decision Spot Starter',
+      title: S.current.decisionSpotStarter,
       description: 'Finish the daily Decision Spot Challenge once.',
       icon: Icons.control_point_rounded,
       color: AppColors.colorFF7986CB,
@@ -268,7 +269,7 @@ class BadgePage extends StatelessWidget {
       target: 1,
     ),
     _BadgeDefinition(
-      title: 'Decision Spot Regular',
+      title: S.current.decisionSpotRegular,
       description: 'Finish the daily Decision Spot Challenge 5 times.',
       icon: Icons.track_changes_rounded,
       color: AppColors.colorFF82B883,
@@ -276,7 +277,7 @@ class BadgePage extends StatelessWidget {
       target: 5,
     ),
     _BadgeDefinition(
-      title: 'Decision Spot Expert',
+      title: S.current.decisionSpotExpert,
       description: 'Finish the daily Decision Spot Challenge 10 times.',
       icon: Icons.psychology_rounded,
       color: AppColors.colorFFFFA285,
@@ -284,7 +285,7 @@ class BadgePage extends StatelessWidget {
       target: 10,
     ),
     _BadgeDefinition(
-      title: 'Decision Spot Master',
+      title: S.current.decisionSpotMaster,
       description: 'Finish the daily Decision Spot Challenge 50 times.',
       icon: Icons.leaderboard_rounded,
       color: AppColors.colorFF66ADA7,
@@ -292,7 +293,7 @@ class BadgePage extends StatelessWidget {
       target: 50,
     ),
     _BadgeDefinition(
-      title: 'Decision Spot Legend',
+      title: S.current.decisionSpotLegend,
       description: 'Finish the daily Decision Spot Challenge 100 times.',
       icon: Icons.workspace_premium_rounded,
       color: AppColors.colorFF8295FF,
@@ -300,7 +301,7 @@ class BadgePage extends StatelessWidget {
       target: 100,
     ),
     _BadgeDefinition(
-      title: 'Decision Spot Grandmaster',
+      title: S.current.decisionSpotGrandmaster,
       description: 'Finish the daily Decision Spot Challenge 500 times.',
       icon: Icons.military_tech_rounded,
       color: AppColors.colorFF8AEFFF,
@@ -310,7 +311,7 @@ class BadgePage extends StatelessWidget {
 
     // DECISION SPOT CHALLENGE (REPLAY)
     _BadgeDefinition(
-      title: 'Review Starter',
+      title: S.current.reviewStarter,
       description: 'Replay the Decision Spot questions once.',
       icon: Icons.replay_rounded,
       color: AppColors.colorFF76B4E8,
@@ -318,7 +319,7 @@ class BadgePage extends StatelessWidget {
       target: 1,
     ),
     _BadgeDefinition(
-      title: 'Review Regular',
+      title: S.current.reviewRegular,
       description: 'Replay the Decision Spot questions 5 times.',
       icon: Icons.repeat_rounded,
       color: AppColors.colorFFF5D86E,
@@ -326,7 +327,7 @@ class BadgePage extends StatelessWidget {
       target: 5,
     ),
     _BadgeDefinition(
-      title: 'Review Expert',
+      title: S.current.reviewExpert,
       description: 'Replay the Decision Spot questions 10 times.',
       icon: Icons.auto_awesome_rounded,
       color: AppColors.colorFFE0799C,
@@ -334,7 +335,7 @@ class BadgePage extends StatelessWidget {
       target: 10,
     ),
     _BadgeDefinition(
-      title: 'Review Veteran',
+      title: S.current.reviewVeteran,
       description: 'Replay the Decision Spot questions 50 times.',
       icon: Icons.repeat_on_rounded,
       color: AppColors.colorFFAB75BA,
@@ -342,7 +343,7 @@ class BadgePage extends StatelessWidget {
       target: 50,
     ),
     _BadgeDefinition(
-      title: 'Review Legend',
+      title: S.current.reviewLegend,
       description: 'Replay the Decision Spot questions 100 times.',
       icon: Icons.history_rounded,
       color: AppColors.colorFFE8D376,
@@ -350,7 +351,7 @@ class BadgePage extends StatelessWidget {
       target: 100,
     ),
     /*_BadgeDefinition(
-      title: 'Review Master',
+      title: S.current.reviewMaster,
       description: 'Replay the Decision Spot questions 200 times.',
       icon: Icons.auto_awesome_motion_rounded,
       color: AppColors.colorFFFFC400,
@@ -426,8 +427,8 @@ class BadgePage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Earned Badges',
+                      Text(
+                        S.current.earnedBadges,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -435,8 +436,8 @@ class BadgePage extends StatelessWidget {
                       ),
 
                       const SizedBox(height: 3),
-                      const Text(
-                        'Earn badges as you grow your threat knowledge.',
+                      Text(
+                        S.current.earnBadgesAsYouGrow,
                         style: TextStyle(
                           color: Colors.white60,
                           fontSize: 13,

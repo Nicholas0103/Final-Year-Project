@@ -1,6 +1,8 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'package:flutter/material.dart';
 import '../System/app_colors.dart';
 
+import '../System/app_locale.dart';
 import '../System/notification_preferences.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -49,6 +51,20 @@ class _SettingsPageState extends State<SettingsPage> {
       if (!mounted) return;
       setState(() => _isSaving = false);
       _showNotificationFeedback(error: error);
+    }
+  }
+
+  Future<void> _setLanguage(String? languageCode) async {
+    if (languageCode == null) return;
+    try {
+      await AppLocaleController.setLanguage(languageCode);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(S.of(context).couldNotSaveLanguage)),
+        );
     }
   }
 
@@ -143,12 +159,12 @@ class _SettingsPageState extends State<SettingsPage> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: S.of(context).back,
           onPressed: () => Navigator.of(context).maybePop(),
           icon: const Icon(Icons.chevron_left_rounded, size: 25),
         ),
-        title: const Text(
-          'Settings',
+        title: Text(
+          S.of(context).settings,
           style: TextStyle(fontWeight: FontWeight.w600),
         ),
         backgroundColor: AppColors.colorFF1F1E31,
@@ -156,6 +172,76 @@ class _SettingsPageState extends State<SettingsPage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color.lerp(
+                    AppColors.colorFF242338,
+                    AppColors.colorFF64B5F6,
+                    0.18,
+                  )!,
+                  AppColors.colorFF242338,
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(25),
+              border: Border.all(
+                color: AppColors.colorFF64B5F6.withValues(alpha: 0.6),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  S.of(context).appLanguage,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  S.of(context).chooseAppLanguage,
+                  style: const TextStyle(
+                    color: Colors.white60,
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: AppLocaleController.locale.value.languageCode,
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: AppColors.colorFF1F1E31,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  dropdownColor: AppColors.colorFF1F1E31,
+                  items: [
+                    DropdownMenuItem(
+                      value: 'en',
+                      child: Text(S.of(context).english),
+                    ),
+                    DropdownMenuItem(
+                      value: 'ms',
+                      child: Text(S.of(context).bahasaMelayu),
+                    ),
+                    DropdownMenuItem(
+                      value: 'zh',
+                      child: Text(S.of(context).chinese),
+                    ),
+                  ],
+                  onChanged: _setLanguage,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
@@ -185,16 +271,16 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Notifications',
+                      Text(
+                        S.of(context).notifications,
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
-                        'Choose whether NetAware can send alert notifications to this device.',
+                      Text(
+                        S.of(context).chooseWhetherNetawareCanSend,
                         textAlign: TextAlign.justify,
                         style: TextStyle(
                           color: Colors.white60,
@@ -241,7 +327,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                         TextButton(
                           onPressed: _loadPreference,
-                          child: const Text('Try again'),
+                          child: Text(S.of(context).tryAgain),
                         ),
                       ],
                     ),
@@ -279,8 +365,8 @@ class _SettingsPageState extends State<SettingsPage> {
                             ? AppColors.colorFF78D9A8
                             : AppColors.colorFF9AA7FF,
                       ),
-                      title: const Text(
-                        'Alert notifications',
+                      title: Text(
+                        S.of(context).alertNotifications,
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: Colors.white70,
@@ -314,6 +400,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       onChanged: _isSaving ? null : _setNotificationsEnabled,
                     ),
                   ),
+                  
               ],
             ),
           ),

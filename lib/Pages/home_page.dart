@@ -1,6 +1,9 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:firebase_database/firebase_database.dart';
+import '../System/app_locale.dart';
 import 'learn_page.dart';
 import 'analytics_page.dart';
 import 'threat_logs.dart';
@@ -18,17 +21,27 @@ class SecurityDashboardApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'FYP Threat Alert Platform',
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        primarySwatch: Colors.deepOrange,
-        //scaffoldBackgroundColor: AppColors.colorFF0E0E16,
-        scaffoldBackgroundColor: AppColors.colorFF171624,
-        cardColor: AppColors.colorFF1E1E1E,
+    return ValueListenableBuilder<Locale>(
+      valueListenable: AppLocaleController.locale,
+      builder: (context, locale, _) => MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'NetAware',
+        locale: locale,
+        localizationsDelegates: const [
+          S.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: S.delegate.supportedLocales,
+        theme: ThemeData(
+          brightness: Brightness.dark,
+          primarySwatch: Colors.deepOrange,
+          scaffoldBackgroundColor: AppColors.colorFF171624,
+          cardColor: AppColors.colorFF1E1E1E,
+        ),
+        home: const DashboardScreen(),
       ),
-      home: const DashboardScreen(),
     );
   }
 }
@@ -175,7 +188,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         flexibleSpace: SafeArea(
           child: Center(
             child: Text(
-              'NetAware',
+              S.of(context).netaware,
               style:
                   Theme.of(context).appBarTheme.titleTextStyle ??
                   const TextStyle(
@@ -310,7 +323,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Text(
-                                        'LVL',
+                                        S.of(context).lvl,
                                         style: TextStyle(
                                           color: accentColor,
                                           fontSize: 6.5,
@@ -346,7 +359,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Settings',
+            tooltip: S.of(context).settings,
             padding: const EdgeInsets.only(left: 2, right: 10),
             icon: const Icon(Icons.settings_rounded, color: Colors.white),
             onPressed: () => Navigator.of(context).push(
@@ -492,7 +505,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           TextButton.icon(
                             onPressed: _refreshAlerts,
                             icon: const Icon(Icons.refresh_rounded),
-                            label: const Text('Retry'),
+                            label: Text(S.of(context).retry),
                           ),
                         ],
                       ),
@@ -513,16 +526,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               size: 32,
                             ),
                             const SizedBox(height: 10),
-                            const Text(
-                              'Still waiting for alert data',
+                            Text(
+                              S.of(context).stillWaitingForAlertData,
                               style: TextStyle(
                                 color: Colors.white70,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              'Check your connection, then try again.',
+                            Text(
+                              S.of(context).checkYourConnectionThenTry,
                               style: TextStyle(
                                 color: Colors.white54,
                                 fontSize: 12,
@@ -532,7 +545,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             TextButton.icon(
                               onPressed: _refreshAlerts,
                               icon: const Icon(Icons.refresh_rounded),
-                              label: const Text('Retry'),
+                              label: Text(S.of(context).retry),
                             ),
                           ],
                         ),
@@ -613,8 +626,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Nice to see you, User.',
+                      Text(
+                        S.of(context).niceToSeeYouUser,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
@@ -626,8 +639,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
 
                       const SizedBox(height: 3),
-                      const Text(
-                        'Your network security at a glance.',
+                      Text(
+                        S.of(context).yourNetworkSecurityAtA,
                         style: TextStyle(color: Colors.white60, fontSize: 13),
                       ),
                       const SizedBox(height: 18),
@@ -734,12 +747,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                       ),
                       const SizedBox(width: 11),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'EARN 500XP',
+                              S.of(context).earn500xp,
                               style: TextStyle(
                                 color: Colors.white60,
                                 fontSize: 9,
@@ -749,7 +762,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                             SizedBox(height: 0),
                             Text(
-                              'Daily Tasks',
+                              S.of(context).dailyTasks,
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
@@ -860,7 +873,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         if (status.allTasksCompleted && !status.bonusAwarded)
                           TextButton(
                             onPressed: _retryDailyBonus,
-                            child: const Text('Retry bonus'),
+                            child: Text(S.of(context).retryBonus),
                           ),
                       ],
                     ),
@@ -883,7 +896,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             _dailyTasksReady = DailyTaskProgress.load();
                           });
                         },
-                        child: const Text('Retry loading'),
+                        child: Text(S.of(context).retryLoading),
                       ),
                     ),
                   ],
@@ -1096,7 +1109,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 5),
           /*const Text(
-            'Blocked Tier 3 threats do not lower your score.',
+            S.of(context).blockedTier3ThreatsDo,
             style: TextStyle(color: Colors.white54, fontSize: 10),
           ),*/
         ],
@@ -1274,7 +1287,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'LATEST ACTIVITY',
+                      S.of(context).latestActivity,
                       style: TextStyle(
                         color: Colors.white54,
                         fontSize: 9,
@@ -1284,7 +1297,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      'Most recent threat',
+                      S.of(context).mostRecentThreat,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
@@ -1313,7 +1326,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 icon: const Icon(Icons.list_alt_rounded, size: 15),
                 label: const Text(
-                  'Logs',
+                  S.of(context).logs,
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
                 ),
               ),
@@ -1338,7 +1351,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   SizedBox(width: 9),
                   Expanded(
                     child: Text(
-                      'All quiet. New alerts will appear here.',
+                      S.of(context).allQuietNewAlertsWill,
                       style: TextStyle(color: Colors.white60, fontSize: 12),
                     ),
                   ),
@@ -1457,12 +1470,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'LATEST ACTIVITY',
+                      S.of(context).latestActivity,
                       style: TextStyle(
                         color: Colors.white60,
                         fontSize: 9,
@@ -1471,7 +1484,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ),
                     Text(
-                      'Recent threats',
+                      S.of(context).recentThreats,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -1499,11 +1512,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         color: AppColors.colorFFA47FFF.withValues(alpha: 0.4),
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'View logs',
+                          S.of(context).viewLogs,
                           style: TextStyle(
                             color: Colors.white70,
                             fontSize: 11,
@@ -1532,7 +1545,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 color: AppColors.colorFF171624.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(15),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(
                     Icons.shield_outlined,
@@ -1542,7 +1555,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   SizedBox(width: 9),
                   Expanded(
                     child: Text(
-                      'All quiet. New alerts will appear here.',
+                      S.of(context).allQuietNewAlertsWill,
                       style: TextStyle(color: Colors.white60, fontSize: 12),
                     ),
                   ),
@@ -1707,7 +1720,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const ThreatLogsPage(),
         AnalyticsPage(),
         const LearnPage(),
-        const BadgePage(),
+        BadgePage(),
       ],
     );
   }
@@ -1730,14 +1743,14 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
       stream: FirebaseDatabase.instance.ref('alerts').onValue,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return const Text(
-            'Blocking status unavailable',
+          return Text(
+            S.of(context).blockingStatusUnavailable,
             style: TextStyle(color: Colors.orangeAccent),
           );
         }
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Text(
-            'Checking firewall status…',
+          return Text(
+            S.of(context).checkingFirewallStatus,
             style: TextStyle(color: Colors.white70),
           );
         }
@@ -1803,12 +1816,12 @@ class _ScamTrainingModalState extends State<ScamTrainingModal> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
+              Row(
                 children: [
                   Icon(Icons.school, color: Colors.amber),
                   SizedBox(width: 8),
                   Text(
-                    "Cybersecurity & Anti-Scam Knowledge Card",
+                    S.of(context).cybersecurityAntiscamKnowledgeCard,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,

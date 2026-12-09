@@ -1,3 +1,4 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -188,7 +189,7 @@ class _BlockUnblockButtonState extends State<BlockUnblockButton> {
               ),
             ),
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: Text(S.of(context).cancel),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -682,12 +683,12 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'NET-AWARE SYSTEM',
+                            S.of(context).netawareSystem,
                             style: TextStyle(
                               color: AppColors.colorFF78D9C0,
                               fontSize: 11,
@@ -697,7 +698,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                           ),
                           SizedBox(height: 3),
                           Text(
-                            'Threat Training Card',
+                            S.of(context).threatTrainingCard,
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 19,
@@ -753,7 +754,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                 const SizedBox(height: 9),
                 if (_currentHitCount > 1) ...[
                   _buildExpandableSection(
-                    title: 'Repeated Attack',
+                    title: S.of(context).repeatedAttack,
                     icon: Icons.stacked_bar_chart_rounded,
                     //color: AppColors.colorFFB8B8C2,
                     color: AppColors.colorFFFF7185,
@@ -764,21 +765,21 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                   const SizedBox(height: 10),
                 ],
                 _buildExpandableSection(
-                  title: 'What happened?',
+                  title: S.of(context).whatHappened,
                   icon: Icons.lightbulb_outline_rounded,
                   color: AppColors.colorFFB8B8C2,
                   child: _buildEducationCard(AppColors.colorFFB8B8C2),
                 ),
                 const SizedBox(height: 10),
                 _buildExpandableSection(
-                  title: 'What should I do?',
+                  title: S.of(context).whatShouldIDo,
                   icon: Icons.checklist_rounded,
                   color: AppColors.colorFFB8B8C2,
                   child: _buildResponseGuidance(AppColors.colorFFB8B8C2),
                 ),
                 const SizedBox(height: 10),
                 _buildExpandableSection(
-                  title: 'Network Journey',
+                  title: S.of(context).networkJourney,
                   icon: Icons.route_rounded,
                   //color: AppColors.colorFFB8B8C2,
                   color: AppColors.colorFF8AEFFF,
@@ -786,7 +787,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                 ),
                 const SizedBox(height: 10),
                 _buildExpandableSection(
-                  title: 'Threat Details',
+                  title: S.of(context).threatDetails,
                   icon: Icons.receipt_long_rounded,
                   //color: AppColors.colorFFB8B8C2,
                   color: AppColors.colorFF35C98A,
@@ -794,7 +795,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                 ),
                 const SizedBox(height: 10),
                 _buildExpandableSection(
-                  title: 'Quick Test',
+                  title: S.of(context).quickTest,
                   icon: Icons.extension_rounded,
                   // color: AppColors.colorFFB8B8C2,
                   color: AppColors.colorFFFFE269,
@@ -983,11 +984,11 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const AppTooltip(
+          AppTooltip(
             message:
                 'Steps that can help reduce risk from this type of threat.',
             child: Text(
-              'Recommended actions',
+              S.of(context).recommendedActions2,
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 14,
@@ -1135,7 +1136,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
               const SizedBox(width: 11),
               const Expanded(
                 child: Text(
-                  'Repeated attack activity',
+                  S.of(context).repeatedAttackActivity,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 14,
@@ -1153,7 +1154,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const Text(
-                  'AGGREGATED',
+                  S.of(context).aggregated,
                   style: TextStyle(
                     color: Colors.redAccent,
                     fontSize: 9,
@@ -1201,7 +1202,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                 child: _buildAggregationStat(
                   label: 'DURATION',
                   value: duration,
-                  tooltip: 'How long the repeated attack activity lasted.',
+                  tooltip: S.of(context).howLongTheRepeatedAttack,
                 ),
               ),
               Container(
@@ -1216,7 +1217,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
                   value: '$_currentHitCount hits',
                   alignEnd: true,
                   tooltip:
-                      'The total number of alerts grouped into this attack.',
+                      S.of(context).theTotalNumberOfAlerts,
                 ),
               ),
             ],
@@ -1529,10 +1530,10 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
       ),*/
       child: Row(
         children: [
-          const AppTooltip(
+          AppTooltip(
             message: 'Current logging and source-IP blocking state.',
             child: Text(
-              'STATUS',
+              S.of(context).status2,
               style: TextStyle(
                 color: Colors.white70,
                 fontSize: 11,
@@ -1738,10 +1739,10 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            const AppTooltip(
+            AppTooltip(
               message: 'Port number used by this network endpoint.',
               child: Text(
-                'PORT',
+                S.of(context).port,
                 style: TextStyle(
                   color: Colors.white54,
                   fontSize: 9,
@@ -2085,7 +2086,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
 
   Widget _buildQuizExperienceStatus() {
     if (_isSavingQuickLearningXp) {
-      return const Row(
+      return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
@@ -2095,7 +2096,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
           ),
           SizedBox(width: 7),
           Text(
-            'Saving XP…',
+            S.of(context).savingXp,
             style: TextStyle(color: Colors.white70, fontSize: 11),
           ),
         ],
@@ -2135,7 +2136,7 @@ class _ThreatDetailsSheetState extends State<ThreatDetailsSheet> {
           ),
         TextButton(
           onPressed: _saveQuickLearningExperience,
-          child: const Text('Retry XP'),
+          child: Text(S.of(context).retryXp),
         ),
       ],
     );

@@ -1,3 +1,4 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'dart:math' as math;
 import '../System/app_colors.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -176,8 +177,8 @@ class _AnalyticsContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Threat Analytics',
+          Text(
+            S.of(context).threatAnalytics,
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 3),
@@ -187,7 +188,7 @@ class _AnalyticsContent extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _ChartCard(
-            title: 'Alert Outcomes',
+            title: S.of(context).alertOutcomes,
             subtitle: 'Current block status of recorded alerts',
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -214,7 +215,7 @@ class _AnalyticsContent extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _ChartCard(
-            title: 'Threat Distribution',
+            title: S.of(context).threatDistribution,
             subtitle: 'Share of alerts across six threats and others',
             child: _ThreatDistribution(
               threats: threatCounts.entries.toList(),
@@ -223,7 +224,7 @@ class _AnalyticsContent extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _ChartCard(
-            title: 'Weekday vs Weekend',
+            title: S.of(context).weekdayVsWeekend,
             subtitle: 'Alerts grouped by the day they were recorded',
             child: _WeekdayWeekendSummary(
               weekdays: weekdayCount,
@@ -232,7 +233,7 @@ class _AnalyticsContent extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _ChartCard(
-            title: 'Threats by Severity',
+            title: S.of(context).threatsBySeverity,
             subtitle: 'Each tier as a share of all recorded alerts',
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -317,13 +318,13 @@ class _AnalyticsContent extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _ChartCard(
-            title: 'Activity Calendar',
+            title: S.of(context).activityCalendar,
             subtitle: 'Daily alerts over the past 12 weeks',
             child: _ActivityHeatmap(dailyCounts: dailyCounts),
           ),
           const SizedBox(height: 14),
           _ChartCard(
-            title: 'Alerts Over Time',
+            title: S.of(context).alertsOverTime,
             subtitle: 'Daily activity across all recorded alerts',
             trailing: peakDate == null
                 ? null
@@ -343,7 +344,7 @@ class _AnalyticsContent extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _ChartCard(
-            title: 'Swipe Card Answers',
+            title: S.of(context).swipeCardAnswers,
             subtitle: 'Correct and incorrect responses across all rounds',
             child: _SwipeGameAccuracy(
               correct: correctAnswers,
@@ -827,8 +828,8 @@ class _WeekdayWeekendSummary extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 5),
-                  const Text(
-                    'Weekdays',
+                  Text(
+                    S.of(context).weekdays,
                     style: TextStyle(
                       color: Colors.white54,
                       fontSize: 12,
@@ -861,8 +862,8 @@ class _WeekdayWeekendSummary extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 5),
-                  const Text(
-                    'Weekends',
+                  Text(
+                    S.of(context).weekends,
                     style: TextStyle(
                       color: Colors.white54,
                       fontSize: 12,
@@ -913,7 +914,7 @@ class _WeekdayWeekendSummary extends StatelessWidget {
             children: [
               Expanded(
                 child: _DayGroupTile(
-                  title: 'Weekdays',
+                  title: S.of(context).weekdays,
                   days: 'Mon - Fri',
                   count: weekdays,
                   total: total,
@@ -924,7 +925,7 @@ class _WeekdayWeekendSummary extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _DayGroupTile(
-                  title: 'Weekends',
+                  title: S.of(context).weekends,
                   days: 'Sat - Sun',
                   count: weekends,
                   total: total,
@@ -1093,7 +1094,7 @@ class _ThreatDistributionState extends State<_ThreatDistribution> {
           Align(
             alignment: Alignment.center,
             child: Container(
-              padding: const EdgeInsets.all(3),
+              padding: EdgeInsets.all(3),
               decoration: BoxDecoration(
                 color: AppColors.colorFFB8B8C2.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
@@ -1102,15 +1103,15 @@ class _ThreatDistributionState extends State<_ThreatDistribution> {
                 ),
               ),
               child: SegmentedButton<_ThreatDistributionView>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: _ThreatDistributionView.pie,
-                    label: Text('Pie'),
+                    label: Text(S.of(context).pie),
                     icon: Icon(Icons.pie_chart_outline_rounded, size: 16),
                   ),
                   ButtonSegment(
                     value: _ThreatDistributionView.breakdown,
-                    label: Text('Breakdown'),
+                    label: Text(S.of(context).breakdown),
                     icon: Icon(Icons.sort_rounded, size: 16),
                   ),
                 ],
@@ -1204,8 +1205,8 @@ class _ThreatDistributionState extends State<_ThreatDistribution> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const Text(
-                    'alerts',
+                  Text(
+                    S.of(context).alerts,
                     style: TextStyle(color: Colors.white54, fontSize: 11),
                   ),
                 ],
@@ -1395,7 +1396,7 @@ class _ThreatRow extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          'TOP',
+                          S.of(context).top,
                           style: TextStyle(
                             color: color,
                             fontSize: 9,
@@ -1520,15 +1521,15 @@ class _ActivityHeatmap extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              const Text(
-                'in 12 weeks',
+              Text(
+                S.of(context).in12Weeks,
                 style: TextStyle(color: Colors.white54, fontSize: 12),
               ),
               const Spacer(),
               Row(
                 children: [
-                  const Text(
-                    'Less',
+                  Text(
+                    S.of(context).less,
                     style: TextStyle(color: Colors.white38, fontSize: 10),
                   ),
                   const SizedBox(width: 6),
@@ -1548,8 +1549,8 @@ class _ActivityHeatmap extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(width: 6),
-                  const Text(
-                    'More',
+                  Text(
+                    S.of(context).more,
                     style: TextStyle(color: Colors.white38, fontSize: 10),
                   ),
                 ],

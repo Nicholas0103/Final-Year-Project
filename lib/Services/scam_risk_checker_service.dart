@@ -5,17 +5,21 @@ import 'package:firebase_ai/firebase_ai.dart';
 
 import 'package:flutter/foundation.dart';
 
+enum ScamRiskAnalysisSource { aiPowered, localRules }
+
 class ScamRiskAnalysisResult {
   ScamRiskAnalysisResult({
     required this.riskLevel,
     required List<String> suspiciousSignals,
     required List<String> recommendedActions,
+    required this.source,
   }) : suspiciousSignals = List.unmodifiable(suspiciousSignals),
        recommendedActions = List.unmodifiable(recommendedActions);
 
   final String riskLevel;
   final List<String> suspiciousSignals;
   final List<String> recommendedActions;
+  final ScamRiskAnalysisSource source;
 }
 
 class ScamRiskCheckerService {
@@ -109,6 +113,7 @@ $message
       riskLevel: riskLevel,
       suspiciousSignals: signals.take(4).toList(),
       recommendedActions: actions.take(3).toList(),
+      source: ScamRiskAnalysisSource.aiPowered,
     );
   }
 
@@ -199,6 +204,7 @@ $message
       riskLevel: riskLevel,
       suspiciousSignals: signals.take(4).toList(),
       recommendedActions: actions.take(3).toList(),
+      source: ScamRiskAnalysisSource.localRules,
     );
   }
 }

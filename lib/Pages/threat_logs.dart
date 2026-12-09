@@ -1,3 +1,4 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import '../System/app_colors.dart';
@@ -138,7 +139,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
         children: [
           _roundControl(
             key: _filterButtonKey,
-            tooltip: 'Filter threat logs',
+            tooltip: S.of(context).filterThreatLogs,
             icon: Icons.filter_list_rounded,
             onPressed: _showFilterPopover,
           ),
@@ -154,7 +155,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
               child: Row(
                 children: [
                   _periodArrow(
-                    tooltip: 'Previous month',
+                    tooltip: S.of(context).previousMonth,
                     icon: Icons.chevron_left_rounded,
                     enabled: _monthIndex(_selectedDate) > 0,
                     onPressed: () => _movePeriod(-1),
@@ -173,7 +174,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                     ),
                   ),
                   _periodArrow(
-                    tooltip: 'Next month',
+                    tooltip: S.of(context).nextMonth,
                     icon: Icons.chevron_right_rounded,
                     enabled: !_isCurrentMonth(today),
                     onPressed: () => _movePeriod(1),
@@ -185,7 +186,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
           const SizedBox(width: 12),
           _roundControl(
             key: _dateButtonKey,
-            tooltip: 'Choose date',
+            tooltip: S.of(context).chooseDate,
             icon: Icons.calendar_month_rounded,
             onPressed: _showDatePopover,
           ),
@@ -594,8 +595,8 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                             children: [
                               Row(
                                 children: [
-                                  const Text(
-                                    'Tier',
+                                  Text(
+                                    S.of(context).tier,
                                     style: TextStyle(
                                       color: Colors.white70,
                                       fontSize: 12,
@@ -637,8 +638,8 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                               const SizedBox(height: 14),
                               Row(
                                 children: [
-                                  const Text(
-                                    'Status',
+                                  Text(
+                                    S.of(context).status,
                                     style: TextStyle(
                                       color: Colors.white70,
                                       fontSize: 12,
@@ -684,8 +685,8 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                               const SizedBox(height: 14),
                               Row(
                                 children: [
-                                  const Text(
-                                    'Threat Type',
+                                  Text(
+                                    S.of(context).threatType,
                                     style: TextStyle(
                                       color: Colors.white70,
                                       fontSize: 12,
@@ -907,7 +908,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Filters',
+                        S.of(context).filters,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 18,
@@ -923,7 +924,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                               Row(
                                 children: [
                                   Text(
-                                    'Tier',
+                                    S.of(context).tier,
                                     style: TextStyle(
                                       color: Colors.white.withValues(
                                         alpha: 0.8,
@@ -1030,7 +1031,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                               Row(
                                 children: [
                                   Text(
-                                    'Threat Type',
+                                    S.of(context).threatType,
                                     style: TextStyle(
                                       color: Colors.white.withValues(
                                         alpha: 0.8,
@@ -1054,7 +1055,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                               const SizedBox(height: 8),
                               if (availableTypes.isEmpty)
                                 const Text(
-                                  'No threat types available.',
+                                  S.of(context).noThreatTypesAvailable,
                                   style: TextStyle(color: Colors.white54),
                                 )
                               else
@@ -1130,12 +1131,12 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                               types.clear();
                               blockedStates.clear();
                             }),
-                            child: const Text('Reset'),
+                            child: Text(S.of(context).reset),
                           ),
                           const Spacer(),
                           TextButton(
                             onPressed: () => Navigator.pop(menuContext),
-                            child: const Text('Cancel'),
+                            child: Text(S.of(context).cancel),
                           ),
                           const SizedBox(width: 8),
                           FilledButton(
@@ -1153,7 +1154,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                                 date: date,
                               ),
                             ),
-                            child: const Text('Apply'),
+                            child: Text(S.of(context).apply),
                           ),
                         ],
                       ),
@@ -1644,7 +1645,7 @@ class _DateWheelPickerState extends State<_DateWheelPicker> {
             child: Row(
               children: [
                 IconButton(
-                  tooltip: 'Previous month',
+                  tooltip: S.of(context).previousMonth,
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints.tightFor(
@@ -1668,7 +1669,7 @@ class _DateWheelPickerState extends State<_DateWheelPicker> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Next month',
+                  tooltip: S.of(context).nextMonth,
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints.tightFor(

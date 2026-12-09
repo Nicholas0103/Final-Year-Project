@@ -1,3 +1,4 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'dart:math';
 
 class QuizQuestion {
@@ -49,14 +50,14 @@ class ThreatGuidance {
   final String explanation;
   final List<String> recommendedActions;
 
-  const ThreatGuidance({
+  ThreatGuidance({
     required this.title,
     required this.explanation,
     required this.recommendedActions,
   });
 
-  static const _deviceScanning = ThreatGuidance(
-    title: 'Device Scanning',
+  static ThreatGuidance get _deviceScanning => ThreatGuidance(
+    title: S.current.deviceScanning,
     explanation:
         'The alert detected activity looking for devices that respond on the network. This can help someone map what is connected, so treat it as an early heads-up rather than proof of a breach.',
     recommendedActions: [
@@ -66,8 +67,8 @@ class ThreatGuidance {
     ],
   );
 
-  static const _portScanning = ThreatGuidance(
-    title: 'Port Scanning',
+  static ThreatGuidance get _portScanning => ThreatGuidance(
+    title: S.current.portScanning,
     explanation:
         'The alert detected checks for open network ports, which can reveal services running on a device. It is usually early reconnaissance which is worth checking, even if no entry happened yet.',
     recommendedActions: [
@@ -77,8 +78,8 @@ class ThreatGuidance {
     ],
   );
 
-  static const _phishing = ThreatGuidance(
-    title: 'Possible Phishing Link',
+  static ThreatGuidance get _phishing => ThreatGuidance(
+    title: S.current.possiblePhishingLink,
     explanation:
         'The alert matched a link pattern linked to phishing. A fake page may copy a trusted site to grab passwords, card details, or personal info, so treat the link as risky until verified.',
     recommendedActions: [
@@ -88,8 +89,8 @@ class ThreatGuidance {
     ],
   );
 
-  static const _textScam = ThreatGuidance(
-    title: 'Possible Text-Based Scam',
+  static ThreatGuidance get _textScam => ThreatGuidance(
+    title: S.current.possibleTextbasedScam,
     explanation:
         'The alert matched a message pattern linked to SMS or chat scams. Messages may fake a bank or delivery alert to rush you into paying or sharing a code, so double-check before acting.',
     recommendedActions: [
@@ -99,8 +100,8 @@ class ThreatGuidance {
     ],
   );
 
-  static const _denialOfService = ThreatGuidance(
-    title: 'Possible Denial-of-Service Activity',
+  static ThreatGuidance get _denialOfService => ThreatGuidance(
+    title: S.current.possibleDenialofserviceActivity,
     explanation:
         'The alert detected a burst of traffic that can slow down or knock offline a device or service. It targets availability rather than your personal files, though unusual spikes still deserve a look.',
     recommendedActions: [
@@ -110,8 +111,8 @@ class ThreatGuidance {
     ],
   );
 
-  static const _passwordGuessing = ThreatGuidance(
-    title: 'Password-Guessing Activity',
+  static ThreatGuidance get _passwordGuessing => ThreatGuidance(
+    title: S.current.passwordguessingActivity,
     explanation:
         'The alert detected repeated attempts to guess a login password. Weak or reused passwords are the main risk here, so check your account activity and lock down sign-ins.',
     recommendedActions: [
@@ -121,8 +122,8 @@ class ThreatGuidance {
     ],
   );
 
-  static const _general = ThreatGuidance(
-    title: 'Unexpected Network Activity',
+  static ThreatGuidance get _general => ThreatGuidance(
+    title: S.current.unexpectedNetworkActivity,
     explanation:
         'The app logged an unusual network pattern that may need a quick check. It is a clue to inspect, not automatic proof of an attack—stay alert and verify what happened.',
     recommendedActions: [

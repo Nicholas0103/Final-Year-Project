@@ -1,3 +1,4 @@
+import 'package:fyp_testing/generated/l10n.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_modern_animated_loader/flutter_animated_loader.dart';
@@ -666,7 +667,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                                   ),
                                   const SizedBox(width: 10),
                                   Text(
-                                    'Checking your answer…',
+                                    S.of(context).checkingYourAnswer,
                                     style: TextStyle(
                                       color: AppColors.colorFF9B9B9E.withValues(
                                         alpha: 0.8,
@@ -711,7 +712,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'SWIPE CARD GAME',
+                S.of(context).swipeCardGame2,
                 style: TextStyle(
                   color: AppColors.tierColors[1],
                   fontSize: 10,
@@ -721,7 +722,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
               ),
               SizedBox(height: 3),
               Text(
-                'What would you do?',
+                S.of(context).whatWouldYouDo,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -732,7 +733,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
           ),
         ),
         IconButton(
-          tooltip: 'Close',
+          tooltip: S.of(context).close,
           onPressed: () => Navigator.of(context).maybePop(),
           icon: const Icon(Icons.close_rounded, color: Colors.white70),
         ),
@@ -1253,7 +1254,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                'Type Message...',
+                S.of(context).typeMessage,
                 style: TextStyle(
                   color: AppColors.colorFF5A5AAD.withValues(alpha: 1),
                   fontWeight: FontWeight.w600,
@@ -1332,7 +1333,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
         const SizedBox(
           width: labelWidth,
           child: Text(
-            'Safe',
+            S.of(context).safe2,
             textAlign: TextAlign.end,
             style: TextStyle(
               color: Colors.white70,
@@ -1355,7 +1356,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
         const SizedBox(
           width: labelWidth,
           child: Text(
-            'Suspicious',
+            S.of(context).suspicious2,
             style: TextStyle(
               color: Colors.white70,
               fontSize: 11,
@@ -1696,12 +1697,12 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                       ),
                     ),
                     const SizedBox(width: 13),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'SESSION COMPLETE',
+                            S.of(context).sessionComplete,
                             style: TextStyle(
                               color: Colors.white60,
                               fontSize: 10,
@@ -1711,7 +1712,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                           ),
                           SizedBox(height: 4),
                           Text(
-                            'Round complete!',
+                            S.of(context).roundComplete,
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 21,
@@ -1761,8 +1762,8 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'ACCURACY',
+                    Text(
+                      S.of(context).accuracy,
                       style: TextStyle(
                         color: Colors.white60,
                         fontSize: 10,
