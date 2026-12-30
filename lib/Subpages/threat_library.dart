@@ -1,4 +1,4 @@
-import 'package:fyp_testing/generated/l10n.dart';
+import 'package:net_aware/generated/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../System/app_colors.dart';
@@ -30,545 +30,531 @@ class ThreatLesson {
   final List<String> howToAvoid;
 }
 
-Map<int, List<ThreatLesson>> get threatLessonsByTier => <int, List<ThreatLesson>>{
-  1: [
-    ThreatLesson(
-      id: 'device-scanning',
-      title: S.current.deviceScanning,
-      icon: Icons.devices_rounded,
-      summary: S.current.spotDevicesBeingDiscoveredOn,
-      whatIsThis:
-          S.current.deviceScanningLooksForActive,
-      whatTheyWant: [
-        S.current.findActivePhonesLaptopsAnd,
-        S.current.spotDevicesThatShareFiles,
-        S.current.pickOutEasyTargetsFor,
-      ],
-      whatTheyDo: [
-        S.current.sendQuickDiscoveryPingsAcross,
-        S.current.recordWhichDevicesSendA,
-        S.current.buildAMapOfEvery,
-      ],
-      howToRecognize: [
-        S.current.repeatedDiscoveryOrPingAttempts,
-        S.current.severalLocalDeviceAddressesShow,
-        S.current.unfamiliarDevicesAppearOnYour,
-      ],
-      howToSolve: [
-        S.current.tellTheNetworkOwnerOr,
-        S.current.reviewWhichDevicesAreConnected,
-        S.current.turnOffFileAndDevice,
-        S.current.changeYourWifiPasswordIf,
-      ],
-      howToAvoid: [
-        S.current.keepYourRouterAndDevices,
-        S.current.turnOnYourDeviceFirewall,
-        S.current.turnOffDeviceDiscoveryOn,
-        S.current.useAStrongWifiPassword,
-      ],
-    ),
-    ThreatLesson(
-      id: 'port-scanning',
-      title: S.current.portScanning,
-      icon: Icons.settings_ethernet_rounded,
-      summary: S.current.checkWhichNetworkServicesAre,
-      whatIsThis:
-          S.current.portScanningChecksWhichNetwork,
-      whatTheyWant: [
-        S.current.findAppsAndServicesAccepting,
-        S.current.spotOutdatedOrPoorlyProtected,
-        S.current.pickTheEasiestEntryPoint,
-      ],
-      whatTheyDo: [
-        S.current.sendTestPacketsToMany,
-        S.current.checkWhichPortsReplyAs,
-        S.current.listEveryActiveServiceFound,
-        S.current.useThatListToPlan,
-      ],
-      howToRecognize: [
-        S.current.oneSourceProbesManyPorts,
-        S.current.aBurstOfConnectionAttempts,
-        S.current.anAlertRecordsSeveralService,
-      ],
-      howToSolve: [
-        S.current.askANetworkAdministratorTo,
-        S.current.closeOrTurnOffServices,
-        S.current.updateAffectedAppsAndOperating,
-        S.current.checkIfTheScanWas,
-      ],
-      howToAvoid: [
-        S.current.disableUnusedNetworkServices,
-        S.current.keepSoftwareAndDevicesPatched,
-        S.current.useAFirewallToBlock,
-        S.current.avoidExposingAdminPortsTo,
-        S.current.turnOffUpnpOnYour,
-      ],
-    ),
-    ThreatLesson(
-      id: 'service-fingerprinting',
-      title: S.current.serviceFingerprinting,
-      icon: Icons.fingerprint_rounded,
-      summary: S.current.identifyExactSoftwareAndOs,
-      whatIsThis:
-          S.current.serviceFingerprintingGoesOneStep,
-      whatTheyWant: [
-        S.current.findOutYourExactOperating,
-        S.current.matchYourSoftwareAgainstPublic,
-      ],
-      whatTheyDo: [
-        S.current.connectToAnOpenPort,
-        S.current.readTheWelcomeBannerOr,
-        S.current.compareCluesToIdentifyThe,
-        S.current.searchOnlineForUnpatchedFlaws,
-      ],
-      howToRecognize: [
-        S.current.unusualProbesRightAfterA,
-        S.current.repeatedBannerRequestsFromAn,
-        S.current.connectionAttemptsUsingOddOr,
-      ],
-      howToSolve: [
-        S.current.updateAnyOutdatedSoftwareFlagged,
-        S.current.turnOffUnnecessaryBackgroundServices,
-        S.current.blockTheScanningIpOn,
-      ],
-      howToAvoid: [
-        S.current.turnOnAutomaticUpdatesFor,
-        S.current.uninstallOldSoftwareYouNo,
-        S.current.keepFirewallStealthModeEnabled,
-      ],
-    ),
-    ThreatLesson(
-      id: 'public-wi-fi-sniffing',
-      title: S.current.publicWifiSniffing,
-      icon: Icons.wifi_tethering_error_rounded,
-      summary: S.current.spyOnUnencryptedTrafficOver,
-      whatIsThis:
-          S.current.publicWifiSniffingHappensWhen,
-      whatTheyWant: [
-        S.current.seeWhichWebsitesAndApps,
-        S.current.grabPasswordsOrCardDetails,
-        S.current.stealSessionCookiesToHijack,
-      ],
-      whatTheyDo: [
-        S.current.joinAFreeOrPoorly,
-        S.current.runACaptureToolTo,
-        S.current.filterOutUnencryptedHttpRequests,
-        S.current.saveAnyExposedPasswordsOr,
-      ],
-      howToRecognize: [
-        S.current.browserWarningsAboutUnsafeOr,
-        S.current.websitesLoadingOverHttpInstead,
-        S.current.twoWifiNetworksWithNearly,
-        S.current.unexpectedLoginPromptsOnCaptive,
-      ],
-      howToSolve: [
-        S.current.disconnectFromThePublicWifi,
-        S.current.switchToYourMobileData,
-        S.current.changePasswordsForAnyAccounts,
-        S.current.logOutOfActiveSessions,
-      ],
-      howToAvoid: [
-        S.current.useMobileDataForBanking,
-        S.current.turnOffAutoconnectForOpen,
-        S.current.onlyEnterInfoOnWebsites,
-        S.current.useATrustedVpnWhen,
-        S.current.forgetPublicWifiNetworksAfter,
-      ],
-    ),
-    ThreatLesson(
-      id: 'oversharing-online',
-      title: S.current.oversharingOnline,
-      icon: Icons.person_search_rounded,
-      summary: S.current.gatherPersonalCluesFromPublic,
-      whatIsThis:
-          S.current.oversharingHappensWhenPublicPosts,
-      whatTheyWant: [
-        S.current.findAnswersToCommonPassword,
-        S.current.learnYourSchoolWorkplaceOr,
-        S.current.spotFriendsAndFamilyNames,
-        S.current.collectDetailsThatMakeScam,
-      ],
-      whatTheyDo: [
-        S.current.searchYourPublicSocialMedia,
-        S.current.noteBirthdatesPetNamesAnd,
-        S.current.useThosePersonalDetailsIn,
-      ],
-      howToRecognize: [
-        S.current.scamMessagesThatMentionYour,
-        S.current.passwordResetEmailsYouNever,
-        S.current.fakeAccountsCopyingYourProfile,
-      ],
-      howToSolve: [
-        S.current.switchYourSocialMediaAccounts,
-        S.current.removeSensitiveInfoLikeBirthdays,
-        S.current.updatePasswordsThatUsePet,
-        S.current.reportAnyFakeAccountsImpersonating,
-      ],
-      howToAvoid: [
-        S.current.neverPostPhotosOfId,
-        S.current.turnOffLiveLocationSharing,
-        S.current.reviewWhoCanSeeYour,
-      ],
-    ),
-  ],
-  2: [
-    ThreatLesson(
-      id: 'phishing-scam-link',
-      title: S.current.phishingScamLink,
-      icon: Icons.link_rounded,
-      summary: S.current.followTheCluesBeforeYou,
-      whatIsThis:
-          S.current.aPhishingLinkLeadsTo,
-      whatTheyWant: [
-        S.current.yourPasswordOrOnetimeSignin,
-        S.current.bankCardDetailsOrPersonal,
-        S.current.accessToAnAccountThey,
-      ],
-      whatTheyDo: [
-        S.current.pretendToBeAFamiliar,
-        S.current.sendALinkWithAn,
-        S.current.showAFakeLoginOr,
-        S.current.stealWhateverDetailsYouType,
-      ],
-      howToRecognize: [
-        S.current.lookalikeWebAddressesWithTiny,
-        S.current.shortenedLinksOrUnexpectedAttachments,
-        S.current.aPageAskingForDetails,
-      ],
-      howToSolve: [
-        S.current.closeThePageRightAway,
-        S.current.changeYourPasswordOnThe,
-        S.current.turnOnMultifactorAuthenticationOn,
-        S.current.contactYourBankRightAway,
-      ],
-      howToAvoid: [
-        S.current.openTheOfficialAppOr,
-        S.current.checkTheFullWebAddress,
-        S.current.neverEnterOnetimeSigninCodes,
-        S.current.pauseAndDoublecheckUnexpectedWarnings,
-      ],
-    ),
-    ThreatLesson(
-      id: 'text-based-scam',
-      title: S.current.textbasedScam,
-      icon: Icons.sms_rounded,
-      summary: S.current.catchThePressureTacticsIn,
-      whatIsThis:
-          S.current.aTextScamUsesSms,
-      whatTheyWant: [
-        S.current.passwordsOrSmsVerificationCodes,
-        S.current.smallFeePaymentsThatCapture,
-        S.current.aQuickReplyToMark,
-      ],
-      whatTheyDo: [
-        S.current.pretendToBeACourier,
-        S.current.createPanicWithAnAccount,
-        S.current.pushYouToTapA,
-        S.current.keepMessagingYouSoYou,
-      ],
-      howToRecognize: [
-        S.current.urgentThreatsSurpriseFeesOr,
-        S.current.messagesSentFromARandom,
-        S.current.requestsForPasswordsOrSixdigit,
-        S.current.linksThatDoNotMatch,
-      ],
-      howToSolve: [
-        S.current.stopReplyingAndDoNot,
-        S.current.changeYourPasswordInThe,
-        S.current.callYourBankToFreeze,
-        S.current.blockAndReportTheSender,
-      ],
-      howToAvoid: [
-        S.current.checkDeliveryOrBankUpdates,
-        S.current.neverSharePasswordsOrVerification,
-        S.current.blockAndDeleteSuspiciousTexts,
-      ],
-    ),
-    ThreatLesson(
-      id: 'fake-app-download',
-      title: S.current.fakeAppDownload,
-      icon: Icons.install_mobile_rounded,
-      summary: S.current.spotRiskyAppFilesSent,
-      whatIsThis:
-          S.current.aFakeAppDownloadTricks,
-      whatTheyWant: [
-        S.current.permissionToReadYourIncoming,
-        S.current.accessToYourContactsPhotos,
-        S.current.controlOverYourDeviceTo,
-      ],
-      whatTheyDo: [
-        S.current.sendAFakeWeddingInvite,
-        S.current.askYouToAllowInstalls,
-        S.current.runSilentlyInTheBackground,
-        S.current.forwardYourBankingOtpMessages,
-      ],
-      howToRecognize: [
-        S.current.someoneSendsAnApkOr,
-        S.current.yourPhoneWarnsThatThe,
-        S.current.theAppAsksForSms,
-        S.current.yourPhoneHeatsUpLags,
-      ],
-      howToSolve: [
-        S.current.turnOnAirplaneModeOr,
-        S.current.uninstallTheSuspiciousAppImmediately,
-        S.current.callYourBankOrEwallet,
-        S.current.resetYourDeviceIfThe,
-      ],
-      howToAvoid: [
-        S.current.onlyDownloadAppsFromGoogle,
-        S.current.neverInstallApkFilesSent,
-        S.current.keepInstallUnknownAppsTurned,
-        S.current.checkAppPermissionsBeforeTapping,
-      ],
-    ),
-    ThreatLesson(
-      id: 'qr-code-scam',
-      title: S.current.qrCodeScam,
-      icon: Icons.qr_code_scanner_rounded,
-      summary: S.current.checkWhereAQrCode,
-      whatIsThis:
-          S.current.aQrCodeScamHides,
-      whatTheyWant: [
-        S.current.yourEwalletOrBankingLogin,
-        S.current.cardPaymentsSentToA,
-        S.current.permissionToLinkYourMessaging,
-      ],
-      whatTheyDo: [
-        S.current.pasteFakeQrStickersOver,
-        S.current.sendQrCodesInEmails,
-        S.current.directYourBrowserToA,
-      ],
-      howToRecognize: [
-        S.current.aQrStickerPastedUnevenly,
-        S.current.thePreviewLinkLooksStrange,
-        S.current.aQrCodeAsksYou,
-      ],
-      howToSolve: [
-        S.current.closeTheWebpageImmediatelyWithout,
-        S.current.changeYourPasswordIfYou,
-        S.current.tellTheShopStaffOr,
-      ],
-      howToAvoid: [
-        S.current.previewTheUrlShownBy,
-        S.current.checkIfAPublicQr,
-        S.current.avoidScanningQrCodesSent,
-        S.current.useOfficialMerchantAppsFor,
-      ],
-    ),
-    ThreatLesson(
-      id: 'account-impersonation',
-      title: S.current.accountImpersonation,
-      icon: Icons.switch_account_rounded,
-      summary: S.current.verifyWhenAFriendAsks,
-      whatIsThis:
-          S.current.accountImpersonationHappensWhenScammer,
-      whatTheyWant: [
-        S.current.quickMoneyTransfersSentOut,
-        S.current.yourSixdigitVerificationCodeTo,
-        S.current.votesOrLoginsOnA,
-      ],
-      whatTheyDo: [
-        S.current.cloneAFriendProfilePhoto,
-        S.current.messageYouWithAnUrgent,
-        S.current.askYouToTransferMoney,
-      ],
-      howToRecognize: [
-        S.current.aFriendSuddenlyAsksFor,
-        S.current.theAccountHasASlightly,
-        S.current.theyRefuseToAnswerA,
-      ],
-      howToSolve: [
-        S.current.stopMessagingTheSuspiciousAccount,
-        S.current.callYourFriendOnTheir,
-        S.current.reportTheFakeOrHacked,
-        S.current.changeYourPasswordRightAway,
-      ],
-      howToAvoid: [
-        S.current.alwaysCallOrVoiceverifyBefore,
-        S.current.neverShareSixdigitVerificationCodes,
-        S.current.turnOnMultifactorAuthenticationOn2,
-      ],
-    ),
-  ],
-  3: [
-    ThreatLesson(
-      id: 'dos-attack',
-      title: S.current.dosAttack,
-      icon: Icons.speed_rounded,
-      summary: S.current.recognizeTrafficFloodsThatDisrupt,
-      whatIsThis:
-          S.current.aDenialofserviceDosAttackOverwhelms,
-      whatTheyWant: [
-        S.current.knockAGameServerWebsite,
-        S.current.interruptNormalAccessForRegular,
-        S.current.causeFrustratingLagAndDelays,
-      ],
-      whatTheyDo: [
-        S.current.sendAMassiveBurstOf,
-        S.current.overloadTheTargetBandwidthOr,
-        S.current.useManyInfectedDevicesAt,
-      ],
-      howToRecognize: [
-        S.current.suddenExtremeLagOrTotal,
-        S.current.unusuallyHighIncomingTrafficAlerts,
-        S.current.multipleUsersReportTheSame,
-      ],
-      howToSolve: [
-        S.current.tellTheServiceProviderOr,
-        S.current.saveTheAlertDetailsAnd,
-        S.current.restartYourRouterIfA,
-        S.current.waitForProviderUpdatesInstead,
-      ],
-      howToAvoid: [
-        S.current.keepYourRouterFirmwareAnd,
-        S.current.avoidClickingShadyLinksThat,
-        S.current.useTrafficFilteringOrDdos,
-      ],
-    ),
-    ThreatLesson(
-      id: 'password-guessing-attack',
-      title: S.current.passwordGuessingAttack,
-      icon: Icons.password_rounded,
-      summary: S.current.spotRepeatedAttemptsToGet,
-      whatIsThis:
-          S.current.aPasswordguessingAttackUsesAutomated,
-      whatTheyWant: [
-        S.current.fullAccessToYourAccount,
-        S.current.savedPaymentCardsGameItems,
-        S.current.aWayToImpersonateYou,
-      ],
-      whatTheyDo: [
-        S.current.runAutomatedScriptsToTest,
-        S.current.targetAccountsWithoutLoginAttempt,
-        S.current.logInAndChangeRecovery,
-      ],
-      howToRecognize: [
-        S.current.repeatedFailedSigninAlertsIn,
-        S.current.accountLockoutsThatYouDid,
-        S.current.loginApprovalPromptsPoppingUp,
-        S.current.signinNoticesFromAStrange,
-      ],
-      howToSolve: [
-        S.current.changeYourPasswordImmediatelyIn,
-        S.current.logOutOfAllActive,
-        S.current.turnOnMultifactorAuthenticationRight,
-        S.current.checkThatYourRecoveryEmail,
-      ],
-      howToAvoid: [
-        S.current.useLongPassphrasesInsteadOf,
-        S.current.neverUseBirthdaysPetNames,
-        S.current.turnOnMultifactorSigninAnd,
-        S.current.storeUniquePasswordsInA,
-      ],
-    ),
-    ThreatLesson(
-      id: 'credential-stuffing',
-      title: S.current.credentialStuffing,
-      icon: Icons.vpn_key_off_rounded,
-      summary: S.current.stopBotsReusingLeakedPasswords,
-      whatIsThis:
-          S.current.credentialStuffingHappensWhenAttackers,
-      whatTheyWant: [
-        S.current.breakIntoHighvalueAccountsLike,
-        S.current.takeOverMultipleAccountsOwned,
-        S.current.sellWorkingAccountLoginsOnline,
-      ],
-      whatTheyDo: [
-        S.current.downloadLeakedPasswordListsFrom,
-        S.current.useBotsToTestThose,
-        S.current.lockYouOutAsSoon,
-      ],
-      howToRecognize: [
-        S.current.aDataBreachAlertWarning,
-        S.current.unexpectedLoginsOnAnOld,
-        S.current.passwordResetEmailsArrivingFor,
-      ],
-      howToSolve: [
-        S.current.changeThePasswordOnEvery,
-        S.current.startWithYourMainEmail,
-        S.current.enableMultifactorAuthenticationOnAll,
-        S.current.signOutAllUnknownSessions,
-      ],
-      howToAvoid: [
-        S.current.neverReuseTheSamePassword,
-        S.current.useAPasswordManagerTo,
-        S.current.checkBreachNotificationAlertsWhen,
-      ],
-    ),
-    ThreatLesson(
-      id: 'malware-infection',
-      title: S.current.malwareInfection,
-      icon: Icons.bug_report_rounded,
-      summary: S.current.detectHarmfulProgramsHidingOn,
-      whatIsThis:
-          S.current.malwareIsHarmfulSoftwareThat,
-      whatTheyWant: [
-        S.current.savedBrowserPasswordsAndSession,
-        S.current.controlOverYourCameraMicrophone,
-        S.current.useOfYourDeviceTo,
-      ],
-      whatTheyDo: [
-        S.current.hideInsidePiratedGamesCracked,
-        S.current.installSilentlyInTheBackground,
-        S.current.recordKeystrokesOrStealSaved,
-        S.current.spreadToConnectedUsbDrives,
-      ],
-      howToRecognize: [
-        S.current.suddenDeviceLagOverheatingOr,
-        S.current.strangePopupAdsOrBrowser,
-        S.current.unknownAppsOrBackgroundProcesses,
-        S.current.antivirusAlertsOrSecurityTools,
-      ],
-      howToSolve: [
-        S.current.disconnectYourDeviceFromWifi,
-        S.current.runAFullSecurityScan,
-        S.current.uninstallSuspiciousAppsAndRemove,
-        S.current.changeYourMainPasswordsUsing,
-      ],
-      howToAvoid: [
-        S.current.avoidPiratedGamesCrackedSoftware,
-        S.current.onlyDownloadAppsAndUpdates,
-        S.current.keepYourOperatingSystemAnd,
-        S.current.scanDownloadedFilesBeforeOpening,
-      ],
-    ),
-    ThreatLesson(
-      id: 'ransomware-lockout',
-      title: S.current.ransomwareLockout,
-      icon: Icons.lock_clock_rounded,
-      summary: S.current.protectYourFilesFromBeing,
-      whatIsThis:
-          S.current.ransomwareIsASevereType,
-      whatTheyWant: [
-        S.current.paymentInCryptocurrencyOrGift,
-        S.current.pressureYouIntoPayingFast,
-        S.current.copySensitiveFilesBeforeLocking,
-      ],
-      whatTheyDo: [
-        S.current.sneakInThroughAMalicious,
-        S.current.quietlyEncryptFilesAcrossYour,
-        S.current.displayARansomNoteDemanding,
-      ],
-      howToRecognize: [
-        S.current.photosAndDocumentsSuddenlyRefuse,
-        S.current.fileNamesEndWithStrange,
-        S.current.aRansomNoteFileAppears,
-      ],
-      howToSolve: [
-        S.current.disconnectFromWifiAndUnplug,
-        S.current.doNotPayTheRansom,
-        S.current.takeAPhotoOfThe,
-        S.current.wipeTheInfectedDeviceAnd,
-      ],
-      howToAvoid: [
-        S.current.backUpImportantSchoolWork,
-        S.current.keepOneBackupDisconnectedSo,
-        S.current.neverOpenUnexpectedZipOr,
-        S.current.keepYourOperatingSystemAnd2,
-      ],
-    ),
-  ],
-};
+Map<int, List<ThreatLesson>> get threatLessonsByTier =>
+    <int, List<ThreatLesson>>{
+      1: [
+        ThreatLesson(
+          id: 'device-scanning',
+          title: S.current.deviceScanning,
+          icon: Icons.devices_rounded,
+          summary: S.current.spotDevicesBeingDiscoveredOn,
+          whatIsThis: S.current.deviceScanningLooksForActive,
+          whatTheyWant: [
+            S.current.findActivePhonesLaptopsAnd,
+            S.current.spotDevicesThatShareFiles,
+            S.current.pickOutEasyTargetsFor,
+          ],
+          whatTheyDo: [
+            S.current.sendQuickDiscoveryPingsAcross,
+            S.current.recordWhichDevicesSendA,
+            S.current.buildAMapOfEvery,
+          ],
+          howToRecognize: [
+            S.current.repeatedDiscoveryOrPingAttempts,
+            S.current.severalLocalDeviceAddressesShow,
+            S.current.unfamiliarDevicesAppearOnYour,
+          ],
+          howToSolve: [
+            S.current.tellTheNetworkOwnerOr,
+            S.current.reviewWhichDevicesAreConnected,
+            S.current.turnOffFileAndDevice,
+            S.current.changeYourWifiPasswordIf,
+          ],
+          howToAvoid: [
+            S.current.keepYourRouterAndDevices,
+            S.current.turnOnYourDeviceFirewall,
+            S.current.turnOffDeviceDiscoveryOn,
+            S.current.useAStrongWifiPassword,
+          ],
+        ),
+        ThreatLesson(
+          id: 'port-scanning',
+          title: S.current.portScanning,
+          icon: Icons.settings_ethernet_rounded,
+          summary: S.current.checkWhichNetworkServicesAre,
+          whatIsThis: S.current.portScanningChecksWhichNetwork,
+          whatTheyWant: [
+            S.current.findAppsAndServicesAccepting,
+            S.current.spotOutdatedOrPoorlyProtected,
+            S.current.pickTheEasiestEntryPoint,
+          ],
+          whatTheyDo: [
+            S.current.sendTestPacketsToMany,
+            S.current.checkWhichPortsReplyAs,
+            S.current.listEveryActiveServiceFound,
+            S.current.useThatListToPlan,
+          ],
+          howToRecognize: [
+            S.current.oneSourceProbesManyPorts,
+            S.current.aBurstOfConnectionAttempts,
+            S.current.anAlertRecordsSeveralService,
+          ],
+          howToSolve: [
+            S.current.askANetworkAdministratorTo,
+            S.current.closeOrTurnOffServices,
+            S.current.updateAffectedAppsAndOperating,
+            S.current.checkIfTheScanWas,
+          ],
+          howToAvoid: [
+            S.current.disableUnusedNetworkServices,
+            S.current.keepSoftwareAndDevicesPatched,
+            S.current.useAFirewallToBlock,
+            S.current.avoidExposingAdminPortsTo,
+            S.current.turnOffUpnpOnYour,
+          ],
+        ),
+        ThreatLesson(
+          id: 'service-fingerprinting',
+          title: S.current.serviceFingerprinting,
+          icon: Icons.fingerprint_rounded,
+          summary: S.current.identifyExactSoftwareAndOs,
+          whatIsThis: S.current.serviceFingerprintingGoesOneStep,
+          whatTheyWant: [
+            S.current.findOutYourExactOperating,
+            S.current.matchYourSoftwareAgainstPublic,
+          ],
+          whatTheyDo: [
+            S.current.connectToAnOpenPort,
+            S.current.readTheWelcomeBannerOr,
+            S.current.compareCluesToIdentifyThe,
+            S.current.searchOnlineForUnpatchedFlaws,
+          ],
+          howToRecognize: [
+            S.current.unusualProbesRightAfterA,
+            S.current.repeatedBannerRequestsFromAn,
+            S.current.connectionAttemptsUsingOddOr,
+          ],
+          howToSolve: [
+            S.current.updateAnyOutdatedSoftwareFlagged,
+            S.current.turnOffUnnecessaryBackgroundServices,
+            S.current.blockTheScanningIpOn,
+          ],
+          howToAvoid: [
+            S.current.turnOnAutomaticUpdatesFor,
+            S.current.uninstallOldSoftwareYouNo,
+            S.current.keepFirewallStealthModeEnabled,
+          ],
+        ),
+        ThreatLesson(
+          id: 'public-wi-fi-sniffing',
+          title: S.current.publicWifiSniffing,
+          icon: Icons.wifi_tethering_error_rounded,
+          summary: S.current.spyOnUnencryptedTrafficOver,
+          whatIsThis: S.current.publicWifiSniffingHappensWhen,
+          whatTheyWant: [
+            S.current.seeWhichWebsitesAndApps,
+            S.current.grabPasswordsOrCardDetails,
+            S.current.stealSessionCookiesToHijack,
+          ],
+          whatTheyDo: [
+            S.current.joinAFreeOrPoorly,
+            S.current.runACaptureToolTo,
+            S.current.filterOutUnencryptedHttpRequests,
+            S.current.saveAnyExposedPasswordsOr,
+          ],
+          howToRecognize: [
+            S.current.browserWarningsAboutUnsafeOr,
+            S.current.websitesLoadingOverHttpInstead,
+            S.current.twoWifiNetworksWithNearly,
+            S.current.unexpectedLoginPromptsOnCaptive,
+          ],
+          howToSolve: [
+            S.current.disconnectFromThePublicWifi,
+            S.current.switchToYourMobileData,
+            S.current.changePasswordsForAnyAccounts,
+            S.current.logOutOfActiveSessions,
+          ],
+          howToAvoid: [
+            S.current.useMobileDataForBanking,
+            S.current.turnOffAutoconnectForOpen,
+            S.current.onlyEnterInfoOnWebsites,
+            S.current.useATrustedVpnWhen,
+            S.current.forgetPublicWifiNetworksAfter,
+          ],
+        ),
+        ThreatLesson(
+          id: 'oversharing-online',
+          title: S.current.oversharingOnline,
+          icon: Icons.person_search_rounded,
+          summary: S.current.gatherPersonalCluesFromPublic,
+          whatIsThis: S.current.oversharingHappensWhenPublicPosts,
+          whatTheyWant: [
+            S.current.findAnswersToCommonPassword,
+            S.current.learnYourSchoolWorkplaceOr,
+            S.current.spotFriendsAndFamilyNames,
+            S.current.collectDetailsThatMakeScam,
+          ],
+          whatTheyDo: [
+            S.current.searchYourPublicSocialMedia,
+            S.current.noteBirthdatesPetNamesAnd,
+            S.current.useThosePersonalDetailsIn,
+          ],
+          howToRecognize: [
+            S.current.scamMessagesThatMentionYour,
+            S.current.passwordResetEmailsYouNever,
+            S.current.fakeAccountsCopyingYourProfile,
+          ],
+          howToSolve: [
+            S.current.switchYourSocialMediaAccounts,
+            S.current.removeSensitiveInfoLikeBirthdays,
+            S.current.updatePasswordsThatUsePet,
+            S.current.reportAnyFakeAccountsImpersonating,
+          ],
+          howToAvoid: [
+            S.current.neverPostPhotosOfId,
+            S.current.turnOffLiveLocationSharing,
+            S.current.reviewWhoCanSeeYour,
+          ],
+        ),
+      ],
+      2: [
+        ThreatLesson(
+          id: 'phishing-scam-link',
+          title: S.current.phishingScamLink,
+          icon: Icons.link_rounded,
+          summary: S.current.followTheCluesBeforeYou,
+          whatIsThis: S.current.aPhishingLinkLeadsTo,
+          whatTheyWant: [
+            S.current.yourPasswordOrOnetimeSignin,
+            S.current.bankCardDetailsOrPersonal,
+            S.current.accessToAnAccountThey,
+          ],
+          whatTheyDo: [
+            S.current.pretendToBeAFamiliar,
+            S.current.sendALinkWithAn,
+            S.current.showAFakeLoginOr,
+            S.current.stealWhateverDetailsYouType,
+          ],
+          howToRecognize: [
+            S.current.lookalikeWebAddressesWithTiny,
+            S.current.shortenedLinksOrUnexpectedAttachments,
+            S.current.aPageAskingForDetails,
+          ],
+          howToSolve: [
+            S.current.closeThePageRightAway,
+            S.current.changeYourPasswordOnThe,
+            S.current.turnOnMultifactorAuthenticationOn,
+            S.current.contactYourBankRightAway,
+          ],
+          howToAvoid: [
+            S.current.openTheOfficialAppOr,
+            S.current.checkTheFullWebAddress,
+            S.current.neverEnterOnetimeSigninCodes,
+            S.current.pauseAndDoublecheckUnexpectedWarnings,
+          ],
+        ),
+        ThreatLesson(
+          id: 'text-based-scam',
+          title: S.current.textbasedScam,
+          icon: Icons.sms_rounded,
+          summary: S.current.catchThePressureTacticsIn,
+          whatIsThis: S.current.aTextScamUsesSms,
+          whatTheyWant: [
+            S.current.passwordsOrSmsVerificationCodes,
+            S.current.smallFeePaymentsThatCapture,
+            S.current.aQuickReplyToMark,
+          ],
+          whatTheyDo: [
+            S.current.pretendToBeACourier,
+            S.current.createPanicWithAnAccount,
+            S.current.pushYouToTapA,
+            S.current.keepMessagingYouSoYou,
+          ],
+          howToRecognize: [
+            S.current.urgentThreatsSurpriseFeesOr,
+            S.current.messagesSentFromARandom,
+            S.current.requestsForPasswordsOrSixdigit,
+            S.current.linksThatDoNotMatch,
+          ],
+          howToSolve: [
+            S.current.stopReplyingAndDoNot,
+            S.current.changeYourPasswordInThe,
+            S.current.callYourBankToFreeze,
+            S.current.blockAndReportTheSender,
+          ],
+          howToAvoid: [
+            S.current.checkDeliveryOrBankUpdates,
+            S.current.neverSharePasswordsOrVerification,
+            S.current.blockAndDeleteSuspiciousTexts,
+          ],
+        ),
+        ThreatLesson(
+          id: 'fake-app-download',
+          title: S.current.fakeAppDownload,
+          icon: Icons.install_mobile_rounded,
+          summary: S.current.spotRiskyAppFilesSent,
+          whatIsThis: S.current.aFakeAppDownloadTricks,
+          whatTheyWant: [
+            S.current.permissionToReadYourIncoming,
+            S.current.accessToYourContactsPhotos,
+            S.current.controlOverYourDeviceTo,
+          ],
+          whatTheyDo: [
+            S.current.sendAFakeWeddingInvite,
+            S.current.askYouToAllowInstalls,
+            S.current.runSilentlyInTheBackground,
+            S.current.forwardYourBankingOtpMessages,
+          ],
+          howToRecognize: [
+            S.current.someoneSendsAnApkOr,
+            S.current.yourPhoneWarnsThatThe,
+            S.current.theAppAsksForSms,
+            S.current.yourPhoneHeatsUpLags,
+          ],
+          howToSolve: [
+            S.current.turnOnAirplaneModeOr,
+            S.current.uninstallTheSuspiciousAppImmediately,
+            S.current.callYourBankOrEwallet,
+            S.current.resetYourDeviceIfThe,
+          ],
+          howToAvoid: [
+            S.current.onlyDownloadAppsFromGoogle,
+            S.current.neverInstallApkFilesSent,
+            S.current.keepInstallUnknownAppsTurned,
+            S.current.checkAppPermissionsBeforeTapping,
+          ],
+        ),
+        ThreatLesson(
+          id: 'qr-code-scam',
+          title: S.current.qrCodeScam,
+          icon: Icons.qr_code_scanner_rounded,
+          summary: S.current.checkWhereAQrCode,
+          whatIsThis: S.current.aQrCodeScamHides,
+          whatTheyWant: [
+            S.current.yourEwalletOrBankingLogin,
+            S.current.cardPaymentsSentToA,
+            S.current.permissionToLinkYourMessaging,
+          ],
+          whatTheyDo: [
+            S.current.pasteFakeQrStickersOver,
+            S.current.sendQrCodesInEmails,
+            S.current.directYourBrowserToA,
+          ],
+          howToRecognize: [
+            S.current.aQrStickerPastedUnevenly,
+            S.current.thePreviewLinkLooksStrange,
+            S.current.aQrCodeAsksYou,
+          ],
+          howToSolve: [
+            S.current.closeTheWebpageImmediatelyWithout,
+            S.current.changeYourPasswordIfYou,
+            S.current.tellTheShopStaffOr,
+          ],
+          howToAvoid: [
+            S.current.previewTheUrlShownBy,
+            S.current.checkIfAPublicQr,
+            S.current.avoidScanningQrCodesSent,
+            S.current.useOfficialMerchantAppsFor,
+          ],
+        ),
+        ThreatLesson(
+          id: 'account-impersonation',
+          title: S.current.accountImpersonation,
+          icon: Icons.switch_account_rounded,
+          summary: S.current.verifyWhenAFriendAsks,
+          whatIsThis: S.current.accountImpersonationHappensWhenScammer,
+          whatTheyWant: [
+            S.current.quickMoneyTransfersSentOut,
+            S.current.yourSixdigitVerificationCodeTo,
+            S.current.votesOrLoginsOnA,
+          ],
+          whatTheyDo: [
+            S.current.cloneAFriendProfilePhoto,
+            S.current.messageYouWithAnUrgent,
+            S.current.askYouToTransferMoney,
+          ],
+          howToRecognize: [
+            S.current.aFriendSuddenlyAsksFor,
+            S.current.theAccountHasASlightly,
+            S.current.theyRefuseToAnswerA,
+          ],
+          howToSolve: [
+            S.current.stopMessagingTheSuspiciousAccount,
+            S.current.callYourFriendOnTheir,
+            S.current.reportTheFakeOrHacked,
+            S.current.changeYourPasswordRightAway,
+          ],
+          howToAvoid: [
+            S.current.alwaysCallOrVoiceverifyBefore,
+            S.current.neverShareSixdigitVerificationCodes,
+            S.current.turnOnMultifactorAuthenticationOn2,
+          ],
+        ),
+      ],
+      3: [
+        ThreatLesson(
+          id: 'dos-attack',
+          title: S.current.dosAttack,
+          icon: Icons.speed_rounded,
+          summary: S.current.recognizeTrafficFloodsThatDisrupt,
+          whatIsThis: S.current.aDenialofserviceDosAttackOverwhelms,
+          whatTheyWant: [
+            S.current.knockAGameServerWebsite,
+            S.current.interruptNormalAccessForRegular,
+            S.current.causeFrustratingLagAndDelays,
+          ],
+          whatTheyDo: [
+            S.current.sendAMassiveBurstOf,
+            S.current.overloadTheTargetBandwidthOr,
+            S.current.useManyInfectedDevicesAt,
+          ],
+          howToRecognize: [
+            S.current.suddenExtremeLagOrTotal,
+            S.current.unusuallyHighIncomingTrafficAlerts,
+            S.current.multipleUsersReportTheSame,
+          ],
+          howToSolve: [
+            S.current.tellTheServiceProviderOr,
+            S.current.saveTheAlertDetailsAnd,
+            S.current.restartYourRouterIfA,
+            S.current.waitForProviderUpdatesInstead,
+          ],
+          howToAvoid: [
+            S.current.keepYourRouterFirmwareAnd,
+            S.current.avoidClickingShadyLinksThat,
+            S.current.useTrafficFilteringOrDdos,
+          ],
+        ),
+        ThreatLesson(
+          id: 'password-guessing-attack',
+          title: S.current.passwordGuessingAttack,
+          icon: Icons.password_rounded,
+          summary: S.current.spotRepeatedAttemptsToGet,
+          whatIsThis: S.current.aPasswordguessingAttackUsesAutomated,
+          whatTheyWant: [
+            S.current.fullAccessToYourAccount,
+            S.current.savedPaymentCardsGameItems,
+            S.current.aWayToImpersonateYou,
+          ],
+          whatTheyDo: [
+            S.current.runAutomatedScriptsToTest,
+            S.current.targetAccountsWithoutLoginAttempt,
+            S.current.logInAndChangeRecovery,
+          ],
+          howToRecognize: [
+            S.current.repeatedFailedSigninAlertsIn,
+            S.current.accountLockoutsThatYouDid,
+            S.current.loginApprovalPromptsPoppingUp,
+            S.current.signinNoticesFromAStrange,
+          ],
+          howToSolve: [
+            S.current.changeYourPasswordImmediatelyIn,
+            S.current.logOutOfAllActive,
+            S.current.turnOnMultifactorAuthenticationRight,
+            S.current.checkThatYourRecoveryEmail,
+          ],
+          howToAvoid: [
+            S.current.useLongPassphrasesInsteadOf,
+            S.current.neverUseBirthdaysPetNames,
+            S.current.turnOnMultifactorSigninAnd,
+            S.current.storeUniquePasswordsInA,
+          ],
+        ),
+        ThreatLesson(
+          id: 'credential-stuffing',
+          title: S.current.credentialStuffing,
+          icon: Icons.vpn_key_off_rounded,
+          summary: S.current.stopBotsReusingLeakedPasswords,
+          whatIsThis: S.current.credentialStuffingHappensWhenAttackers,
+          whatTheyWant: [
+            S.current.breakIntoHighvalueAccountsLike,
+            S.current.takeOverMultipleAccountsOwned,
+            S.current.sellWorkingAccountLoginsOnline,
+          ],
+          whatTheyDo: [
+            S.current.downloadLeakedPasswordListsFrom,
+            S.current.useBotsToTestThose,
+            S.current.lockYouOutAsSoon,
+          ],
+          howToRecognize: [
+            S.current.aDataBreachAlertWarning,
+            S.current.unexpectedLoginsOnAnOld,
+            S.current.passwordResetEmailsArrivingFor,
+          ],
+          howToSolve: [
+            S.current.changeThePasswordOnEvery,
+            S.current.startWithYourMainEmail,
+            S.current.enableMultifactorAuthenticationOnAll,
+            S.current.signOutAllUnknownSessions,
+          ],
+          howToAvoid: [
+            S.current.neverReuseTheSamePassword,
+            S.current.useAPasswordManagerTo,
+            S.current.checkBreachNotificationAlertsWhen,
+          ],
+        ),
+        ThreatLesson(
+          id: 'malware-infection',
+          title: S.current.malwareInfection,
+          icon: Icons.bug_report_rounded,
+          summary: S.current.detectHarmfulProgramsHidingOn,
+          whatIsThis: S.current.malwareIsHarmfulSoftwareThat,
+          whatTheyWant: [
+            S.current.savedBrowserPasswordsAndSession,
+            S.current.controlOverYourCameraMicrophone,
+            S.current.useOfYourDeviceTo,
+          ],
+          whatTheyDo: [
+            S.current.hideInsidePiratedGamesCracked,
+            S.current.installSilentlyInTheBackground,
+            S.current.recordKeystrokesOrStealSaved,
+            S.current.spreadToConnectedUsbDrives,
+          ],
+          howToRecognize: [
+            S.current.suddenDeviceLagOverheatingOr,
+            S.current.strangePopupAdsOrBrowser,
+            S.current.unknownAppsOrBackgroundProcesses,
+            S.current.antivirusAlertsOrSecurityTools,
+          ],
+          howToSolve: [
+            S.current.disconnectYourDeviceFromWifi,
+            S.current.runAFullSecurityScan,
+            S.current.uninstallSuspiciousAppsAndRemove,
+            S.current.changeYourMainPasswordsUsing,
+          ],
+          howToAvoid: [
+            S.current.avoidPiratedGamesCrackedSoftware,
+            S.current.onlyDownloadAppsAndUpdates,
+            S.current.keepYourOperatingSystemAnd,
+            S.current.scanDownloadedFilesBeforeOpening,
+          ],
+        ),
+        ThreatLesson(
+          id: 'ransomware-lockout',
+          title: S.current.ransomwareLockout,
+          icon: Icons.lock_clock_rounded,
+          summary: S.current.protectYourFilesFromBeing,
+          whatIsThis: S.current.ransomwareIsASevereType,
+          whatTheyWant: [
+            S.current.paymentInCryptocurrencyOrGift,
+            S.current.pressureYouIntoPayingFast,
+            S.current.copySensitiveFilesBeforeLocking,
+          ],
+          whatTheyDo: [
+            S.current.sneakInThroughAMalicious,
+            S.current.quietlyEncryptFilesAcrossYour,
+            S.current.displayARansomNoteDemanding,
+          ],
+          howToRecognize: [
+            S.current.photosAndDocumentsSuddenlyRefuse,
+            S.current.fileNamesEndWithStrange,
+            S.current.aRansomNoteFileAppears,
+          ],
+          howToSolve: [
+            S.current.disconnectFromWifiAndUnplug,
+            S.current.doNotPayTheRansom,
+            S.current.takeAPhotoOfThe,
+            S.current.wipeTheInfectedDeviceAnd,
+          ],
+          howToAvoid: [
+            S.current.backUpImportantSchoolWork,
+            S.current.keepOneBackupDisconnectedSo,
+            S.current.neverOpenUnexpectedZipOr,
+            S.current.keepYourOperatingSystemAnd2,
+          ],
+        ),
+      ],
+    };
 
 Set<String> get threatLessonIds => threatLessonsByTier.values
     .expand((lessons) => lessons)
@@ -702,7 +688,9 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
                   children: [
                     if (tier != null)
                       IconButton(
-                        tooltip: lesson == null ? S.of(context).allTiers : 'Threats',
+                        tooltip: lesson == null
+                            ? S.of(context).allTiers
+                            : 'Threats',
                         onPressed: () => setState(() {
                           if (lesson != null) {
                             _selectedLesson = null;
@@ -927,7 +915,9 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '$learnedCount of ${lessons.length} lessons learned',
+                      S
+                          .of(context)
+                          .lessonCountDetail(learnedCount, lessons.length),
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -1245,7 +1235,9 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  isLearned ? S.of(context).savedToLibrary : S.of(context).readyToReview,
+                  isLearned
+                      ? S.of(context).savedToLibrary
+                      : S.of(context).readyToReview,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -1272,11 +1264,13 @@ class _ThreatLearningLibraryState extends State<ThreatLearningLibrary> {
 
   String _threatCategory(ThreatLesson lesson) {
     final title = lesson.title.toLowerCase();
-    if (title.contains('scan')) return 'SCANNING';
-    if (title.contains('phishing') || title.contains('scam')) return 'SCAM';
-    if (title.contains('password')) return 'ATTACK';
-    if (title.contains('dos')) return 'ATTACK';
-    return 'THREAT';
+    if (title.contains('scan')) return S.of(context).categoryScanning;
+    if (title.contains('phishing') || title.contains('scam')) {
+      return S.of(context).categoryScam;
+    }
+    if (title.contains('password')) return S.of(context).categoryAttack;
+    if (title.contains('dos')) return S.of(context).categoryAttack;
+    return S.of(context).categoryThreat;
   }
 
   Color _threatCategoryColor() => switch (_selectedTier) {
@@ -1502,7 +1496,7 @@ class _ThreatLessonCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 5),
-                      SizedBox(
+                      Expanded(
                         child: Text(
                           lesson.summary,
                           maxLines: 2,

@@ -1,4 +1,4 @@
-import 'package:fyp_testing/generated/l10n.dart';
+import 'package:net_aware/generated/l10n.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

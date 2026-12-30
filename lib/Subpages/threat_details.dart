@@ -1,4 +1,4 @@
-import 'package:fyp_testing/generated/l10n.dart';
+import 'package:net_aware/generated/l10n.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;

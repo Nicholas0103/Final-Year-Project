@@ -1,16 +1,27 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'System/firebase_options.dart';
+import 'Services/firebase_options.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'Pages/home_page.dart';
 import 'System/app_locale.dart';
-import 'System/notification_preferences.dart';
+import 'Services/notification_preferences.dart';
+import 'package:flutter/foundation.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  //* DON'T REMOVE THIS
+  await FirebaseAppCheck.instance.activate(
+    providerAndroid: kDebugMode
+        ? const AndroidDebugProvider(
+            debugToken: 'B6B6AF21-B1EF-4AE4-B5AC-56CA1AE08063',
+          )
+        : const AndroidPlayIntegrityProvider(),
+  );
+
   try {
     await AppLocaleController.load();
   } catch (error, stackTrace) {

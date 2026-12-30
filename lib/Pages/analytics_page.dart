@@ -1,10 +1,26 @@
-import 'package:fyp_testing/generated/l10n.dart';
+import 'package:net_aware/generated/l10n.dart';
 import 'dart:math' as math;
 import '../System/app_colors.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import '../System/alert_date_utils.dart';
 //import '../System/app_tooltip.dart';
+
+String _localizedMonthShort(BuildContext context, int month) => switch (month) {
+  1 => S.of(context).januaryShort,
+  2 => S.of(context).februaryShort,
+  3 => S.of(context).marchShort,
+  4 => S.of(context).aprilShort,
+  5 => S.of(context).mayShort,
+  6 => S.of(context).juneShort,
+  7 => S.of(context).julyShort,
+  8 => S.of(context).augustShort,
+  9 => S.of(context).septemberShort,
+  10 => S.of(context).octoberShort,
+  11 => S.of(context).novemberShort,
+  12 => S.of(context).decemberShort,
+  _ => '',
+};
 
 class AnalyticsPage extends StatelessWidget {
   AnalyticsPage({super.key});
@@ -24,7 +40,7 @@ class AnalyticsPage extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Text(
-                'Unable to load analytics: ${snapshot.error}',
+                S.of(context).unableToLoadAnalytics(snapshot.error.toString()),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.redAccent),
               ),
@@ -44,7 +60,11 @@ class AnalyticsPage extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    'Unable to load swipe game analytics: ${progressSnapshot.error}',
+                    S
+                        .of(context)
+                        .unableToLoadSwipeAnalytics(
+                          progressSnapshot.error.toString(),
+                        ),
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.redAccent),
                   ),
@@ -75,7 +95,11 @@ class AnalyticsPage extends StatelessWidget {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Unable to refresh analytics: $error'),
+                      content: Text(
+                        S
+                            .of(context)
+                            .unableToRefreshAnalytics(error.toString()),
+                      ),
                     ),
                   );
                 }
@@ -127,7 +151,7 @@ class _AnalyticsContent extends StatelessWidget {
       S.of(context).textbasedScam2: 0,
       S.of(context).dosAttack2: 0,
       S.of(context).passwordGuessing: 0,
-      'Others': 0,
+      S.of(context).others: 0,
     };
     final dailyCounts = <DateTime, int>{};
     var blockedCount = 0;
@@ -183,7 +207,7 @@ class _AnalyticsContent extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            'Live overview of ${alerts.length} recorded alerts and your skills.',
+            S.of(context).liveAnalyticsOverview(alerts.length),
             style: const TextStyle(color: Colors.white60, fontSize: 13),
           ),
           const SizedBox(height: 14),
@@ -200,7 +224,7 @@ class _AnalyticsContent extends StatelessWidget {
                 ),
               ),
               child: Text(
-                '${alerts.length} total',
+                S.of(context).totalAlerts(alerts.length),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 11,
@@ -245,7 +269,7 @@ class _AnalyticsContent extends StatelessWidget {
                 ),
               ),
               child: Text(
-                '${alerts.length} total',
+                S.of(context).totalAlerts(alerts.length),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 11,
@@ -280,7 +304,7 @@ class _AnalyticsContent extends StatelessWidget {
                         SizedBox(
                           width: 54,
                           child: Text(
-                            'Tier ${index + 1}',
+                            S.of(context).tierLabel(index + 1),
                             style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 13,
@@ -330,9 +354,7 @@ class _AnalyticsContent extends StatelessWidget {
                 ? null
                 : _PeakBadge(count: peakCount, date: peakDate),
             child: dailyAlertCounts.isEmpty
-                ? _EmptyChartMessage(
-                    S.of(context).noAlertsWithTimestampsTo,
-                  )
+                ? _EmptyChartMessage(S.of(context).noAlertsWithTimestampsTo)
                 : SizedBox(
                     height: 210,
                     child: _DailyChart(
@@ -401,7 +423,7 @@ class _AnalyticsContent extends StatelessWidget {
     if (normalized.contains('phishing') || normalized.contains('scam link')) {
       return S.current.phishingScamLink2;
     }
-    return 'Others';
+    return S.current.others;
   }
 
   static DateTime? _alertDate(Map<String, dynamic> alert) {
@@ -530,14 +552,14 @@ class _AlertOutcomeSummary extends StatelessWidget {
       child: Column(
         children: [
           _OutcomeRow(
-            label: 'Blocked',
+            label: S.of(context).blocked,
             count: blocked,
             total: total,
             color: AppColors.tierColors[0],
           ),
           const SizedBox(height: 14),
           _OutcomeRow(
-            label: 'Unblocked',
+            label: S.of(context).unblocked,
             count: unblocked,
             total: total,
             color: AppColors.tierColors[2],
@@ -597,7 +619,9 @@ class _SwipeGameAccuracy extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                total == 0 ? S.of(context).noSwipesYet : '$correct of $total swipes',
+                total == 0
+                    ? S.of(context).noSwipesYet
+                    : S.of(context).swipeCount(correct, total),
                 style: const TextStyle(color: Colors.white54, fontSize: 12),
               ),
             ],
@@ -634,7 +658,7 @@ class _SwipeGameAccuracy extends StatelessWidget {
             children: [
               Expanded(
                 child: _SwipeOutcomeTile(
-                  label: 'Correct',
+                  label: S.of(context).correct,
                   count: correct,
                   total: total,
                   color: goodColor,
@@ -644,7 +668,7 @@ class _SwipeGameAccuracy extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _SwipeOutcomeTile(
-                  label: 'Incorrect',
+                  label: S.of(context).incorrect,
                   count: incorrect,
                   total: total,
                   color: badColor,
@@ -714,7 +738,7 @@ class _SwipeOutcomeTile extends StatelessWidget {
           ),
 
           Text(
-            '${share.toStringAsFixed(0)}% of answers',
+            S.of(context).shareOfAnswers(share.toStringAsFixed(0)),
             style: const TextStyle(color: Colors.white54, fontSize: 10),
           ),
         ],
@@ -875,7 +899,9 @@ class _WeekdayWeekendSummary extends StatelessWidget {
               //const SizedBox(width: 8),
               /*Expanded(
                 child: Text(
-                  total == 0 ? S.of(context).noActivityYet : '$total total events',
+                  total == 0
+                      ? S.of(context).noActivityYet
+                      : S.of(context).totalEvents(total),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white54, fontSize: 12),
@@ -1025,12 +1051,16 @@ class _DayGroupTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 5),
-              Text(
-                title,
-                style: TextStyle(
-                  color: Colors.white54,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -1449,21 +1479,6 @@ class _ActivityHeatmap extends StatelessWidget {
 
   final Map<DateTime, int> dailyCounts;
 
-  static const _monthNames = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final today = DateTime.now();
@@ -1582,7 +1597,9 @@ class _ActivityHeatmap extends StatelessWidget {
                           week == 0 || weekStart.month != prevWeekStart.month;
 
                       return Text(
-                        showMonth ? _monthNames[weekStart.month - 1] : '',
+                        showMonth
+                            ? _localizedMonthShort(context, weekStart.month)
+                            : '',
                         maxLines: 1,
                         overflow: TextOverflow.visible,
                         softWrap: false,
@@ -1615,14 +1632,14 @@ class _ActivityHeatmap extends StatelessWidget {
                               ? FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    const [
-                                      'Mon',
+                                    [
+                                      S.of(context).mondayShort,
                                       '',
-                                      'Wed',
+                                      S.of(context).wednesdayShort,
                                       '',
-                                      'Fri',
+                                      S.of(context).fridayShort,
                                       '',
-                                      'Sun',
+                                      S.of(context).sundayShort,
                                     ][weekday],
                                     style: const TextStyle(
                                       color: Colors.white38,
@@ -1650,6 +1667,7 @@ class _ActivityHeatmap extends StatelessWidget {
                         AspectRatio(
                           aspectRatio: 1,
                           child: _dayCell(
+                            context,
                             firstWeekMonday.add(
                               Duration(days: week * 7 + weekday),
                             ),
@@ -1670,7 +1688,12 @@ class _ActivityHeatmap extends StatelessWidget {
     );
   }
 
-  Widget _dayCell(DateTime date, DateTime todayDate, int maxCount) {
+  Widget _dayCell(
+    BuildContext context,
+    DateTime date,
+    DateTime todayDate,
+    int maxCount,
+  ) {
     final isFuture = date.isAfter(todayDate);
     final isToday = date == todayDate;
     final count = dailyCounts[date] ?? 0;
@@ -1709,7 +1732,13 @@ class _ActivityHeatmap extends StatelessWidget {
     return Tooltip(
       message: isFuture
           ? ''
-          : '${_monthNames[date.month - 1]} ${date.day}: $count',
+          : S
+                .of(context)
+                .activityOnDate(
+                  _localizedMonthShort(context, date.month),
+                  date.day,
+                  count,
+                ),
       child: Container(
         decoration: BoxDecoration(
           color: fillColor,
@@ -1961,25 +1990,16 @@ class _PeakBadge extends StatelessWidget {
   final int count;
   final DateTime date;
 
-  static const _months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final peakColor = AppColors.colorFFFF5D68;
-    final dateText = '${_months[date.month - 1]} ${date.day}, ${date.year}';
+    final dateText = S
+        .of(context)
+        .peakOnDate(
+          _localizedMonthShort(context, date.month),
+          date.day,
+          date.year,
+        );
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -2009,7 +2029,7 @@ class _PeakBadge extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Peak: $count',
+                S.of(context).peakCount(count),
                 style: TextStyle(
                   color: peakColor,
                   fontSize: 11,

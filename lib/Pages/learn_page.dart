@@ -15,7 +15,7 @@ import '../Subpages/threat_library.dart';
 import '../System/threat_questions.dart';
 import '../generated/l10n.dart';
 
-import '../Services/scam_risk_checker_screen.dart';
+import '../Subpages/ai_message.dart';
 
 class LearnPage extends StatefulWidget {
   const LearnPage({super.key});
@@ -432,41 +432,43 @@ class _KnowledgeStatusCard extends StatelessWidget {
       percentage: quickTestPercentage,
       includePartialCredit: false,
     );
-    final experienceTooltip = 'Level $level = $levelPercentage% (Max: 100%)';
+    final experienceTooltip = S
+        .of(context)
+        .experienceLevelTooltip(level, levelPercentage);
     final breakdownRows = <_KnowledgeBreakdownRow>[
       _KnowledgeBreakdownRow(
-        label: 'Threat Library',
-        detail: '$learnedLessons of $totalLessons learned',
+        label: S.of(context).threatLibrary,
+        detail: S.of(context).lessonCountDetail(learnedLessons, totalLessons),
         percent: lessonPercentage.round(),
         color: color,
         tooltip: lessonTooltip,
       ),
       _KnowledgeBreakdownRow(
-        label: 'Swipe Card Game',
-        detail: _statsDetail(progress.swipeGame),
+        label: S.of(context).swipeCardGame,
+        detail: _statsDetail(context, progress.swipeGame),
         percent: swipePercentage.round(),
         color: color,
         tooltip: swipeTooltip,
       ),
       _KnowledgeBreakdownRow(
-        label: 'Decision Spot Challenge',
-        detail: _statsDetail(progress.quickSpot),
+        label: S.of(context).decisionSpotChallenge,
+        detail: _statsDetail(context, progress.quickSpot),
         percent: decisionSpotPercentage.round(),
         color: color,
         tooltip: decisionSpotTooltip,
       ),
       _KnowledgeBreakdownRow(
-        label: 'Quick Test',
-        detail: _statsDetail(progress.quickLearning),
+        label: S.of(context).quickTest,
+        detail: _statsDetail(context, progress.quickLearning),
         percent: quickTestPercentage.round(),
         color: color,
         tooltip: quickTestTooltip,
       ),
       _KnowledgeBreakdownRow(
-        label: 'Experience Level',
+        label: S.of(context).experienceLevel,
         detail: level > 100
-            ? 'Level $level · capped at 100%'
-            : 'Level $level of 100',
+            ? S.of(context).experienceLevelCapped(level)
+            : S.of(context).experienceLevelOf100(level),
         percent: levelPercentage,
         color: color,
         tooltip: experienceTooltip,
@@ -806,12 +808,20 @@ class _KnowledgeStatusCard extends StatelessWidget {
     );
   }
 
-  String _statsDetail(KnowledgeAnswerStats stats) {
-    if (stats.total == 0) return 'Not played yet';
+  String _statsDetail(BuildContext context, KnowledgeAnswerStats stats) {
+    if (stats.total == 0) return S.of(context).notPlayedYet;
     final partialDetail = stats.partial == 0
         ? ''
-        : ', ${stats.partial} partial';
-    return '${stats.correct} correct$partialDetail of ${stats.total}';
+        : S.of(context).partialAnswerCount(stats.partial);
+    return stats.partial == 0
+        ? S.of(context).statsDetailWithoutPartial(stats.correct, stats.total)
+        : S
+              .of(context)
+              .statsDetailWithPartial(
+                stats.correct,
+                partialDetail,
+                stats.total,
+              );
   }
 }
 
@@ -1233,10 +1243,10 @@ class _RankBandCardState extends State<_RankBandCard>
     final isCurrent = currentRank.number == band.number;
     final isCompleted = score > band.maximumPercentage;
     final status = isCurrent
-        ? 'CURRENT'
+        ? S.of(context).rankStatusCurrent
         : isCompleted
-        ? 'COMPLETED'
-        : 'LOCKED';
+        ? S.of(context).rankStatusCompleted
+        : S.of(context).rankStatusLocked;
     final statusIcon = isCurrent
         ? Icons.my_location_rounded
         : isCompleted
@@ -1964,17 +1974,27 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
       .where((entry) => entry.$2 == _cards[entry.$1].isSuspicious)
       .length;
 
-  static const _threatVisuals = <String, (IconData, Color)>{
-    'Device scanning': (Icons.devices_rounded, AppColors.colorFF78D9C0),
-    'Port scanning': (Icons.radar_rounded, AppColors.colorFF78D9C0),
-    'Phishing scam link': (Icons.phishing_rounded, AppColors.colorFFFF80AB),
-    'Text-based scam': (Icons.sms_rounded, AppColors.colorFFFF80AB),
-    'DoS attack': (Icons.speed_rounded, AppColors.colorFFFF7185),
-    'Password guessing attack': (
-      Icons.password_rounded,
-      AppColors.colorFFFFC857,
-    ),
-  };
+  (IconData, Color) _threatVisuals(String threatType) {
+    if (threatType == S.current.deviceScanning2) {
+      return (Icons.devices_rounded, AppColors.colorFF78D9C0);
+    }
+    if (threatType == S.current.portScanning2) {
+      return (Icons.radar_rounded, AppColors.colorFF78D9C0);
+    }
+    if (threatType == S.current.phishingScamLink2) {
+      return (Icons.phishing_rounded, AppColors.colorFFFF80AB);
+    }
+    if (threatType == S.current.textbasedScam2) {
+      return (Icons.sms_rounded, AppColors.colorFFFF80AB);
+    }
+    if (threatType == S.current.dosAttack2) {
+      return (Icons.speed_rounded, AppColors.colorFFFF7185);
+    }
+    if (threatType == S.current.passwordGuessingAttack2) {
+      return (Icons.password_rounded, AppColors.colorFFFFC857);
+    }
+    return (Icons.visibility_rounded, AppColors.colorFFFFC857);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -2028,8 +2048,10 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
               const SizedBox(height: 4),
               Text(
                 isComplete
-                    ? 'Round complete'
-                    : 'Card ${_currentIndex + 1} of ${_cards.length}',
+                    ? S.of(context).roundComplete2
+                    : S
+                          .of(context)
+                          .cardProgress(_currentIndex + 1, _cards.length),
                 style: const TextStyle(color: Colors.white60, fontSize: 13),
               ),
               const SizedBox(height: 12),
@@ -2051,8 +2073,8 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
                 const SizedBox(height: 12),
                 _actionButton(
                   label: _currentIndex == _cards.length - 1
-                      ? 'See my score'
-                      : 'Next card',
+                      ? S.of(context).seeMyScore
+                      : S.of(context).nextCard,
                   icon: Icons.arrow_forward_rounded,
                   onPressed: _nextCard,
                 ),
@@ -2068,7 +2090,7 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
                   children: [
                     Expanded(
                       child: _answerButton(
-                        label: 'Safe',
+                        label: S.of(context).safe2,
                         icon: Icons.check_circle_outline_rounded,
                         color: AppColors.colorFF78D9A8,
                         onPressed: () => _recordAnswer(false),
@@ -2077,7 +2099,7 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _answerButton(
-                        label: 'Suspicious',
+                        label: S.of(context).suspicious2,
                         icon: Icons.warning_amber_rounded,
                         color: AppColors.colorFFFF7185,
                         onPressed: () => _recordAnswer(true),
@@ -2095,7 +2117,7 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
 
   Widget _buildScenarioCard() {
     final card = _currentCard;
-    final visuals = _threatVisuals[card.threatType]!;
+    final visuals = _threatVisuals(card.threatType);
     final answerRecorded = _answers.length > _currentIndex;
     final directionColor = _dragOffset > 20
         ? AppColors.colorFFFF7185
@@ -2157,7 +2179,9 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
                 ),
                 if (_dragOffset.abs() > 28)
                   Text(
-                    _dragOffset > 0 ? 'SUSPICIOUS' : 'SAFE',
+                    _dragOffset > 0
+                        ? S.of(context).suspicious
+                        : S.of(context).safe,
                     style: TextStyle(
                       color: directionColor,
                       fontSize: 11,
@@ -2261,7 +2285,9 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
               ),
               const SizedBox(width: 8),
               Text(
-                isCorrect ? 'Good call!' : 'Here is the safer read',
+                isCorrect
+                    ? S.of(context).goodCall
+                    : S.of(context).hereIsTheSaferRead,
                 style: TextStyle(
                   color: color,
                   fontSize: 14,
@@ -2281,7 +2307,7 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
           ),
           const SizedBox(height: 9),
           Text(
-            'Try this: ${card.recommendedAction}',
+            S.of(context).tryThis(card.recommendedAction),
             style: const TextStyle(
               color: Colors.white,
               fontSize: 12,
@@ -2320,7 +2346,7 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
         ),
         const SizedBox(height: 6),
         Text(
-          'You got $_correctCount out of ${_cards.length} right.',
+          S.of(context).correctAnswersSummary(_correctCount, _cards.length),
           style: const TextStyle(color: Colors.white70, fontSize: 14),
         ),
         const SizedBox(height: 8),
@@ -2331,7 +2357,7 @@ class _SwipeSafetyGameState extends State<_SwipeSafetyGame> {
         ),
         const SizedBox(height: 18),
         _actionButton(
-          label: 'Play again',
+          label: S.of(context).playAgain,
           icon: Icons.replay_rounded,
           onPressed: _restart,
         ),
@@ -2432,7 +2458,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      'Your challenge is complete, but daily task progress could not be saved: $error',
+                      S.of(context).dailyProgressSaveFailed(error.toString()),
                     ),
                     behavior: SnackBarBehavior.floating,
                   ),
@@ -2473,7 +2499,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = "Could not load today's challenge: $error";
+        _error = S.of(context).challengeLoadFailed(error.toString());
         _isLoading = false;
       });
     }
@@ -2613,8 +2639,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
       if (!mounted) return;
       setState(() {
         _isSaving = false;
-        _error =
-            'Your answer or XP could not be saved. Please try again. ($error)';
+        _error = S.of(context).challengeAnswerSaveFailed(error.toString());
       });
     }
   }
@@ -2651,8 +2676,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
       if (!mounted) return;
       setState(() {
         _isSaving = false;
-        _error =
-            'Could not save your challenge progress. Please try again. ($error)';
+        _error = S.of(context).challengeProgressSaveFailed(error.toString());
       });
     }
   }
@@ -2673,7 +2697,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
     final completionId = _replayCompletionId;
     if (completionId == null) {
       setState(() {
-        _error = 'Could not identify this review. Please restart it.';
+        _error = S.of(context).challengeReviewIdentifyFailed;
       });
       return;
     }
@@ -2704,8 +2728,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
       if (!mounted) return;
       setState(() {
         _isSaving = false;
-        _error =
-            'Your answer or XP could not be saved. Please try again. ($error)';
+        _error = S.of(context).challengeAnswerSaveFailed(error.toString());
       });
     }
   }
@@ -2723,7 +2746,7 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
       final completionId = _replayCompletionId;
       if (completionId == null) {
         setState(() {
-          _error = 'Could not identify this review. Please restart it.';
+          _error = S.of(context).challengeReviewIdentifyFailed;
         });
         return;
       }
@@ -2744,8 +2767,9 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
         if (!mounted) return;
         setState(() {
           _isSaving = false;
-          _error =
-              'Could not save your review badge progress. Please try again. ($error)';
+          _error = S
+              .of(context)
+              .challengeReviewBadgeSaveFailed(error.toString());
         });
       }
       return;
@@ -2787,20 +2811,32 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
   };
 
   String _levelLabel(QuickSpotAnswerLevel level) => switch (level) {
-    QuickSpotAnswerLevel.correct => 'Correct answer',
-    QuickSpotAnswerLevel.partial => 'Partly correct',
-    QuickSpotAnswerLevel.incorrect => 'Incorrect answer',
+    QuickSpotAnswerLevel.correct => S.of(context).correctAnswer,
+    QuickSpotAnswerLevel.partial => S.of(context).partlyCorrect,
+    QuickSpotAnswerLevel.incorrect => S.of(context).incorrectAnswer,
   };
 
-  IconData _iconForThreat(String threatType) => switch (threatType) {
-    'Text-based scam' => Icons.sms_rounded,
-    'Phishing scam link' => Icons.link_rounded,
-    'Password guessing attack' => Icons.lock_outline_rounded,
-    'Port scanning' => Icons.radar_rounded,
-    'Device scanning' => Icons.devices_rounded,
-    'DoS attack' => Icons.warning_amber_rounded,
-    _ => Icons.visibility_rounded,
-  };
+  IconData _iconForThreat(String threatType) {
+    if (threatType == S.current.textbasedScam2) {
+      return Icons.sms_rounded;
+    }
+    if (threatType == S.current.phishingScamLink2) {
+      return Icons.link_rounded;
+    }
+    if (threatType == S.current.passwordGuessingAttack2) {
+      return Icons.lock_outline_rounded;
+    }
+    if (threatType == S.current.portScanning2) {
+      return Icons.radar_rounded;
+    }
+    if (threatType == S.current.deviceScanning2) {
+      return Icons.devices_rounded;
+    }
+    if (threatType == S.current.dosAttack2) {
+      return Icons.warning_amber_rounded;
+    }
+    return Icons.visibility_rounded;
+  }
 
   int _tierForThreat(String threatType) =>
       QuickSpotChallengeBank.tierForThreat(threatType);
@@ -2874,14 +2910,18 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
           ],
         ),
         const SizedBox(height: 8),
-        const Text(
-          "You're so great! You've finished today's Decision Spot Challenge. Come back tomorrow for three new questions.",
+        Text(
+          S.of(context).decisionSpotCompleteMessage,
           textAlign: TextAlign.justify,
-          style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.45),
+          style: const TextStyle(
+            color: Colors.white70,
+            fontSize: 13,
+            height: 1.45,
+          ),
         ),
         const SizedBox(height: 14),
         _QuickSpotActionButton(
-          label: "Repeat Today's Questions",
+          label: S.of(context).repeatTodaysQuestions,
           icon: Icons.replay_rounded,
           onPressed: _startReplay,
         ),
@@ -2896,7 +2936,9 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
     final answered = selectedAnswer != null;
     final choices = _choicesAt(index);
     final selectedLevel = answered ? choices[selectedAnswer].level : null;
-    final progressText = '${index + 1} of $_questionsPerDay';
+    final progressText = S
+        .of(context)
+        .questionProgress(index + 1, _questionsPerDay);
     final tierColor =
         AppColors.tierColors[_tierForThreat(question.threatType) - 1];
 
@@ -3120,7 +3162,13 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: Text(
-                      '+${ExperienceProgress.pointsFor(_experienceResultFor(selectedLevel))} XP earned',
+                      S
+                          .of(context)
+                          .xpEarned(
+                            ExperienceProgress.pointsFor(
+                              _experienceResultFor(selectedLevel),
+                            ),
+                          ),
                       style: const TextStyle(
                         color: AppColors.colorFFFFC857,
                         fontSize: 11,
@@ -3147,11 +3195,11 @@ class _QuickSpotChallengeState extends State<_QuickSpotChallenge> {
             _QuickSpotActionButton(
               label: replay
                   ? index == _questionsPerDay - 1
-                        ? 'Finish review'
-                        : 'Next question'
+                        ? S.of(context).finishReview
+                        : S.of(context).nextQuestion
                   : index == _questionsPerDay - 1
-                  ? "Finish today's challenge"
-                  : 'Next question',
+                  ? S.of(context).finishTodaysChallenge
+                  : S.of(context).nextQuestion,
               icon: replay && index == _questionsPerDay - 1
                   ? Icons.done_all_rounded
                   : Icons.arrow_forward_rounded,

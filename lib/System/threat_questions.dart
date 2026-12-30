@@ -1,4 +1,4 @@
-import 'package:fyp_testing/generated/l10n.dart';
+import 'package:net_aware/generated/l10n.dart';
 import 'dart:math';
 
 class QuizQuestion {
@@ -118,8 +118,7 @@ class ThreatGuidance {
 
   static ThreatGuidance get _general => ThreatGuidance(
     title: S.current.unexpectedNetworkActivity,
-    explanation:
-        'The app logged an unusual network pattern that may need a quick check. It is a clue to inspect, not automatic proof of an attack—stay alert and verify what happened.',
+    explanation: S.current.appUnusualNetworkPattern,
     recommendedActions: [
       S.current.checkTheEventDetails,
       S.current.keepYourDeviceAndApps,
@@ -167,7 +166,7 @@ class QuizBank {
     // 2. Reconnaissance & Scanning (Tier 1) - 10 Questions
     // ------------------------------------------------------------------
     S.current.reconnaissanceScan: ThreatEducationData(
-      categoryTitle: "Device & Port Scanning",
+      categoryTitle: S.current.devicePortScanningCategory,
       overview: S.current.someoneOnTheNetworkIs,
       questions: [
         QuizQuestion(
@@ -272,7 +271,7 @@ class QuizBank {
     // 1. Text Scam & Social Engineering (Tier 2) - 10 Questions
     // ------------------------------------------------------------------
     S.current.textbasedScamDetected: ThreatEducationData(
-      categoryTitle: "Phishing Links & Text Scams",
+      categoryTitle: S.current.phishingLinksTextScamsCategory,
       overview: S.current.suspiciousLinksOrScamMessage,
       questions: [
         QuizQuestion(
@@ -381,7 +380,7 @@ class QuizBank {
     // 3. DoS & Password Guessing Attack (Tier 3) - 10 Questions
     // ------------------------------------------------------------------
     S.current.criticalAttackSynFlood: ThreatEducationData(
-      categoryTitle: "DoS & Password Guessing Attacks",
+      categoryTitle: S.current.dosPasswordAttacksCategory,
       overview: S.current.highvolumeFloodTrafficOrRepeated,
       questions: [
         QuizQuestion(
@@ -416,7 +415,11 @@ class QuizBank {
         ),
         QuizQuestion(
           question: S.current.whichPartOfTheCia,
-          options: ["Availability", "Confidentiality", "Integrity"],
+          options: [
+            S.current.availability,
+            S.current.confidentiality,
+            S.current.integrity,
+          ],
           correctIndex: 0,
           explanation: S.current.dosTargetsAvailabilityByStopping,
         ),
@@ -784,8 +787,7 @@ class QuickSpotChallengeBank {
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Never install apps at a stranger\'s request. Ask a trusted adult or device administrator instead.',
+      explanation: S.current.neverInstallAppsAtStrangersRequest,
     ),
 
     // TIER 2
@@ -817,7 +819,7 @@ class QuickSpotChallengeBank {
       question: S.current.howShouldYouCheckThis,
       choices: [
         QuickSpotChoice(
-          text: 'Check the offer inside Shopee\'s official app.',
+          text: S.current.checkShopeeOfficialAppOffer,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
@@ -859,7 +861,7 @@ class QuickSpotChallengeBank {
       question: S.current.whereShouldYouCheckThe,
       choices: [
         QuickSpotChoice(
-          text: 'Use the tracking details in DHL\'s official app.',
+          text: S.current.useDhlOfficialAppTracking,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
@@ -976,8 +978,7 @@ class QuickSpotChallengeBank {
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Use your bank\'s official app or the number on your card to check unexpected payment alerts.',
+      explanation: S.current.useBankOfficialAppOrCardNumber,
     ),
     QuickSpotQuestion(
       threatType: S.current.phishingScam,
@@ -1116,7 +1117,7 @@ class QuickSpotChallengeBank {
       question: S.current.whatShouldYouDoWhile,
       choices: [
         QuickSpotChoice(
-          text: 'Follow the provider\'s status updates and wait.',
+          text: S.current.followProviderStatusUpdatesAndWait,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
@@ -1158,7 +1159,7 @@ class QuickSpotChallengeBank {
       question: S.current.whatIsTheSafestChoice,
       choices: [
         QuickSpotChoice(
-          text: 'Wait for the school\'s update before trying again.',
+          text: S.current.waitForSchoolUpdateBeforeRetry,
           level: QuickSpotAnswerLevel.correct,
         ),
         QuickSpotChoice(
@@ -1170,8 +1171,7 @@ class QuickSpotChallengeBank {
           level: QuickSpotAnswerLevel.incorrect,
         ),
       ],
-      explanation:
-          'Repeatedly refreshing can add traffic. Wait for the service owner\'s update.',
+      explanation: S.current.repeatedRefreshingAddsTraffic,
     ),
     QuickSpotQuestion(
       threatType: S.current.dosAttack,
@@ -1272,7 +1272,7 @@ class SwipeSafetyGameBank {
   static List<SwipeSafetyCard> get cards => <SwipeSafetyCard>[
     SwipeSafetyCard(
       threatType: S.current.deviceScanning2,
-      context: 'Campus IT · Scheduled maintenance',
+      context: S.current.campusItScheduledMaintenance,
       message: S.current.theItTeamSaysIt,
       isSuspicious: false,
       explanation: S.current.thisCheckIsExpectedAnd,
@@ -1280,7 +1280,7 @@ class SwipeSafetyGameBank {
     ),
     SwipeSafetyCard(
       threatType: S.current.portScanning2,
-      context: 'Unknown device · Network activity',
+      context: S.current.unknownDeviceNetworkActivity,
       message: S.current.anUnfamiliarDeviceIsChecking,
       isSuspicious: true,
       explanation: S.current.unexpectedPortChecksCanBe,
@@ -1288,16 +1288,15 @@ class SwipeSafetyGameBank {
     ),
     SwipeSafetyCard(
       threatType: S.current.phishingScamLink2,
-      context: 'Cloud Storage · Unexpected message',
-      message:
-          '“Your files will be deleted today. Sign in here immediately to keep them.”',
+      context: S.current.cloudStorageUnexpectedMessage,
+      message: S.current.cloudFilesDeletedMessage,
       isSuspicious: true,
       explanation: S.current.theUrgentThreatAndUnexpected,
       recommendedAction: S.current.doNotOpenTheLink2,
     ),
     SwipeSafetyCard(
       threatType: S.current.textbasedScam2,
-      context: 'School portal · Expected notice',
+      context: S.current.schoolPortalExpectedNotice,
       message: S.current.yourAssignmentFeedbackIsReady,
       isSuspicious: false,
       explanation: S.current.thisNoticeDoesNotDemand,
@@ -1305,7 +1304,7 @@ class SwipeSafetyGameBank {
     ),
     SwipeSafetyCard(
       threatType: S.current.dosAttack2,
-      context: 'Network monitor · Service disruption',
+      context: S.current.networkMonitorServiceDisruption,
       message: S.current.aServiceIsReceivingAn,
       isSuspicious: true,
       explanation: S.current.aLargeTrafficBurstMay,
@@ -1313,7 +1312,7 @@ class SwipeSafetyGameBank {
     ),
     SwipeSafetyCard(
       threatType: S.current.passwordGuessingAttack2,
-      context: 'Account security · Sign-in alert',
+      context: S.current.accountSecuritySigninAlert,
       message: S.current.thereWereRepeatedFailedSignin,
       isSuspicious: true,
       explanation: S.current.repeatedFailedAttemptsMayBe,

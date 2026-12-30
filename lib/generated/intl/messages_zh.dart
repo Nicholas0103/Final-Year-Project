@@ -20,29 +20,85 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'zh';
 
-  static String m0(current, total) => "第 ${current} / ${total} 张卡片";
+  static String m0(month, day, count) => "${month}${day}日：${count}";
 
-  static String m1(correct, total) => "你一共答对了 ${correct} / ${total} 题。";
+  static String m1(error) => "无法保存你的答案或 XP：${error}";
 
-  static String m2(level) => "等级 ${level} · 上限 100%";
+  static String m2(unlocked, total) => "已解锁 ${unlocked} / ${total} 枚徽章";
 
-  static String m3(level) => "等级 ${level} / 100";
+  static String m3(current, total) => "第 ${current} / ${total} 张卡片";
 
-  static String m4(level, percentage) =>
+  static String m4(error) => "无法保存你的答案或 XP，请重试。(${error})";
+
+  static String m5(error) => "无法加载今天的挑战：${error}";
+
+  static String m6(error) => "无法保存挑战进度，请重试。(${error})";
+
+  static String m7(error) => "无法保存复习徽章进度，请重试。(${error})";
+
+  static String m8(completed) => "已完成 ${completed} / 2 · 完成两项即可获得 +500 XP";
+
+  static String m9(correct, total) => "你一共答对了 ${correct} / ${total} 题。";
+
+  static String m10(error) => "无法加载每日进度：${error}";
+
+  static String m11(error) => "游戏已完成，但无法保存每日任务进度：${error}";
+
+  static String m12(sender) => "发件人：${sender}";
+
+  static String m13(level) => "等级 ${level} · 上限 100%";
+
+  static String m14(level) => "等级 ${level} / 100";
+
+  static String m15(level, percentage) =>
       "等级 ${level} = ${percentage}%（上限：100%）";
 
-  static String m5(learned, total) => "已学 ${learned} / ${total} 节";
+  static String m16(count) => "做得好！你已完成今天的 ${count} 个场景。";
 
-  static String m6(maxLength) => "信息长度不能超过 ${maxLength} 个字符。";
+  static String m17(hours, minutes) => "剩余 ${hours} 小时 ${minutes} 分钟";
 
-  static String m7(count) => "，${count} 题部分正确";
+  static String m18(learned, total) => "已学 ${learned} / ${total} 节";
 
-  static String m8(current, total) => "${current} / ${total}";
+  static String m19(count) => "实时概览：共 ${count} 条已记录警报及你的技能。";
 
-  static String m9(correct, partial, total) =>
+  static String m20(maxLength) => "信息长度不能超过 ${maxLength} 个字符。";
+
+  static String m21(minutes) => "剩余 ${minutes} 分钟";
+
+  static String m22(count) => "，${count} 题部分正确";
+
+  static String m23(count) => "峰值：${count}";
+
+  static String m24(month, day, year) => "${year}年${month}${day}日";
+
+  static String m25(current, total) => "第 ${current} / ${total} 题";
+
+  static String m26(current, total) => "${current} / ${total}";
+
+  static String m27(share) => "占回答的 ${share}%";
+
+  static String m28(correct, partial, total) =>
       "答对 ${correct}${partial} / ${total} 题";
 
-  static String m10(correct, total) => "答对 ${correct} / ${total} 题";
+  static String m29(correct, total) => "答对 ${correct} / ${total} 题";
+
+  static String m30(correct, total) => "${correct} / ${total} 次滑动";
+
+  static String m31(tier) => "等级 ${tier}";
+
+  static String m32(count) => "共 ${count} 条";
+
+  static String m33(count) => "共 ${count} 个事件";
+
+  static String m34(action) => "试试这样做：${action}";
+
+  static String m35(error) => "无法加载分析：${error}";
+
+  static String m36(error) => "无法加载滑动游戏分析：${error}";
+
+  static String m37(error) => "无法刷新分析：${error}";
+
+  static String m38(points) => "获得 ${points} XP";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -228,9 +284,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "accountLockoutsThatYouDid": MessageLookupByLibrary.simpleMessage(
       "并非由你触发的账号锁定",
     ),
+    "accountSecuritySigninAlert": MessageLookupByLibrary.simpleMessage(
+      "账户安全 · 登录提醒",
+    ),
     "accountSettings": MessageLookupByLibrary.simpleMessage("账号设置"),
     "accuracy": MessageLookupByLibrary.simpleMessage("准确率"),
     "activityCalendar": MessageLookupByLibrary.simpleMessage("活动日历"),
+    "activityOnDate": m0,
     "addOurFreeExtensionTo": MessageLookupByLibrary.simpleMessage(
       "添加我们的免费扩展程序以解锁所有电影，并读取和修改你访问的每个网站上的所有数据。",
     ),
@@ -358,6 +418,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "answerAShortQuestionTo": MessageLookupByLibrary.simpleMessage(
       "回答一道简短问题以了解该威胁。",
     ),
+    "answerSaveFailed": m1,
     "answerYourFirstQuickTest": MessageLookupByLibrary.simpleMessage(
       "完成你的首次快速测试。",
     ),
@@ -370,11 +431,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "apexCyberMaster": MessageLookupByLibrary.simpleMessage("巅峰网络大师"),
     "apexMaster": MessageLookupByLibrary.simpleMessage("巅峰大师"),
     "appLanguage": MessageLookupByLibrary.simpleMessage("应用语言"),
+    "appUnusualNetworkPattern": MessageLookupByLibrary.simpleMessage(
+      "应用记录到可能需要快速检查的异常网络模式。这只是需要调查的线索，并不自动证明发生了攻击，请保持警惕并核实具体情况。",
+    ),
     "apply": MessageLookupByLibrary.simpleMessage("应用"),
     "approveTheResetToFind": MessageLookupByLibrary.simpleMessage(
       "批准重置看看是谁申请的。",
     ),
     "appsWillLogYouOut": MessageLookupByLibrary.simpleMessage("应用每十分钟把你登出一次"),
+    "april": MessageLookupByLibrary.simpleMessage("四月"),
+    "aprilShort": MessageLookupByLibrary.simpleMessage("4月"),
     "askAFamilyMemberIf": MessageLookupByLibrary.simpleMessage(
       "问问家人这条通知看起来是否真实。",
     ),
@@ -439,9 +505,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "attackersUseAutomatedScriptsTo": MessageLookupByLibrary.simpleMessage(
       "攻击者使用自动化脚本快速猜测密码，直到猜中账号密码。",
     ),
+    "august": MessageLookupByLibrary.simpleMessage("八月"),
+    "augustShort": MessageLookupByLibrary.simpleMessage("8月"),
     "automatedChecksCanMissContext": MessageLookupByLibrary.simpleMessage(
       "自动检查可能遗漏上下文、身份冒充或新型话术。",
     ),
+    "availability": MessageLookupByLibrary.simpleMessage("可用性"),
     "avoidClickingShadyLinksThat": MessageLookupByLibrary.simpleMessage(
       "避免点击会记录你家庭 IP 地址的可疑链接",
     ),
@@ -464,6 +533,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "backUpImportantSchoolWork": MessageLookupByLibrary.simpleMessage(
       "将重要学业资料和照片备份到云端或外部存储",
     ),
+    "badgesUnlocked": m2,
     "bahasaMelayu": MessageLookupByLibrary.simpleMessage("Bahasa Melayu"),
     "bankAktivitiLuarBiasaDikesan": MessageLookupByLibrary.simpleMessage(
       "银行：检测到异常活动。请立即前往以下地址验证你的账户：",
@@ -472,6 +542,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "银行卡信息或个人资料",
     ),
     "bankSupport": MessageLookupByLibrary.simpleMessage("银行客服"),
+    "bankSuspensionMessage": MessageLookupByLibrary.simpleMessage(
+      "尊敬的客户：\n\n由于检测到异常登录活动，你的网上银行服务将在今天暂停。请打开附带的 HTML 表格并输入密码，以保持账户有效。\n\n此致，\n账户安全团队",
+    ),
     "bankTidakSepatutnyaMemintaKod": MessageLookupByLibrary.simpleMessage(
       "银行绝不会要求你在信息中发送一次性验证码",
     ),
@@ -498,12 +571,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "blockTheScanningIpOn": MessageLookupByLibrary.simpleMessage(
       "在防火墙上封锁执行扫描的 IP",
     ),
+    "blocked": MessageLookupByLibrary.simpleMessage("已拦截"),
     "blockedByFirewall": MessageLookupByLibrary.simpleMessage("已被防火墙拦截"),
     "blockedTier3ThreatsDo": MessageLookupByLibrary.simpleMessage(
       "已被拦截的第 3 级威胁不会降低你的分数。",
     ),
     "blockingStatusUnavailable": MessageLookupByLibrary.simpleMessage(
       "拦截状态不可用",
+    ),
+    "bothTasksDoneBonusReady": MessageLookupByLibrary.simpleMessage(
+      "两项任务已完成 · 奖励可领取",
+    ),
+    "bothTasksDoneXpEarned": MessageLookupByLibrary.simpleMessage(
+      "两项任务已完成 · 获得 +500 XP",
     ),
     "botsConstantlyScanDefaultRemote": MessageLookupByLibrary.simpleMessage(
       "机器人会不断扫描默认远程端口，因此闲置时关闭或用 MFA 锁定能阻止轻易入侵。",
@@ -514,6 +594,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "breakdown": MessageLookupByLibrary.simpleMessage("明细"),
     "broAreYouStillJoining": MessageLookupByLibrary.simpleMessage(
       "兄弟，今晚 8 点还去踢室内足球吗？路上我可以顺便帮你带杯饮料。",
+    ),
+    "browserUpdateMessage": MessageLookupByLibrary.simpleMessage(
+      "需要紧急浏览器更新！请立即下载 Update_Patch.exe，否则浏览器将停止运行。",
     ),
     "browserWarningsAboutUnsafeOr": MessageLookupByLibrary.simpleMessage(
       "浏览器提示证书不安全或无效",
@@ -548,16 +631,30 @@ class MessageLookup extends MessageLookupByLibrary {
     "callYourFriendOnTheir": MessageLookupByLibrary.simpleMessage(
       "拨打朋友真实的手机号码提醒他们",
     ),
+    "campusItScheduledMaintenance": MessageLookupByLibrary.simpleMessage(
+      "校园 IT · 计划维护",
+    ),
     "campusLibrary": MessageLookupByLibrary.simpleMessage("校园图书馆"),
     "campusWifiMonitor": MessageLookupByLibrary.simpleMessage("校园 Wi-Fi 监控器"),
     "cancel": MessageLookupByLibrary.simpleMessage("取消"),
     "cardPaymentsSentToA": MessageLookupByLibrary.simpleMessage("转入骗子账户的刷卡付款"),
-    "cardProgress": m0,
+    "cardProgress": m3,
     "catchThePressureTacticsIn": MessageLookupByLibrary.simpleMessage(
       "识破可疑短信中的施压话术",
     ),
+    "categoryAttack": MessageLookupByLibrary.simpleMessage("攻击"),
+    "categoryScam": MessageLookupByLibrary.simpleMessage("诈骗"),
+    "categoryScanning": MessageLookupByLibrary.simpleMessage("扫描"),
+    "categoryThreat": MessageLookupByLibrary.simpleMessage("威胁"),
     "causeFrustratingLagAndDelays": MessageLookupByLibrary.simpleMessage(
       "在高峰时段造成严重的卡顿与延迟",
+    ),
+    "challengeAnswerSaveFailed": m4,
+    "challengeLoadFailed": m5,
+    "challengeProgressSaveFailed": m6,
+    "challengeReviewBadgeSaveFailed": m7,
+    "challengeReviewIdentifyFailed": MessageLookupByLibrary.simpleMessage(
+      "无法识别本次复习，请重新开始。",
     ),
     "changeLanguageToBahasaMelayu": MessageLookupByLibrary.simpleMessage(
       "切换为马来文",
@@ -628,6 +725,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "checkRelevantOfficialSourcesBefore": MessageLookupByLibrary.simpleMessage(
       "转发前请先核查相关官方渠道。",
+    ),
+    "checkShopeeOfficialAppOffer": MessageLookupByLibrary.simpleMessage(
+      "请在 Shopee 官方应用中核实该优惠。",
     ),
     "checkStorageWarningsInThe": MessageLookupByLibrary.simpleMessage(
       "在你直接打开的服务中查看存储空间警告，不要通过施压链接进入。",
@@ -705,6 +805,18 @@ class MessageLookup extends MessageLookupByLibrary {
       "立即关闭网页，不要登录或付款",
     ),
     "closeThreatDetails": MessageLookupByLibrary.simpleMessage("关闭威胁详情。"),
+    "cloudFilesDeletedMessage": MessageLookupByLibrary.simpleMessage(
+      "“你的文件将在今天被删除，请立即登录此处以保留它们。”",
+    ),
+    "cloudStorageUnexpectedMessage": MessageLookupByLibrary.simpleMessage(
+      "云存储 · 意外消息",
+    ),
+    "cloudStorageWarningMessage": MessageLookupByLibrary.simpleMessage(
+      "警告：\n\n你的云存储已满 100%。请在 1 小时内使用附带的验证链接登录，否则所有同步照片和文件将被永久删除。\n\n谢谢，\n云存储支持团队",
+    ),
+    "codingWorkshopMessage": MessageLookupByLibrary.simpleMessage(
+      "赞助：面向学生的免费编程工作坊。请在学校学习门户查看日程。",
+    ),
     "collectDetailsThatMakeScam": MessageLookupByLibrary.simpleMessage(
       "收集让诈骗信息显得真实的细节",
     ),
@@ -726,7 +838,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "complete50BlockOrUnblock": MessageLookupByLibrary.simpleMessage(
       "完成 50 次封锁或解除封锁操作。",
     ),
+    "completedTasksFinishBoth": m8,
     "completedToday": MessageLookupByLibrary.simpleMessage("今日已完成"),
+    "confidentiality": MessageLookupByLibrary.simpleMessage("机密性"),
     "confirmWithYourClassmateAnother": MessageLookupByLibrary.simpleMessage(
       "通过其他方式向同学确认。",
     ),
@@ -749,14 +863,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "copySensitiveFilesBeforeLocking": MessageLookupByLibrary.simpleMessage(
       "在加密锁定前复制敏感文件以威胁泄露",
     ),
+    "correct": MessageLookupByLibrary.simpleMessage("正确！"),
     "correctAndIncorrectResponsesAcross": MessageLookupByLibrary.simpleMessage(
       "所有回合中的正确与错误作答分布",
     ),
     "correctAnswer": MessageLookupByLibrary.simpleMessage("回答正确"),
-    "correctAnswersSummary": m1,
+    "correctAnswersSummary": m9,
     "couldNotIdentifyThisReview": MessageLookupByLibrary.simpleMessage(
       "无法识别此次复习记录，请重新开始。",
     ),
+    "couldNotLoadDailyProgress": m10,
     "couldNotLoadYourKnowledge": MessageLookupByLibrary.simpleMessage(
       "无法加载你的知识进度状态。",
     ),
@@ -810,13 +926,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "dailyDecisionSpotCompleted": MessageLookupByLibrary.simpleMessage(
       "太棒了！你已完成今天的决策判断挑战。明天再来挑战三道新题目吧。",
     ),
+    "dailyProgressSaveFailed": m11,
     "dailyTaskProgressCouldNot": MessageLookupByLibrary.simpleMessage(
       "无法保存每日任务进度。",
     ),
     "dailyTasks": MessageLookupByLibrary.simpleMessage("每日任务"),
     "dataComplete": MessageLookupByLibrary.simpleMessage("数据完整"),
     "dataIncomplete": MessageLookupByLibrary.simpleMessage("数据不完整"),
+    "day": MessageLookupByLibrary.simpleMessage("日期"),
+    "december": MessageLookupByLibrary.simpleMessage("十二月"),
+    "decemberShort": MessageLookupByLibrary.simpleMessage("12月"),
     "decisionSpotChallenge": MessageLookupByLibrary.simpleMessage("决策判断挑战"),
+    "decisionSpotCompleteMessage": MessageLookupByLibrary.simpleMessage(
+      "做得好！你已完成今天的决策判断挑战。明天回来挑战三道新题。",
+    ),
     "decisionSpotExpert": MessageLookupByLibrary.simpleMessage("决策判断专家"),
     "decisionSpotGrandmaster": MessageLookupByLibrary.simpleMessage("决策判断宗师"),
     "decisionSpotLegend": MessageLookupByLibrary.simpleMessage("决策判断传奇"),
@@ -842,6 +965,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "destinationPort": MessageLookupByLibrary.simpleMessage("目标端口"),
     "detectHarmfulProgramsHidingOn": MessageLookupByLibrary.simpleMessage(
       "检测隐藏在设备中的有害程序",
+    ),
+    "devicePortScanningCategory": MessageLookupByLibrary.simpleMessage(
+      "设备与端口扫描",
     ),
     "deviceScanning": MessageLookupByLibrary.simpleMessage("设备扫描"),
     "deviceScanning2": MessageLookupByLibrary.simpleMessage("设备扫描"),
@@ -909,6 +1035,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "dosAttack": MessageLookupByLibrary.simpleMessage("DoS 攻击"),
     "dosAttack2": MessageLookupByLibrary.simpleMessage("DoS 攻击"),
+    "dosPasswordAttacksCategory": MessageLookupByLibrary.simpleMessage(
+      "DoS 与密码猜测攻击",
+    ),
     "dosTargetsAvailabilityByStopping": MessageLookupByLibrary.simpleMessage(
       "DoS 通过阻止授权用户访问应用、网站或网络服务来破坏“可用性（Availability）”。",
     ),
@@ -924,6 +1053,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "easyRemoteTaskPayingRm250": MessageLookupByLibrary.simpleMessage(
       "轻松居家任务，日赚 RM250！回复 YES 并存入 RM50 即可解锁 VIP 任务。",
     ),
+    "emailFrom": m12,
     "enableMultifactorAuthenticationOnAll":
         MessageLookupByLibrary.simpleMessage("在所有重要应用中开启多因素身份验证"),
     "enablePublicFolderSharingFor": MessageLookupByLibrary.simpleMessage(
@@ -947,9 +1077,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "即便骗子偷走了你的密码，没有手机确认或验证器代码也依然无法登录。",
     ),
     "experienceLevel": MessageLookupByLibrary.simpleMessage("经验等级"),
-    "experienceLevelCapped": m2,
-    "experienceLevelOf100": m3,
-    "experienceLevelTooltip": m4,
+    "experienceLevelCapped": m13,
+    "experienceLevelOf100": m14,
+    "experienceLevelTooltip": m15,
     "experienceProgressCouldNotBe": MessageLookupByLibrary.simpleMessage(
       "无法保存经验进度。",
     ),
@@ -969,6 +1099,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "fakeSenderDomainsThreatsOf": MessageLookupByLibrary.simpleMessage(
       "伪造发件人域名、威胁立即停用以及 HTML 登录附件都是典型的钓鱼特征，请改在官方银行应用中查看账户。",
     ),
+    "february": MessageLookupByLibrary.simpleMessage("二月"),
+    "februaryShort": MessageLookupByLibrary.simpleMessage("2月"),
     "fileNamesEndWithStrange": MessageLookupByLibrary.simpleMessage(
       "文件名末尾出现陌生的可疑后缀名",
     ),
@@ -1009,11 +1141,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "finishTheDailyDecisionSpot6": MessageLookupByLibrary.simpleMessage(
       "完成每日决策判断挑战 500 次。",
     ),
+    "finishTodaysChallenge": MessageLookupByLibrary.simpleMessage("完成今天的挑战"),
     "firewallAlert": MessageLookupByLibrary.simpleMessage("防火墙警报"),
     "firewallGuardian": MessageLookupByLibrary.simpleMessage("防火墙卫士"),
     "firstLine": MessageLookupByLibrary.simpleMessage("第一道防线"),
     "firstSignals": MessageLookupByLibrary.simpleMessage("初始信号"),
     "fiveEqualPartsOfYour": MessageLookupByLibrary.simpleMessage("段位由五个等分部分组成"),
+    "followProviderStatusUpdatesAndWait": MessageLookupByLibrary.simpleMessage(
+      "请关注服务商的状态更新并等待。",
+    ),
     "followTheCluesBeforeYou": MessageLookupByLibrary.simpleMessage(
       "点击链接前先留意蛛丝马迹",
     ),
@@ -1026,11 +1162,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "forgetPublicWifiNetworksAfter": MessageLookupByLibrary.simpleMessage(
       "离开后忘记该公共 Wi-Fi 网络",
     ),
+    "forward": MessageLookupByLibrary.simpleMessage("转发"),
     "forwardItToAGroup": MessageLookupByLibrary.simpleMessage("转发到群聊看看能不能打开"),
     "forwardTheLinkToA": MessageLookupByLibrary.simpleMessage("把链接转发给朋友测测看"),
     "forwardYourBankingOtpMessages": MessageLookupByLibrary.simpleMessage(
       "将你的银行 OTP 短信直接转发给骗子",
     ),
+    "fridayShort": MessageLookupByLibrary.simpleMessage("周五"),
     "fullAccessToYourAccount": MessageLookupByLibrary.simpleMessage(
       "完全访问你的账号和私密消息",
     ),
@@ -1039,6 +1177,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "gajiLuarBiasaTinggiDan": MessageLookupByLibrary.simpleMessage(
       "薪资高得反常且催促尽快行动",
+    ),
+    "gameCompleteSummary": m16,
+    "gameCreditsMessage": MessageLookupByLibrary.simpleMessage(
+      "游戏玩家你好：\n\n恭喜！你已随机获得 5,000 免费游戏币。请在 2 小时内回复此邮件并提供用户名和密码，以便我们为你充值。\n\n谢谢，\n玩家奖励团队",
+    ),
+    "gamingConsolePrizeMessage": MessageLookupByLibrary.simpleMessage(
+      "恭喜！你被选中获得免费游戏机。请在此使用你的账号登录：[链接]",
     ),
     "gatherPersonalCluesFromPublic": MessageLookupByLibrary.simpleMessage(
       "从公开社交动态中收集个人线索",
@@ -1085,6 +1230,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "homeWifi": MessageLookupByLibrary.simpleMessage("家庭 Wi-Fi"),
     "homeWifiRouter": MessageLookupByLibrary.simpleMessage("家用 Wi-Fi 路由器"),
+    "hoursMinutesLeft": m17,
     "howCanIAvoidIt": MessageLookupByLibrary.simpleMessage("如何避免？"),
     "howCanYouBetterProtect": MessageLookupByLibrary.simpleMessage(
       "如何更好地保护你的账号？",
@@ -1152,6 +1298,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "在撞库攻击中，黑客会将某次泄露的密码拿去测试你的邮箱、银行和社交账号。",
     ),
     "inThisApp": MessageLookupByLibrary.simpleMessage("在本应用中"),
+    "incorrect": MessageLookupByLibrary.simpleMessage("不正确"),
     "incorrectAnswer": MessageLookupByLibrary.simpleMessage("回答错误"),
     "instagramLogin": MessageLookupByLibrary.simpleMessage("Instagram 登录"),
     "instagramSecurity": MessageLookupByLibrary.simpleMessage("Instagram 安全中心"),
@@ -1161,6 +1308,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "installSilentlyInTheBackground": MessageLookupByLibrary.simpleMessage(
       "在你运行文件时在后台静默安装",
     ),
+    "integrity": MessageLookupByLibrary.simpleMessage("完整性"),
     "interruptNormalAccessForRegular": MessageLookupByLibrary.simpleMessage(
       "中断常规用户的正常访问",
     ),
@@ -1256,6 +1404,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "janganBukaPautanAtauKongsi": MessageLookupByLibrary.simpleMessage(
       "请勿打开链接或分享验证码，请通过以下应用查看你的账户：",
     ),
+    "january": MessageLookupByLibrary.simpleMessage("一月"),
+    "januaryShort": MessageLookupByLibrary.simpleMessage("1月"),
     "jawapanLatihanBukanBuktiSahkan": MessageLookupByLibrary.simpleMessage(
       "练习答案不代表绝对结论，请通过其他可信渠道核实。",
     ),
@@ -1265,6 +1415,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "joinAFreeOrPoorly": MessageLookupByLibrary.simpleMessage(
       "连接免费或安全防护较弱的公共 Wi-Fi 热点",
     ),
+    "july": MessageLookupByLibrary.simpleMessage("七月"),
+    "julyShort": MessageLookupByLibrary.simpleMessage("7月"),
+    "june": MessageLookupByLibrary.simpleMessage("六月"),
+    "juneShort": MessageLookupByLibrary.simpleMessage("6月"),
     "justNow": MessageLookupByLibrary.simpleMessage("刚刚"),
     "keepAppsAndDevicesUpdated": MessageLookupByLibrary.simpleMessage(
       "保持应用和设备更新",
@@ -1363,15 +1517,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "保留默认密码以免忘记",
     ),
     "less": MessageLookupByLibrary.simpleMessage("较少"),
-    "lessonCountDetail": m5,
+    "lessonCountDetail": m18,
     "letTheResponsibleAdministratorReview":
         MessageLookupByLibrary.simpleMessage("由负责的管理员使用获批工具核查陌生的网络活动。"),
+    "libraryReminderMessage": MessageLookupByLibrary.simpleMessage(
+      "你好：\n\n温馨提醒，你借阅的书要在下周三到期。到期前可到主图书馆柜台续借。\n\n此致，\n校园图书馆服务台",
+    ),
     "lihatKeputusan": MessageLookupByLibrary.simpleMessage("查看结果"),
     "likelySafe": MessageLookupByLibrary.simpleMessage("大概率安全"),
     "linksThatDoNotMatch": MessageLookupByLibrary.simpleMessage("与真实公司官网不符的链接"),
     "listEveryActiveServiceFound": MessageLookupByLibrary.simpleMessage(
       "列出设备上发现的每个活跃服务",
     ),
+    "liveAnalyticsOverview": m19,
     "localRuleAnalysis": MessageLookupByLibrary.simpleMessage("本地规则分析"),
     "localRulesFallbackTooltip": MessageLookupByLibrary.simpleMessage(
       "Gemini 不可用或请求超时；本次结果由内置本地规则生成。",
@@ -1421,11 +1579,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "manyConnectionAttemptsTargetPorts": MessageLookupByLibrary.simpleMessage(
       "大量连接尝试针对的是团队未使用的端口。",
     ),
+    "march": MessageLookupByLibrary.simpleMessage("三月"),
+    "marchShort": MessageLookupByLibrary.simpleMessage("3月"),
     "markAsLearned": MessageLookupByLibrary.simpleMessage("标记为已学习"),
     "matchYourSoftwareAgainstPublic": MessageLookupByLibrary.simpleMessage(
       "将你的软件版本与公开的已知漏洞清单比对",
     ),
     "maxRank": MessageLookupByLibrary.simpleMessage("最高段位"),
+    "may": MessageLookupByLibrary.simpleMessage("五月"),
+    "mayShort": MessageLookupByLibrary.simpleMessage("5月"),
     "maybankAlert": MessageLookupByLibrary.simpleMessage("Maybank 提醒"),
     "mesejBiasaDalamSaluranYang": MessageLookupByLibrary.simpleMessage(
       "已知渠道中的常规信息",
@@ -1436,7 +1598,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "messageCannotBeEmpty": MessageLookupByLibrary.simpleMessage("信息不能为空。"),
     "messageContent": MessageLookupByLibrary.simpleMessage("信息内容"),
     "messageContent2": MessageLookupByLibrary.simpleMessage("信息内容"),
-    "messageExceedsMaximumLength": m6,
+    "messageExceedsMaximumLength": m20,
     "messageLinkOrTextTo": MessageLookupByLibrary.simpleMessage("待评估的信息、链接或文本"),
     "messageYouWithAnUrgent": MessageLookupByLibrary.simpleMessage(
       "以丢钱包或突发急事等紧急借口给你发消息",
@@ -1445,7 +1607,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "由随机个人手机号发来的信息",
     ),
     "microsoftAccount": MessageLookupByLibrary.simpleMessage("Microsoft 账号"),
+    "minutesLeft": m21,
     "monFri": MessageLookupByLibrary.simpleMessage("周一 - 周五"),
+    "mondayShort": MessageLookupByLibrary.simpleMessage("周一"),
+    "month": MessageLookupByLibrary.simpleMessage("月份"),
     "more": MessageLookupByLibrary.simpleMessage("较多"),
     "mostRecentThreat": MessageLookupByLibrary.simpleMessage("最新威胁"),
     "multifactorAuthenticationAddsASecond":
@@ -1455,11 +1620,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "multipleUsersReportTheSame": MessageLookupByLibrary.simpleMessage(
       "多名用户同时反馈同一服务崩溃",
     ),
+    "mumPickupMessage": MessageLookupByLibrary.simpleMessage(
+      "训练结束后我会在常用门口接你。如果计划有变，请给我打电话。",
+    ),
     "mustBeGreaterThanZero": MessageLookupByLibrary.simpleMessage("必须大于零。"),
     "mustNotBeEmpty": MessageLookupByLibrary.simpleMessage("不能为空。"),
     "mustProvideOneCategoryFor": MessageLookupByLibrary.simpleMessage(
       "每个场景都必须指定一个类别。",
     ),
+    "navAnalytics": MessageLookupByLibrary.simpleMessage("分析"),
+    "navBadge": MessageLookupByLibrary.simpleMessage("徽章"),
+    "navHome": MessageLookupByLibrary.simpleMessage("首页"),
+    "navLearn": MessageLookupByLibrary.simpleMessage("学习"),
     "navigateToPlay": MessageLookupByLibrary.simpleMessage("前往游玩"),
     "netaware": MessageLookupByLibrary.simpleMessage("NetAware"),
     "netawareSystem": MessageLookupByLibrary.simpleMessage("NET-AWARE 系统"),
@@ -1469,12 +1641,18 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "networkJourney": MessageLookupByLibrary.simpleMessage("网络轨迹"),
     "networkMonitor": MessageLookupByLibrary.simpleMessage("网络监控器"),
+    "networkMonitorServiceDisruption": MessageLookupByLibrary.simpleMessage(
+      "网络监控 · 服务中断",
+    ),
     "networkProtector": MessageLookupByLibrary.simpleMessage("网络防护者"),
     "neverEnterOnetimeSigninCodes": MessageLookupByLibrary.simpleMessage(
       "绝不在链接跳转的页面中输入一次性登录验证码",
     ),
     "neverInstallApkFilesSent": MessageLookupByLibrary.simpleMessage(
       "绝不安装通过 WhatsApp 或 Telegram 发来的 APK 文件",
+    ),
+    "neverInstallAppsAtStrangersRequest": MessageLookupByLibrary.simpleMessage(
+      "切勿因陌生人的请求安装应用，请咨询可信的成年人或设备管理员。",
     ),
     "neverOpenUnexpectedZipOr": MessageLookupByLibrary.simpleMessage(
       "绝不打开意外收到的压缩包或可执行附件",
@@ -1535,6 +1713,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "没有可用的威胁类型。",
     ),
     "noThreatsInTheLast": MessageLookupByLibrary.simpleMessage("过去 10 分钟内无威胁"),
+    "normalSaleExplanation": MessageLookupByLibrary.simpleMessage(
+      "这是来自知名商店的正常促销通知。如有疑问，请自行打开商店官方网站。",
+    ),
     "notBlocked": MessageLookupByLibrary.simpleMessage("未拦截"),
     "notBlocked2": MessageLookupByLibrary.simpleMessage("未拦截"),
     "notLearned": MessageLookupByLibrary.simpleMessage("未学习"),
@@ -1547,6 +1728,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "noteBirthdatesPetNamesAnd": MessageLookupByLibrary.simpleMessage(
       "记下生日、宠物名称以及学校或工作徽章",
     ),
+    "notebookSaleMessage": MessageLookupByLibrary.simpleMessage(
+      "赞助：在官方学校用品商店购买笔记本可享 8 折优惠，周日截止。",
+    ),
     "noticeTheLookalikeDomainName": MessageLookupByLibrary.simpleMessage(
       "注意仿冒域名和虚假罚款威胁，请务必直接在官方应用或网站内查看订阅账单。",
     ),
@@ -1555,6 +1739,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "notifications": MessageLookupByLibrary.simpleMessage("通知"),
     "notificationsDisabled": MessageLookupByLibrary.simpleMessage("已关闭通知"),
     "notificationsEnabled": MessageLookupByLibrary.simpleMessage("已开启通知"),
+    "november": MessageLookupByLibrary.simpleMessage("十一月"),
+    "novemberShort": MessageLookupByLibrary.simpleMessage("11月"),
+    "october": MessageLookupByLibrary.simpleMessage("十月"),
+    "octoberShort": MessageLookupByLibrary.simpleMessage("10月"),
     "onceYouEnterYourCard": MessageLookupByLibrary.simpleMessage(
       "一旦你为这笔小额费用输入银行卡信息，骗子就会利用这些信息刷走大得多的金额。",
     ),
@@ -1611,6 +1799,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "openYourOfficialEwalletApp": MessageLookupByLibrary.simpleMessage(
       "打开官方电子钱包应用查看提醒。",
     ),
+    "other": MessageLookupByLibrary.simpleMessage("其他"),
+    "others": MessageLookupByLibrary.simpleMessage("其他"),
     "overloadTheTargetBandwidthOr": MessageLookupByLibrary.simpleMessage(
       "使目标带宽或连接队列过载",
     ),
@@ -1619,7 +1809,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "oversharingOnline": MessageLookupByLibrary.simpleMessage("过度分享个人信息"),
     "pancinganData": MessageLookupByLibrary.simpleMessage("网络钓鱼"),
-    "partialAnswerCount": m7,
+    "parcelDeliveryFeeMessage": MessageLookupByLibrary.simpleMessage(
+      "包裹投递因 RM1.50 地址费用失败。请于下午 6 点前在此付款，否则包裹将退回：[链接]",
+    ),
+    "partialAnswerCount": m22,
     "partlyCorrect": MessageLookupByLibrary.simpleMessage("部分正确"),
     "parttimeJobsMy": MessageLookupByLibrary.simpleMessage("马来西亚兼职招聘"),
     "passwordAttack": MessageLookupByLibrary.simpleMessage("密码攻击"),
@@ -1631,6 +1824,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "passwordResetEmailsYouNever": MessageLookupByLibrary.simpleMessage(
       "收到从未主动申请的密码重置邮件",
+    ),
+    "passwordResetToolMessage": MessageLookupByLibrary.simpleMessage(
+      "紧急通知：\n\n所有学生必须在午夜前下载并运行附带的 Password_Reset_Tool.exe 文件，以保留校园 Wi-Fi 访问权限。\n\nIT 部门，\n校园帮助台",
     ),
     "passwordguessingActivity": MessageLookupByLibrary.simpleMessage("密码猜测活动"),
     "passwordsOrSmsVerificationCodes": MessageLookupByLibrary.simpleMessage(
@@ -1662,6 +1858,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "paymentInCryptocurrencyOrGift": MessageLookupByLibrary.simpleMessage(
       "要求支付加密货币或礼品卡以解锁文件",
     ),
+    "peakCount": m23,
+    "peakOnDate": m24,
     "penipuanAtauMencurigakan": MessageLookupByLibrary.simpleMessage("诈骗或可疑"),
     "permanentBansDeleteYourSaved": MessageLookupByLibrary.simpleMessage(
       "永久封锁会删除保存的浏览器书签",
@@ -1677,6 +1875,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "phishingAttacksSentThroughSms": MessageLookupByLibrary.simpleMessage(
       "通过 SMS 短信发送的网络钓鱼攻击",
+    ),
+    "phishingLinksTextScamsCategory": MessageLookupByLibrary.simpleMessage(
+      "钓鱼链接与短信诈骗",
     ),
     "phishingScam": MessageLookupByLibrary.simpleMessage("网络钓鱼诈骗"),
     "phishingScamLink": MessageLookupByLibrary.simpleMessage("钓鱼诈骗链接"),
@@ -1724,6 +1925,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "练习识别钓鱼、深度伪造与虚假宣传",
     ),
     "precisionDefender": MessageLookupByLibrary.simpleMessage("精准防御者"),
+    "presentationSlidesMessage": MessageLookupByLibrary.simpleMessage(
+      "嘿：\n\n我已完成明天演示文稿中我负责的部分。稍后查看时请告诉我字体大小是否合适。\n\n你的朋友，\nThomas",
+    ),
     "pressAllowOnTheBrowser": MessageLookupByLibrary.simpleMessage(
       "请点击上方浏览器通知框中的“允许”，证明你不是机器人并解锁视频。",
     ),
@@ -1755,12 +1959,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "pushYouToTapA": MessageLookupByLibrary.simpleMessage("催促你点击链接或发送验证码"),
     "qrCodeScam": MessageLookupByLibrary.simpleMessage("二维码诈骗"),
+    "questionProgress": m25,
     "quickLearner": MessageLookupByLibrary.simpleMessage("快速学习者"),
     "quickMoneyTransfersSentOut": MessageLookupByLibrary.simpleMessage(
       "出于信任而迅速转出的资金",
     ),
     "quickPractice": MessageLookupByLibrary.simpleMessage("快速练习"),
-    "quickSpotProgress": m8,
+    "quickSpotProgress": m26,
     "quickTest": MessageLookupByLibrary.simpleMessage("快速测试"),
     "quietlyEncryptFilesAcrossYour": MessageLookupByLibrary.simpleMessage(
       "在后台静默加密你设备和连接存储盘中的文件",
@@ -1768,6 +1973,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "quizWhiz": MessageLookupByLibrary.simpleMessage("问答达人"),
     "rank": MessageLookupByLibrary.simpleMessage("段位"),
     "rankPath": MessageLookupByLibrary.simpleMessage("段位进阶路线"),
+    "rankStatusCompleted": MessageLookupByLibrary.simpleMessage("已完成"),
+    "rankStatusCurrent": MessageLookupByLibrary.simpleMessage("当前"),
+    "rankStatusLocked": MessageLookupByLibrary.simpleMessage("已锁定"),
     "ransomwareIsASevereType": MessageLookupByLibrary.simpleMessage(
       "勒索软件是一种严重的恶意软件，会加密打乱你的个人照片、作业和文件，并索要钱财以解锁。",
     ),
@@ -1877,6 +2085,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "repeatedFailedSigninAlertsIn": MessageLookupByLibrary.simpleMessage(
       "邮箱中收到多次登录失败警报",
     ),
+    "repeatedRefreshingAddsTraffic": MessageLookupByLibrary.simpleMessage(
+      "反复刷新会增加流量，请等待服务负责人发布更新。",
+    ),
     "replayTheDecisionSpotQuestions": MessageLookupByLibrary.simpleMessage(
       "重玩决策判断题目 1 次。",
     ),
@@ -1895,6 +2106,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "replayTheDecisionSpotQuestions6": MessageLookupByLibrary.simpleMessage(
       "重玩决策判断题目 200 次。",
     ),
+    "replayTodaysSet": MessageLookupByLibrary.simpleMessage("重玩今日题组"),
+    "reply": MessageLookupByLibrary.simpleMessage("回复"),
     "replyOnInstagramAskingIf": MessageLookupByLibrary.simpleMessage(
       "在 Instagram 上回复问对方是不是本人",
     ),
@@ -1953,6 +2166,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "检查谁可以看到你的好友列表和被标记的照片",
     ),
     "riskLevel": MessageLookupByLibrary.simpleMessage("风险等级"),
+    "rm500GiftCardPrize": MessageLookupByLibrary.simpleMessage(
+      "你赢得了 RM500 礼品卡！请在 10 分钟内领取奖品：[链接]",
+    ),
     "rm80RegistrationFeeByEwallet": MessageLookupByLibrary.simpleMessage(
       "RM80 注册费即可保留名额。",
     ),
@@ -2009,6 +2225,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "已保存的威胁库进度无效。",
     ),
     "savedToLibrary": MessageLookupByLibrary.simpleMessage("已存入知识库！"),
+    "savingAnswer": MessageLookupByLibrary.simpleMessage("正在保存…"),
     "savingProgress": MessageLookupByLibrary.simpleMessage("正在保存进度..."),
     "savingXp": MessageLookupByLibrary.simpleMessage("正在保存经验值…"),
     "savingYourPasswordsInsideA": MessageLookupByLibrary.simpleMessage(
@@ -2041,7 +2258,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "schoolIt": MessageLookupByLibrary.simpleMessage("学校 IT"),
     "schoolItNotice": MessageLookupByLibrary.simpleMessage("学校 IT 通知"),
+    "schoolPortalExpectedNotice": MessageLookupByLibrary.simpleMessage(
+      "学校门户 · 预期通知",
+    ),
     "schoolRoboticsClub": MessageLookupByLibrary.simpleMessage("学校机器人俱乐部"),
+    "scienceExhibitionMessage": MessageLookupByLibrary.simpleMessage(
+      "大家好：\n\n科学展览将于本周五上午 9:00 在主礼堂开始。请在上午 8:30 前携带打印海报到展位布置。\n\n届时见，\n李老师",
+    ),
     "scoreCalculation": MessageLookupByLibrary.simpleMessage("分数计算"),
     "searchForThePrizeOffer": MessageLookupByLibrary.simpleMessage(
       "回复前先搜索该中奖优惠信息。",
@@ -2102,6 +2325,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "sendingAFakeParcelDelivery": MessageLookupByLibrary.simpleMessage(
       "通过短信发送虚假快递链接",
     ),
+    "september": MessageLookupByLibrary.simpleMessage("九月"),
+    "septemberShort": MessageLookupByLibrary.simpleMessage("9月"),
     "serviceFingerprinting": MessageLookupByLibrary.simpleMessage("服务指纹识别"),
     "serviceFingerprintingGoesOneStep": MessageLookupByLibrary.simpleMessage(
       "服务指纹识别比端口扫描更进一步，会检测设备上运行的应用确切名称和版本号。",
@@ -2118,6 +2343,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "shareOfAlertsAcrossSix": MessageLookupByLibrary.simpleMessage(
       "六类威胁及其他警报的占比分布",
     ),
+    "shareOfAnswers": m27,
     "shareTheCodeToKeep": MessageLookupByLibrary.simpleMessage("分享验证码以保持账号开启。"),
     "shareTheLoginPortIn": MessageLookupByLibrary.simpleMessage("在公开群聊中分享登录端口"),
     "sharpEye": MessageLookupByLibrary.simpleMessage("敏锐眼力"),
@@ -2205,8 +2431,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "startWithYourMainEmail": MessageLookupByLibrary.simpleMessage(
       "优先处理主力邮箱和银行账户",
     ),
-    "statsDetailWithPartial": m9,
-    "statsDetailWithoutPartial": m10,
+    "statsDetailWithPartial": m28,
+    "statsDetailWithoutPartial": m29,
     "status": MessageLookupByLibrary.simpleMessage("状态"),
     "status2": MessageLookupByLibrary.simpleMessage("状态"),
     "stayAlert": MessageLookupByLibrary.simpleMessage("保持警惕"),
@@ -2241,7 +2467,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "strangePopupAdsOrBrowser": MessageLookupByLibrary.simpleMessage(
       "奇怪的弹窗广告或浏览器主页被篡改",
     ),
+    "streamingPaymentMessage": MessageLookupByLibrary.simpleMessage(
+      "你好：\n\n你的每月流媒体付款失败，套餐已暂停。请在此更新信用卡信息，以避免滞纳费：[链接]\n\n支持团队，\nStreamFlix 账务部",
+    ),
     "strongProtection": MessageLookupByLibrary.simpleMessage("防护稳固"),
+    "studentGrantMessage": MessageLookupByLibrary.simpleMessage(
+      "学生你好：\n\n你符合 RM1,500 青年教育助学金资格！要领取资金，请今天回复并附上身份证清晰照片和银行卡号。\n\n此致，\n学生助学金委员会",
+    ),
     "suaraYangDikenaliBolehDitiru": MessageLookupByLibrary.simpleMessage(
       "熟悉的声音可以被克隆，仅凭声音不能证明身份",
     ),
@@ -2252,6 +2484,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "suddenExtremeLagOrTotal": MessageLookupByLibrary.simpleMessage(
       "突然出现极度卡顿或服务完全中断",
     ),
+    "sundayShort": MessageLookupByLibrary.simpleMessage("周日"),
     "suspicious": MessageLookupByLibrary.simpleMessage("可疑"),
     "suspicious2": MessageLookupByLibrary.simpleMessage("可疑"),
     "suspiciousActivityThatDeservesCareful":
@@ -2283,6 +2516,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "swipeCardGame": MessageLookupByLibrary.simpleMessage("滑动卡片游戏"),
     "swipeCardGame2": MessageLookupByLibrary.simpleMessage("滑动卡片游戏"),
     "swipeChampion": MessageLookupByLibrary.simpleMessage("滑动冠军"),
+    "swipeCount": m30,
     "swipeLeftForSafeOr": MessageLookupByLibrary.simpleMessage(
       "向左滑动表示安全，向右滑动表示可疑",
     ),
@@ -2295,6 +2529,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "switchYourSocialMediaAccounts": MessageLookupByLibrary.simpleMessage(
       "将社交媒体账号设为私密",
+    ),
+    "tabletPrizeMessage": MessageLookupByLibrary.simpleMessage(
+      "你是今天的幸运访客。请输入家庭地址领取新平板电脑。",
     ),
     "takeAPhotoOfThe": MessageLookupByLibrary.simpleMessage(
       "拍下勒索界面照片，并向可信长辈或 IT 支持报告",
@@ -2470,6 +2707,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "thisRoutineReminderGivesClear": MessageLookupByLibrary.simpleMessage(
       "这条常规提醒提供了清晰信息，且不会要求你点击链接、付款或分享隐私信息。",
     ),
+    "thisScenarioIsSafe": MessageLookupByLibrary.simpleMessage("此场景是安全的。"),
+    "thisScenarioIsSuspicious": MessageLookupByLibrary.simpleMessage(
+      "此场景是可疑的。",
+    ),
     "thisThreatWasDetectedAnd": MessageLookupByLibrary.simpleMessage(
       "该威胁已被检测并记录。",
     ),
@@ -2510,6 +2751,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tierAssignmentIsAProject": MessageLookupByLibrary.simpleMessage(
       "级别划分仅为项目学习指引，请以实际警报显示的级别为准。",
     ),
+    "tierLabel": m31,
     "toBlockYourKeyboardFrom": MessageLookupByLibrary.simpleMessage(
       "为了阻止你的键盘输入",
     ),
@@ -2541,6 +2783,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "toStealAllYourPhotos": MessageLookupByLibrary.simpleMessage("立刻偷走你所有的照片"),
     "toYou": MessageLookupByLibrary.simpleMessage("收件人：你"),
     "top": MessageLookupByLibrary.simpleMessage("前排"),
+    "totalAlerts": m32,
+    "totalEvents": m33,
     "totalHitCount": MessageLookupByLibrary.simpleMessage("总命中次数"),
     "totalScore": MessageLookupByLibrary.simpleMessage("总分："),
     "trafficFromThisSourceIp": MessageLookupByLibrary.simpleMessage(
@@ -2560,6 +2804,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "trustworthyItems": MessageLookupByLibrary.simpleMessage("可信项目"),
     "tryAgain": MessageLookupByLibrary.simpleMessage("再试一次"),
     "tryAgainLaterWhenThe": MessageLookupByLibrary.simpleMessage("等服务恢复后再试。"),
+    "tryThis": m34,
     "tryToBlockOrDisrupt": MessageLookupByLibrary.simpleMessage(
       "尝试阻断或干扰学校网络扫描。",
     ),
@@ -2624,19 +2869,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "typeMessage": MessageLookupByLibrary.simpleMessage("输入信息..."),
     "unableToAnalyzeText": MessageLookupByLibrary.simpleMessage("无法分析此文本，请重试。"),
     "unableToLoadAlertCount": MessageLookupByLibrary.simpleMessage("无法加载警报数量"),
+    "unableToLoadAnalytics": m35,
     "unableToLoadBadgeProgress": MessageLookupByLibrary.simpleMessage(
       "无法加载徽章进度",
     ),
+    "unableToLoadSwipeAnalytics": m36,
     "unableToLoadSwipeSafety": MessageLookupByLibrary.simpleMessage(
       "无法加载滑动安全进度",
     ),
     "unableToReadTextFromClipboard": MessageLookupByLibrary.simpleMessage(
       "无法读取剪贴板中的文本。",
     ),
+    "unableToRefreshAnalytics": m37,
     "unblockAnIpAddressFor": MessageLookupByLibrary.simpleMessage(
       "首次解除封锁 IP 地址。",
     ),
     "unblockSourceIp": MessageLookupByLibrary.simpleMessage("解除封锁源 IP"),
+    "unblocked": MessageLookupByLibrary.simpleMessage("未拦截"),
     "understandSnortAlerts": MessageLookupByLibrary.simpleMessage(
       "看懂 Snort 警报",
     ),
@@ -2678,6 +2927,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "unknownAppsOrBackgroundProcesses": MessageLookupByLibrary.simpleMessage(
       "从未安装过的未知应用或后台进程",
+    ),
+    "unknownDeviceNetworkActivity": MessageLookupByLibrary.simpleMessage(
+      "未知设备 · 网络活动",
     ),
     "unknownNumber": MessageLookupByLibrary.simpleMessage("未知号码"),
     "unknownNumber2": MessageLookupByLibrary.simpleMessage("未知号码"),
@@ -2762,8 +3014,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "useAnApprovedAlternativeAnd": MessageLookupByLibrary.simpleMessage(
       "使用获批的替代渠道并查看更新。",
     ),
+    "useBankOfficialAppOrCardNumber": MessageLookupByLibrary.simpleMessage(
+      "请使用银行官方应用或卡背号码核实异常付款提醒。",
+    ),
     "useBotsToTestThose": MessageLookupByLibrary.simpleMessage(
       "使用机器人在各处批量测试相同的邮箱与密码组合",
+    ),
+    "useDhlOfficialAppTracking": MessageLookupByLibrary.simpleMessage(
+      "请使用 DHL 官方应用中的追踪信息。",
     ),
     "useLongPassphrasesInsteadOf": MessageLookupByLibrary.simpleMessage(
       "使用较长的密码短语，而非简短常见词",
@@ -2841,6 +3099,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "waitForProviderUpdatesInstead": MessageLookupByLibrary.simpleMessage(
       "等待提供商通报进展，避免疯狂刷新",
     ),
+    "waitForSchoolUpdateBeforeRetry": MessageLookupByLibrary.simpleMessage(
+      "请等待学校更新后再试。",
+    ),
     "waitUntilTomorrowToCheck": MessageLookupByLibrary.simpleMessage(
       "等到明天再查余额",
     ),
@@ -2855,6 +3116,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "websitesLoadingOverHttpInstead": MessageLookupByLibrary.simpleMessage(
       "网站通过 HTTP 而非 HTTPS 加载",
     ),
+    "wednesdayShort": MessageLookupByLibrary.simpleMessage("周三"),
     "weekdayVsWeekend": MessageLookupByLibrary.simpleMessage("工作日与周末对比"),
     "weekdays": MessageLookupByLibrary.simpleMessage("工作日"),
     "weekends": MessageLookupByLibrary.simpleMessage("周末"),
@@ -3004,9 +3266,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "wipeTheInfectedDeviceAnd": MessageLookupByLibrary.simpleMessage(
       "彻底清除受感染设备，并从干净的离线备份恢复文件",
     ),
+    "workshopConfirmationMessage": MessageLookupByLibrary.simpleMessage(
+      "你好：\n\n感谢你报名周六的青年科技工作坊。请于上午 10:00 到达时在登记处出示学生证。\n\n此致，\nYouth TechFest 组织者",
+    ),
     "writingYourPasswordInsideYour": MessageLookupByLibrary.simpleMessage(
       "把密码写在社交主页简介里",
     ),
+    "xpEarned": m38,
+    "year": MessageLookupByLibrary.simpleMessage("年份"),
     "yesBrowsersBlockAllScams": MessageLookupByLibrary.simpleMessage(
       "是的，浏览器会拦截 HTTPS 网站上的所有诈骗",
     ),

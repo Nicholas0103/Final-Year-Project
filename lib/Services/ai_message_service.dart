@@ -1,4 +1,4 @@
-import 'package:fyp_testing/generated/l10n.dart';
+import 'package:net_aware/generated/l10n.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -31,13 +31,17 @@ class ScamRiskCheckerService {
 
   final Duration _timeout;
   late final GenerativeModel _model = FirebaseAI.googleAI().generativeModel(
-    model: 'gemini-2.5-flash-lite',
+    model: 'gemini-3.5-flash-lite',
   );
 
   Future<ScamRiskAnalysisResult> analyzeMessage(String message) async {
     final text = message.trim();
     if (text.isEmpty) {
-      throw ArgumentError.value(message, 'message', S.current.messageCannotBeEmpty);
+      throw ArgumentError.value(
+        message,
+        'message',
+        S.current.messageCannotBeEmpty,
+      );
     }
     if (text.length > maxMessageLength) {
       throw ArgumentError.value(
@@ -100,13 +104,11 @@ $message
       'Low' || 'low' => 'Low',
       'Medium' || 'medium' => 'Medium',
       'High' || 'high' => 'High',
-      _ => throw FormatException(
-        S.current.aiResponseHadAnInvalid,
-      ),
+      _ => throw FormatException(S.current.aiResponseHadAnInvalid),
     };
     final signals = _cleanStringList(decoded['suspiciousSignals']);
     final actions = _cleanStringList(decoded['recommendedActions']);
-    if (signals.length < 2 || actions.isEmpty) {
+    if (signals.isEmpty || actions.isEmpty) {
       throw FormatException(S.current.aiResponseOmittedRequiredGuidance);
     }
 
@@ -158,17 +160,13 @@ $message
     final hasShortenedUrl = shortenedUrlPattern.hasMatch(message);
 
     if (hasTransfer) {
-      signals.add(
-        S.current.theMessageMentionsSendingMoney,
-      );
+      signals.add(S.current.theMessageMentionsSendingMoney);
     }
     if (hasCodeRequest) {
       signals.add(S.current.itRefersToAnOtp);
     }
     if (hasLure) {
-      signals.add(
-        S.current.itContainsAPrizeLottery,
-      );
+      signals.add(S.current.itContainsAPrizeLottery);
     }
     if (hasShortenedUrl) {
       signals.add(S.current.itIncludesAShortenedLink);
@@ -182,13 +180,9 @@ $message
 
     if (signals.isEmpty) {
       signals.add(S.current.noCommonScamKeywordsOr);
-      signals.add(
-        S.current.automatedChecksCanMissContext,
-      );
+      signals.add(S.current.automatedChecksCanMissContext);
     } else if (signals.length == 1) {
-      signals.add(
-        S.current.aKeywordMatchAloneDoes,
-      );
+      signals.add(S.current.aKeywordMatchAloneDoes);
     }
 
     final actions = <String>[
@@ -196,9 +190,7 @@ $message
       'Do not share OTP/TAC codes, passwords, or banking details in response to a message.',
     ];
     if (hasShortenedUrl) {
-      actions.add(
-        S.current.avoidTheShortenedLinkVisit,
-      );
+      actions.add(S.current.avoidTheShortenedLinkVisit);
     }
 
     return ScamRiskAnalysisResult(

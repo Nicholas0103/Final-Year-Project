@@ -1,4 +1,4 @@
-import 'package:fyp_testing/generated/l10n.dart';
+import 'package:net_aware/generated/l10n.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import '../System/app_colors.dart';
@@ -15,7 +15,7 @@ class BadgePage extends StatelessWidget {
   static final DatabaseReference _swipeProgressRef = FirebaseDatabase.instance
       .ref('app_stats/swipe_game');
 
-    static List<_BadgeDefinition> get _badges => [
+  static List<_BadgeDefinition> get _badges => [
     // BLOCK / UNBLOCK
     _BadgeDefinition(
       title: S.current.firstLine,
@@ -438,6 +438,7 @@ class BadgePage extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         S.current.earnBadgesAsYouGrow,
+                        textAlign: TextAlign.justify,
                         style: TextStyle(
                           color: Colors.white60,
                           fontSize: 13,
@@ -585,7 +586,7 @@ class _ProgressCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '$unlocked of $total badges unlocked',
+                  S.of(context).badgesUnlocked(unlocked, total),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 15,

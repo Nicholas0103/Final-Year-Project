@@ -1,8 +1,8 @@
-import 'package:fyp_testing/generated/l10n.dart';
+import 'package:net_aware/generated/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../System/app_colors.dart';
-import 'scam_risk_checker_service.dart';
+import '../Services/ai_message_service.dart';
 import '../System/app_tooltip.dart';
 import 'package:flutter/services.dart';
 
@@ -253,7 +253,8 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(S.of(context).messageContent2,
+                Text(
+                  S.of(context).messageContent2,
                   style: TextStyle(
                     color: Colors.white60,
                     fontSize: 11,
@@ -315,8 +316,7 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
                   height: 1.5,
                 ),
                 decoration: InputDecoration(
-                  hintText:
-                      S.of(context).pasteSuspiciousTextHere,
+                  hintText: S.of(context).pasteSuspiciousTextHere,
                   hintStyle: TextStyle(
                     color: Colors.white.withValues(alpha: 0.38),
                     fontSize: 13.5,
@@ -878,16 +878,16 @@ class _ScamRiskCheckerScreenState extends State<ScamRiskCheckerScreen> {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.info_outline_rounded, color: Colors.white54, size: 18),
           SizedBox(width: 9),
           Expanded(
             child: Text(
-              'For risk signal analysis and scam-awareness reference only. Does not guarantee safety, scan files for viruses, or verify URL safety.',
+              S.of(context).forRiskSignalAnalysisAnd,
               textAlign: TextAlign.justify,
-              style: TextStyle(
+              style: const TextStyle(
                 color: Colors.white60,
                 fontSize: 11,
                 height: 1.45,

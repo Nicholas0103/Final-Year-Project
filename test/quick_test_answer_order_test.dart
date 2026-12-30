@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fyp_testing/System/threat_questions.dart';
+import 'package:net_aware/System/threat_questions.dart';
 
 void main() {
   test('Quick Test shuffles options and preserves the correct answer', () {

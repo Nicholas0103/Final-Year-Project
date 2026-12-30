@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fyp_testing/System/threat_log_filter.dart';
+import 'package:net_aware/System/threat_log_filter.dart';
 
 void main() {
   group('classifyThreatLogType', () {

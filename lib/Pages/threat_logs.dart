@@ -1,4 +1,4 @@
-import 'package:fyp_testing/generated/l10n.dart';
+import 'package:net_aware/generated/l10n.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import '../System/app_colors.dart';
@@ -35,7 +35,7 @@ class _ThreatLogFilter {
 }
 
 class ThreatLogsPage extends StatefulWidget {
-  ThreatLogsPage({super.key});
+  const ThreatLogsPage({super.key});
 
   @override
   State<ThreatLogsPage> createState() => _ThreatLogsPageState();
@@ -103,8 +103,8 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     _selectionRevision.value++;
   }
 
-  String _periodLabel() =>
-      '${_monthName(_selectedDate.month)} ${_selectedDate.year}';
+  String _periodLabel(BuildContext context) =>
+      '${_monthName(context, _selectedDate.month)} ${_selectedDate.year}';
 
   //DateTime _monthAtIndex(int index) =>
   //    DateTime(1970 + index ~/ 12, index % 12 + 1);
@@ -113,20 +113,21 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
 
   //int _daysInMonth(DateTime date) => DateTime(date.year, date.month + 1, 0).day;
 
-  static String _monthName(int month) => const [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ][month - 1];
+  String _monthName(BuildContext context, int month) => switch (month) {
+    1 => S.of(context).january,
+    2 => S.of(context).february,
+    3 => S.of(context).march,
+    4 => S.of(context).april,
+    5 => S.of(context).may,
+    6 => S.of(context).june,
+    7 => S.of(context).july,
+    8 => S.of(context).august,
+    9 => S.of(context).september,
+    10 => S.of(context).october,
+    11 => S.of(context).november,
+    12 => S.of(context).december,
+    _ => '',
+  };
 
   Widget _buildControls(
     BuildContext context,
@@ -162,7 +163,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                   ),
                   Expanded(
                     child: Text(
-                      _periodLabel(),
+                      _periodLabel(context),
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -226,13 +227,15 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     required bool enabled,
     required VoidCallback onPressed,
   }) {
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: enabled ? onPressed : null,
-      visualDensity: VisualDensity.compact,
-      color: _accentColor,
-      disabledColor: Colors.white24,
-      icon: Icon(icon),
+    return AppTooltip(
+      message: tooltip,
+      child: IconButton(
+        onPressed: enabled ? onPressed : null,
+        visualDensity: VisualDensity.compact,
+        color: _accentColor,
+        disabledColor: Colors.white24,
+        icon: Icon(icon),
+      ),
     );
   }
 
@@ -407,7 +410,9 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    option == _LogDateMode.month ? 'Month' : 'Day',
+                    option == _LogDateMode.month
+                        ? S.of(context).month
+                        : S.of(context).day,
                     style: TextStyle(
                       color: mode == option ? Colors.white : Colors.white70,
                       fontWeight: FontWeight.w700,
@@ -514,7 +519,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     return Row(
       children: [
         action(
-          label: 'Cancel',
+          label: S.of(context).cancel,
           icon: Icons.close_rounded,
           onPressed: onCancel,
           foreground: AppColors.colorFF787ED9.withValues(alpha: 0.6),
@@ -525,7 +530,9 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
         const SizedBox(width: 10),
 
         AppTooltip(
-          message: isDateMode ? S.of(context).resetToCurrentMonth : S.of(context).resetFilters,
+          message: isDateMode
+              ? S.of(context).resetToCurrentMonth
+              : S.of(context).resetFilters,
           child: action(
             label: '',
             icon: Icons.refresh_rounded,
@@ -539,7 +546,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
         const SizedBox(width: 10),
 
         action(
-          label: 'Apply',
+          label: S.of(context).apply,
           icon: Icons.check_rounded,
           onPressed: onApply,
           foreground: Colors.white,
@@ -586,7 +593,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _dialogTitle('Filters'),
+                      _dialogTitle(S.of(context).filters),
                       const SizedBox(height: 12),
                       Flexible(
                         child: SingleChildScrollView(
@@ -789,7 +796,7 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
           final distance = (index - selectedIndex).abs();
           return Center(
             child: Text(
-              '${_monthName(month.month)} ${month.year}',
+              '${_monthName(context, month.month)} ${month.year}',
               style: TextStyle(
                 color: distance == 0
                     ? AppColors.colorFFF2F2F7
@@ -1199,12 +1206,12 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
     final today = _dateOnly(DateTime.now());
     final day = _dateOnly(date);
     if (_sameDay(day, today)) {
-      return 'Today, ${_monthName(day.month)} ${day.day}';
+      return 'Today, ${_monthName(context, day.month)} ${day.day}';
     }
     if (_sameDay(day, today.subtract(const Duration(days: 1)))) {
-      return 'Yesterday, ${_monthName(day.month)} ${day.day}';
+      return 'Yesterday, ${_monthName(context, day.month)} ${day.day}';
     }
-    return '${_weekdayName(day.weekday)}, ${_monthName(day.month)} ${day.day}';
+    return '${_weekdayName(day.weekday)}, ${_monthName(context, day.month)} ${day.day}';
   }
 
   static String _weekdayName(int weekday) => const [
@@ -1322,7 +1329,9 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
                                       child: Text(
                                         allAlerts.isEmpty
                                             ? S.of(context).noAlertsYetTheSystem
-                                            : S.of(context).noThreatLogsMatchThis,
+                                            : S
+                                                  .of(context)
+                                                  .noThreatLogsMatchThis,
                                         textAlign: TextAlign.center,
                                         style: const TextStyle(
                                           color: Colors.white60,
@@ -1505,24 +1514,25 @@ class _DateWheelPicker extends StatefulWidget {
 }
 
 class _DateWheelPickerState extends State<_DateWheelPicker> {
-  static const _months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
-
   late DateTime _date;
   late FixedExtentScrollController _monthController;
   late FixedExtentScrollController _yearController;
+
+  String _monthName(int month) => switch (month) {
+    1 => S.of(context).january,
+    2 => S.of(context).february,
+    3 => S.of(context).march,
+    4 => S.of(context).april,
+    5 => S.of(context).may,
+    6 => S.of(context).june,
+    7 => S.of(context).july,
+    8 => S.of(context).august,
+    9 => S.of(context).september,
+    10 => S.of(context).october,
+    11 => S.of(context).november,
+    12 => S.of(context).december,
+    _ => '',
+  };
 
   @override
   void initState() {
@@ -1644,23 +1654,25 @@ class _DateWheelPickerState extends State<_DateWheelPicker> {
             height: 34,
             child: Row(
               children: [
-                IconButton(
-                  tooltip: S.of(context).previousMonth,
-                  visualDensity: VisualDensity.compact,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints.tightFor(
-                    width: 34,
-                    height: 34,
+                AppTooltip(
+                  message: S.of(context).previousMonth,
+                  child: IconButton(
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 34,
+                      height: 34,
+                    ),
+                    onPressed: _monthIndex(_date) > _monthIndex(DateTime(1970))
+                        ? () => _navigateMonth(-1)
+                        : null,
+                    icon: const Icon(Icons.chevron_left_rounded, size: 22),
+                    color: Colors.white,
                   ),
-                  onPressed: _monthIndex(_date) > _monthIndex(DateTime(1970))
-                      ? () => _navigateMonth(-1)
-                      : null,
-                  icon: const Icon(Icons.chevron_left_rounded, size: 22),
-                  color: Colors.white,
                 ),
                 Expanded(
                   child: Text(
-                    '${_months[_date.month - 1]} ${_date.year}',
+                    '${_monthName(_date.month)} ${_date.year}',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: AppColors.colorFFF2F2F7,
@@ -1668,19 +1680,21 @@ class _DateWheelPickerState extends State<_DateWheelPicker> {
                     ),
                   ),
                 ),
-                IconButton(
-                  tooltip: S.of(context).nextMonth,
-                  visualDensity: VisualDensity.compact,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints.tightFor(
-                    width: 34,
-                    height: 34,
+                AppTooltip(
+                  message: S.of(context).nextMonth,
+                  child: IconButton(
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 34,
+                      height: 34,
+                    ),
+                    onPressed: _monthIndex(_date) < _monthIndex(widget.maxDate)
+                        ? () => _navigateMonth(1)
+                        : null,
+                    icon: const Icon(Icons.chevron_right_rounded, size: 22),
+                    color: Colors.white,
                   ),
-                  onPressed: _monthIndex(_date) < _monthIndex(widget.maxDate)
-                      ? () => _navigateMonth(1)
-                      : null,
-                  icon: const Icon(Icons.chevron_right_rounded, size: 22),
-                  color: Colors.white,
                 ),
               ],
             ),
@@ -1849,18 +1863,18 @@ class _DateWheelPickerState extends State<_DateWheelPicker> {
     wheels
       ..add(
         _wheel(
-          label: 'MONTH',
+          label: S.of(context).month.toUpperCase(),
           controller: _monthController,
           count: _maxMonth,
           selectedIndex: _date.month - 1,
-          itemLabel: (index) => _months[index],
+          itemLabel: (index) => _monthName(index + 1),
           onSelected: _selectMonth,
         ),
       )
       ..add(const SizedBox(width: 6))
       ..add(
         _wheel(
-          label: 'YEAR',
+          label: S.of(context).year.toUpperCase(),
           controller: _yearController,
           count: widget.maxDate.year - 1970 + 1,
           selectedIndex: _date.year - 1970,
@@ -2015,7 +2029,10 @@ class _ThreatLogTile extends StatelessWidget {
     final statusAction = _alertText(alert, [
       'status_action',
     ], isBlocked ? 'BLOCKED' : 'UNBLOCKED');
-    final sid = _alertText(alert, ['sid', 'signature_id'], S.of(context).notRecorded);
+    final sid = _alertText(alert, [
+      'sid',
+      'signature_id',
+    ], S.of(context).notRecorded);
     final timestamp = _alertText(alert, [
       'timestamp',
       'created_at',

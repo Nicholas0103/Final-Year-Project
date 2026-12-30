@@ -27,6 +27,9 @@ LOG_DIR = "/var/log/snort"
 MONITORED_IP = "192.168.56.106"
 MALAYSIA_TIMEZONE = datetime.timezone(datetime.timedelta(hours=8))
 
+# Deduplicate identical events across alert / alert.ids or repeated reads
+DEDUP_WINDOW_SECONDS = 5.0
+
 # Matching standard Snort fast alert format
 LOG_PATTERN = re.compile(
     r'(?P<snort_time>\d{2}/\d{2}-\d{2}:\d{2}:\d{2}(?:\.\d+)?)\s+'
@@ -39,23 +42,64 @@ LOG_PATTERN = re.compile(
     r'(?P<dst_ip>\d{1,3}(?:\.\d{1,3}){3})(?::(?P<dst_port>\d+))?'
 )
 
+state_lock = threading.Lock()
 blocked_ips = set()
 
-# ---------------------------------------------------------
-# Aggregation & Throttling Dictionaries
-# ---------------------------------------------------------
-# Tracks active attack sessions: 
+# Tracks active attack sessions:
 # { "192.168.56.1_1000001": { "firebase_key": "-O123...", "count": 1, "last_fcm_time": 0.0 } }
 active_threat_sessions = {}
+recent_event_fingerprints = {}
+
 FCM_COOLDOWN_SECONDS = 30  # Same threat from same IP won't spam push notifications within 30s
 
 
-def malaysia_timestamp_parts():
-    now = datetime.datetime.now(MALAYSIA_TIMEZONE)
-    timestamp = now.isoformat(timespec="milliseconds")
-    date_local = now.strftime("%Y-%m-%d")
-    time_local = now.strftime("%H:%M:%S.%f")[:-3]
+def format_malaysia_timestamp_parts(dt_obj):
+    dt_my = dt_obj.astimezone(MALAYSIA_TIMEZONE)
+    timestamp = dt_my.isoformat(timespec="milliseconds")
+    date_local = dt_my.strftime("%Y-%m-%d")
+    time_local = dt_my.strftime("%H:%M:%S.%f")[:-3]
     return timestamp, date_local, time_local
+
+
+def parse_snort_time_to_my(snort_time_str):
+    """
+    Convert Snort fast log timestamp (e.g. '12/09-17:34:11.112982') into a
+    Malaysia (+08:00) datetime while keeping the exact output format unchanged.
+    Falls back to current Malaysia time if parsing fails.
+    """
+    now_my = datetime.datetime.now(MALAYSIA_TIMEZONE)
+    if not snort_time_str:
+        return now_my
+
+    try:
+        date_part, time_part = snort_time_str.strip().split("-")
+        month, day = map(int, date_part.split("/"))
+
+        if "." in time_part:
+            hms_part, frac_part = time_part.split(".", 1)
+            microsecond = int((frac_part + "000000")[:6])
+        else:
+            hms_part = time_part
+            microsecond = 0
+
+        hour, minute, second = map(int, hms_part.split(":"))
+        year = now_my.year
+        if month > now_my.month:
+            year -= 1
+
+        return datetime.datetime(
+            year, month, day, hour, minute, second, microsecond, tzinfo=MALAYSIA_TIMEZONE
+        )
+    except Exception:
+        return now_my
+
+
+def malaysia_timestamp_parts(snort_time_str=None):
+    if snort_time_str:
+        dt_obj = parse_snort_time_to_my(snort_time_str)
+    else:
+        dt_obj = datetime.datetime.now(MALAYSIA_TIMEZONE)
+    return format_malaysia_timestamp_parts(dt_obj)
 
 
 # =========================================================
@@ -98,8 +142,9 @@ def get_threat_info(sid, snort_priority, msg_raw):
 # =========================================================
 
 def block_ip(ip_address, tier):
-    if ip_address in blocked_ips:
-        return True, "BLOCKED"
+    with state_lock:
+        if ip_address in blocked_ips:
+            return True, "BLOCKED"
 
     if tier == 1:
         print(f"[Tier 1 Info] Low severity event from IP: {ip_address}. Logging only.")
@@ -120,7 +165,8 @@ def block_ip(ip_address, tier):
         else:
             print(f"[IPS Info] IP {ip_address} is already blocked in iptables.")
 
-        blocked_ips.add(ip_address)
+        with state_lock:
+            blocked_ips.add(ip_address)
         return True, "BLOCKED"
     except subprocess.CalledProcessError as e:
         print(f"[IPS Failure] Failed to block IP: {e.stderr}")
@@ -135,23 +181,25 @@ def unblock_ip(ip_address):
             if res.returncode != 0:
                 break
 
-        if ip_address in blocked_ips:
-            blocked_ips.remove(ip_address)
+        with state_lock:
+            if ip_address in blocked_ips:
+                blocked_ips.remove(ip_address)
+
+            global active_threat_sessions
+            active_threat_sessions = {k: v for k, v in active_threat_sessions.items() if not k.startswith(ip_address)}
 
         try:
             alerts_snapshot = ref_alerts.get()
             if alerts_snapshot and isinstance(alerts_snapshot, dict):
+                updates = {}
                 for key, val in alerts_snapshot.items():
                     if isinstance(val, dict) and val.get("source_ip") == ip_address:
-                        ref_alerts.child(key).update({
-                            "blocked": False,
-                            "status_action": "UNBLOCKED"
-                        })
+                        updates[f"alerts/{key}/blocked"] = False
+                        updates[f"alerts/{key}/status_action"] = "UNBLOCKED"
+                if updates:
+                    db.reference().update(updates)
         except Exception as db_err:
             print(f"[DB Sync Warning]: {db_err}")
-
-        global active_threat_sessions
-        active_threat_sessions = {k: v for k, v in active_threat_sessions.items() if not k.startswith(ip_address)}
 
         print(f"[IPS Action] IP completely unblocked via iptables: {ip_address}")
         return True
@@ -238,6 +286,7 @@ def send_fcm_notification(ip_address, threat_name, tier):
 class SnortLogHandler(FileSystemEventHandler):
     def __init__(self):
         self.file_handles = {}
+        self.seen_lines = {}
 
     def get_file_handle(self, filepath):
         if filepath not in self.file_handles:
@@ -250,6 +299,23 @@ class SnortLogHandler(FileSystemEventHandler):
                 return None
         return self.file_handles.get(filepath)
 
+    def _is_duplicate_line_or_event(self, line, fingerprint, now_ts):
+        # Clean up expired entries
+        expired_lines = [k for k, ts in self.seen_lines.items() if (now_ts - ts) > DEDUP_WINDOW_SECONDS]
+        for k in expired_lines:
+            del self.seen_lines[k]
+
+        expired_fps = [k for k, ts in recent_event_fingerprints.items() if (now_ts - ts) > DEDUP_WINDOW_SECONDS]
+        for k in expired_fps:
+            del recent_event_fingerprints[k]
+
+        if line in self.seen_lines or fingerprint in recent_event_fingerprints:
+            return True
+
+        self.seen_lines[line] = now_ts
+        recent_event_fingerprints[fingerprint] = now_ts
+        return False
+
     def on_modified(self, event):
         if event.is_directory:
             return
@@ -260,16 +326,20 @@ class SnortLogHandler(FileSystemEventHandler):
             if not f:
                 return
 
+            lines = []
             while True:
                 line = f.readline()
                 if not line:
                     break
-                self.process_line(line.strip())
+                lines.append(line.strip())
+
+            for line in lines:
+                self.process_line(line)
 
     def process_line(self, line):
         if "[**]" not in line:
             return
-        print(f"[Raw Log Captured]: {line.strip()}")
+        line = line.strip()
         match = LOG_PATTERN.search(line)
         if match:
             alert = match.groupdict()
@@ -281,6 +351,7 @@ class SnortLogHandler(FileSystemEventHandler):
             src_port = alert["src_port"] or "N/A"
             dst_ip = alert["dst_ip"]
             dst_port = alert["dst_port"] or "N/A"
+            snort_time_str = alert["snort_time"]
 
             if dst_ip != MONITORED_IP:
                 print(
@@ -288,7 +359,17 @@ class SnortLogHandler(FileSystemEventHandler):
                 )
                 return
 
-            current_time = time.time()
+            now_ts = time.time()
+            fingerprint = f"{snort_time_str}|{sid}|{proto}|{src_ip}:{src_port}->{dst_ip}:{dst_port}"
+            with state_lock:
+                is_duplicate = self._is_duplicate_line_or_event(line, fingerprint, now_ts)
+            if is_duplicate:
+                print(f"[Dedup] Ignored duplicate event: {fingerprint}")
+                return
+
+            print(f"[Raw Log Captured]: {line}")
+
+            current_time = now_ts
 
             if sid == 1917 or (
                 "UPnP" in msg
@@ -310,19 +391,28 @@ class SnortLogHandler(FileSystemEventHandler):
             session_key = f"{src_ip}_{sid}"
 
             is_blocked, action_status = block_ip(src_ip, tier)
-            formatted_time, date_local, time_local = malaysia_timestamp_parts()
+            formatted_time, date_local, time_local = malaysia_timestamp_parts(snort_time_str)
 
             # Aggregate each source and canonical signature indefinitely.
-            if session_key in active_threat_sessions:
-                session = active_threat_sessions[session_key]
-                fb_key = session["firebase_key"]
-                session["count"] += 1
+            with state_lock:
+                session = active_threat_sessions.get(session_key)
+                if session is not None:
+                    session["count"] += 1
+                    session_count = session["count"]
+                    should_notify = (
+                        current_time - session["last_fcm_time"]
+                    ) > FCM_COOLDOWN_SECONDS
+                    if should_notify:
+                        session["last_fcm_time"] = current_time
 
-                print(f"[Aggregating] Existing attack from {src_ip}. Hit count: {session['count']}")
+            if session is not None:
+                fb_key = session["firebase_key"]
+
+                print(f"[Aggregating] Existing attack from {src_ip}. Hit count: {session_count}")
 
                 try:
                     ref_alerts.child(fb_key).update({
-                        "hit_count": session["count"],
+                        "hit_count": session_count,
                         "timestamp": formatted_time,
                         "date_local": date_local,
                         "time_local": time_local,
@@ -333,10 +423,8 @@ class SnortLogHandler(FileSystemEventHandler):
                 except Exception as e:
                     print(f"[DB Error] Failed to update aggregated record: {e}")
 
-                # FCM Throttled check
-                if (current_time - session["last_fcm_time"]) > FCM_COOLDOWN_SECONDS:
-                    send_fcm_notification(src_ip, f"{threat_name} (x{session['count']})", tier)
-                    session["last_fcm_time"] = current_time
+                if should_notify:
+                    send_fcm_notification(src_ip, f"{threat_name} (x{session_count})", tier)
                 else:
                     print(f"[FCM Throttled] Suppressed duplicate push for {src_ip}")
 
@@ -367,11 +455,12 @@ class SnortLogHandler(FileSystemEventHandler):
                     new_ref = ref_alerts.push(alert_data)
                     fb_key = new_ref.key
 
-                    active_threat_sessions[session_key] = {
-                        "firebase_key": fb_key,
-                        "count": 1,
-                        "last_fcm_time": current_time,
-                    }
+                    with state_lock:
+                        active_threat_sessions[session_key] = {
+                            "firebase_key": fb_key,
+                            "count": 1,
+                            "last_fcm_time": current_time,
+                        }
 
                     send_fcm_notification(src_ip, threat_name, tier)
                 except Exception as e:

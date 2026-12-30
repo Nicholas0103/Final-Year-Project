@@ -64,6 +64,106 @@ class S {
     );
   }
 
+  /// `SCANNING`
+  String get categoryScanning {
+    return Intl.message(
+      'SCANNING',
+      name: 'categoryScanning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `SCAM`
+  String get categoryScam {
+    return Intl.message('SCAM', name: 'categoryScam', desc: '', args: []);
+  }
+
+  /// `ATTACK`
+  String get categoryAttack {
+    return Intl.message('ATTACK', name: 'categoryAttack', desc: '', args: []);
+  }
+
+  /// `THREAT`
+  String get categoryThreat {
+    return Intl.message('THREAT', name: 'categoryThreat', desc: '', args: []);
+  }
+
+  /// `Month`
+  String get month {
+    return Intl.message('Month', name: 'month', desc: '', args: []);
+  }
+
+  /// `Year`
+  String get year {
+    return Intl.message('Year', name: 'year', desc: '', args: []);
+  }
+
+  /// `Day`
+  String get day {
+    return Intl.message('Day', name: 'day', desc: '', args: []);
+  }
+
+  /// `January`
+  String get january {
+    return Intl.message('January', name: 'january', desc: '', args: []);
+  }
+
+  /// `February`
+  String get february {
+    return Intl.message('February', name: 'february', desc: '', args: []);
+  }
+
+  /// `March`
+  String get march {
+    return Intl.message('March', name: 'march', desc: '', args: []);
+  }
+
+  /// `April`
+  String get april {
+    return Intl.message('April', name: 'april', desc: '', args: []);
+  }
+
+  /// `May`
+  String get may {
+    return Intl.message('May', name: 'may', desc: '', args: []);
+  }
+
+  /// `June`
+  String get june {
+    return Intl.message('June', name: 'june', desc: '', args: []);
+  }
+
+  /// `July`
+  String get july {
+    return Intl.message('July', name: 'july', desc: '', args: []);
+  }
+
+  /// `August`
+  String get august {
+    return Intl.message('August', name: 'august', desc: '', args: []);
+  }
+
+  /// `September`
+  String get september {
+    return Intl.message('September', name: 'september', desc: '', args: []);
+  }
+
+  /// `October`
+  String get october {
+    return Intl.message('October', name: 'october', desc: '', args: []);
+  }
+
+  /// `November`
+  String get november {
+    return Intl.message('November', name: 'november', desc: '', args: []);
+  }
+
+  /// `December`
+  String get december {
+    return Intl.message('December', name: 'december', desc: '', args: []);
+  }
+
   /// `Alert Outcomes`
   String get alertOutcomes {
     return Intl.message(
@@ -724,6 +824,26 @@ class S {
     return Intl.message('Logs', name: 'logs', desc: '', args: []);
   }
 
+  /// `Home`
+  String get navHome {
+    return Intl.message('Home', name: 'navHome', desc: '', args: []);
+  }
+
+  /// `Analytics`
+  String get navAnalytics {
+    return Intl.message('Analytics', name: 'navAnalytics', desc: '', args: []);
+  }
+
+  /// `Learn`
+  String get navLearn {
+    return Intl.message('Learn', name: 'navLearn', desc: '', args: []);
+  }
+
+  /// `Badge`
+  String get navBadge {
+    return Intl.message('Badge', name: 'navBadge', desc: '', args: []);
+  }
+
   /// `All quiet. New alerts will appear here.`
   String get allQuietNewAlertsWill {
     return Intl.message(
@@ -1102,6 +1222,26 @@ class S {
   /// `SUSPICIOUS`
   String get suspicious {
     return Intl.message('SUSPICIOUS', name: 'suspicious', desc: '', args: []);
+  }
+
+  /// `This scenario is suspicious.`
+  String get thisScenarioIsSuspicious {
+    return Intl.message(
+      'This scenario is suspicious.',
+      name: 'thisScenarioIsSuspicious',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This scenario is safe.`
+  String get thisScenarioIsSafe {
+    return Intl.message(
+      'This scenario is safe.',
+      name: 'thisScenarioIsSafe',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Round complete!`
@@ -3259,9 +3399,109 @@ class S {
     );
   }
 
+  /// `Try this: {action}`
+  String tryThis(Object action) {
+    return Intl.message(
+      'Try this: $action',
+      name: 'tryThis',
+      desc: '',
+      args: [action],
+    );
+  }
+
   /// `Play again`
   String get playAgain {
     return Intl.message('Play again', name: 'playAgain', desc: '', args: []);
+  }
+
+  /// `You're so great! You've finished today's Decision Spot Challenge. Come back tomorrow for three new questions.`
+  String get decisionSpotCompleteMessage {
+    return Intl.message(
+      'You\'re so great! You\'ve finished today\'s Decision Spot Challenge. Come back tomorrow for three new questions.',
+      name: 'decisionSpotCompleteMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Finish today's challenge`
+  String get finishTodaysChallenge {
+    return Intl.message(
+      'Finish today\'s challenge',
+      name: 'finishTodaysChallenge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{points} XP earned`
+  String xpEarned(Object points) {
+    return Intl.message(
+      '$points XP earned',
+      name: 'xpEarned',
+      desc: '',
+      args: [points],
+    );
+  }
+
+  /// `Could not load today's challenge: {error}`
+  String challengeLoadFailed(Object error) {
+    return Intl.message(
+      'Could not load today\'s challenge: $error',
+      name: 'challengeLoadFailed',
+      desc: '',
+      args: [error],
+    );
+  }
+
+  /// `Your answer or XP could not be saved. Please try again. ({error})`
+  String challengeAnswerSaveFailed(Object error) {
+    return Intl.message(
+      'Your answer or XP could not be saved. Please try again. ($error)',
+      name: 'challengeAnswerSaveFailed',
+      desc: '',
+      args: [error],
+    );
+  }
+
+  /// `Could not save your challenge progress. Please try again. ({error})`
+  String challengeProgressSaveFailed(Object error) {
+    return Intl.message(
+      'Could not save your challenge progress. Please try again. ($error)',
+      name: 'challengeProgressSaveFailed',
+      desc: '',
+      args: [error],
+    );
+  }
+
+  /// `Could not identify this review. Please restart it.`
+  String get challengeReviewIdentifyFailed {
+    return Intl.message(
+      'Could not identify this review. Please restart it.',
+      name: 'challengeReviewIdentifyFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not save your review badge progress. Please try again. ({error})`
+  String challengeReviewBadgeSaveFailed(Object error) {
+    return Intl.message(
+      'Could not save your review badge progress. Please try again. ($error)',
+      name: 'challengeReviewBadgeSaveFailed',
+      desc: '',
+      args: [error],
+    );
+  }
+
+  /// `{current} of {total}`
+  String questionProgress(Object current, Object total) {
+    return Intl.message(
+      '$current of $total',
+      name: 'questionProgress',
+      desc: '',
+      args: [current, total],
+    );
   }
 
   /// `The daily challenge progress could not be saved.`
@@ -12802,6 +13042,791 @@ class S {
   /// `SCAN ENGINE`
   String get scanEngine2 {
     return Intl.message('SCAN ENGINE', name: 'scanEngine2', desc: '', args: []);
+  }
+
+  /// `{unlocked} of {total} badges unlocked`
+  String badgesUnlocked(Object unlocked, Object total) {
+    return Intl.message(
+      '$unlocked of $total badges unlocked',
+      name: 'badgesUnlocked',
+      desc: '',
+      args: [unlocked, total],
+    );
+  }
+
+  /// `{minutes}m left`
+  String minutesLeft(Object minutes) {
+    return Intl.message(
+      '${minutes}m left',
+      name: 'minutesLeft',
+      desc: '',
+      args: [minutes],
+    );
+  }
+
+  /// `{hours}h {minutes}m left`
+  String hoursMinutesLeft(Object hours, Object minutes) {
+    return Intl.message(
+      '${hours}h ${minutes}m left',
+      name: 'hoursMinutesLeft',
+      desc: '',
+      args: [hours, minutes],
+    );
+  }
+
+  /// `Both tasks done · +500 XP earned`
+  String get bothTasksDoneXpEarned {
+    return Intl.message(
+      'Both tasks done · +500 XP earned',
+      name: 'bothTasksDoneXpEarned',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Both tasks done · bonus ready to claim`
+  String get bothTasksDoneBonusReady {
+    return Intl.message(
+      'Both tasks done · bonus ready to claim',
+      name: 'bothTasksDoneBonusReady',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{completed} / 2 Completed · Finish both for +500 XP`
+  String completedTasksFinishBoth(Object completed) {
+    return Intl.message(
+      '$completed / 2 Completed · Finish both for +500 XP',
+      name: 'completedTasksFinishBoth',
+      desc: '',
+      args: [completed],
+    );
+  }
+
+  /// `Could not load daily progress: {error}`
+  String couldNotLoadDailyProgress(Object error) {
+    return Intl.message(
+      'Could not load daily progress: $error',
+      name: 'couldNotLoadDailyProgress',
+      desc: '',
+      args: [error],
+    );
+  }
+
+  /// `CURRENT`
+  String get rankStatusCurrent {
+    return Intl.message(
+      'CURRENT',
+      name: 'rankStatusCurrent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `COMPLETED`
+  String get rankStatusCompleted {
+    return Intl.message(
+      'COMPLETED',
+      name: 'rankStatusCompleted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `LOCKED`
+  String get rankStatusLocked {
+    return Intl.message('LOCKED', name: 'rankStatusLocked', desc: '', args: []);
+  }
+
+  /// `Unable to load analytics: {error}`
+  String unableToLoadAnalytics(Object error) {
+    return Intl.message(
+      'Unable to load analytics: $error',
+      name: 'unableToLoadAnalytics',
+      desc: '',
+      args: [error],
+    );
+  }
+
+  /// `Unable to load swipe game analytics: {error}`
+  String unableToLoadSwipeAnalytics(Object error) {
+    return Intl.message(
+      'Unable to load swipe game analytics: $error',
+      name: 'unableToLoadSwipeAnalytics',
+      desc: '',
+      args: [error],
+    );
+  }
+
+  /// `Unable to refresh analytics: {error}`
+  String unableToRefreshAnalytics(Object error) {
+    return Intl.message(
+      'Unable to refresh analytics: $error',
+      name: 'unableToRefreshAnalytics',
+      desc: '',
+      args: [error],
+    );
+  }
+
+  /// `Live overview of {count} recorded alerts and your skills.`
+  String liveAnalyticsOverview(Object count) {
+    return Intl.message(
+      'Live overview of $count recorded alerts and your skills.',
+      name: 'liveAnalyticsOverview',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count} total`
+  String totalAlerts(Object count) {
+    return Intl.message(
+      '$count total',
+      name: 'totalAlerts',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Tier {tier}`
+  String tierLabel(Object tier) {
+    return Intl.message(
+      'Tier $tier',
+      name: 'tierLabel',
+      desc: '',
+      args: [tier],
+    );
+  }
+
+  /// `Blocked`
+  String get blocked {
+    return Intl.message('Blocked', name: 'blocked', desc: '', args: []);
+  }
+
+  /// `Unblocked`
+  String get unblocked {
+    return Intl.message('Unblocked', name: 'unblocked', desc: '', args: []);
+  }
+
+  /// `Correct!`
+  String get correct {
+    return Intl.message('Correct!', name: 'correct', desc: '', args: []);
+  }
+
+  /// `Incorrect`
+  String get incorrect {
+    return Intl.message('Incorrect', name: 'incorrect', desc: '', args: []);
+  }
+
+  /// `{correct} of {total} swipes`
+  String swipeCount(Object correct, Object total) {
+    return Intl.message(
+      '$correct of $total swipes',
+      name: 'swipeCount',
+      desc: '',
+      args: [correct, total],
+    );
+  }
+
+  /// `{share}% of answers`
+  String shareOfAnswers(Object share) {
+    return Intl.message(
+      '$share% of answers',
+      name: 'shareOfAnswers',
+      desc: '',
+      args: [share],
+    );
+  }
+
+  /// `{count} total events`
+  String totalEvents(Object count) {
+    return Intl.message(
+      '$count total events',
+      name: 'totalEvents',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Peak: {count}`
+  String peakCount(Object count) {
+    return Intl.message(
+      'Peak: $count',
+      name: 'peakCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Other`
+  String get other {
+    return Intl.message('Other', name: 'other', desc: '', args: []);
+  }
+
+  /// `Others`
+  String get others {
+    return Intl.message('Others', name: 'others', desc: '', args: []);
+  }
+
+  /// `Jan`
+  String get januaryShort {
+    return Intl.message('Jan', name: 'januaryShort', desc: '', args: []);
+  }
+
+  /// `Feb`
+  String get februaryShort {
+    return Intl.message('Feb', name: 'februaryShort', desc: '', args: []);
+  }
+
+  /// `Mar`
+  String get marchShort {
+    return Intl.message('Mar', name: 'marchShort', desc: '', args: []);
+  }
+
+  /// `Apr`
+  String get aprilShort {
+    return Intl.message('Apr', name: 'aprilShort', desc: '', args: []);
+  }
+
+  /// `May`
+  String get mayShort {
+    return Intl.message('May', name: 'mayShort', desc: '', args: []);
+  }
+
+  /// `Jun`
+  String get juneShort {
+    return Intl.message('Jun', name: 'juneShort', desc: '', args: []);
+  }
+
+  /// `Jul`
+  String get julyShort {
+    return Intl.message('Jul', name: 'julyShort', desc: '', args: []);
+  }
+
+  /// `Aug`
+  String get augustShort {
+    return Intl.message('Aug', name: 'augustShort', desc: '', args: []);
+  }
+
+  /// `Sep`
+  String get septemberShort {
+    return Intl.message('Sep', name: 'septemberShort', desc: '', args: []);
+  }
+
+  /// `Oct`
+  String get octoberShort {
+    return Intl.message('Oct', name: 'octoberShort', desc: '', args: []);
+  }
+
+  /// `Nov`
+  String get novemberShort {
+    return Intl.message('Nov', name: 'novemberShort', desc: '', args: []);
+  }
+
+  /// `Dec`
+  String get decemberShort {
+    return Intl.message('Dec', name: 'decemberShort', desc: '', args: []);
+  }
+
+  /// `Mon`
+  String get mondayShort {
+    return Intl.message('Mon', name: 'mondayShort', desc: '', args: []);
+  }
+
+  /// `Wed`
+  String get wednesdayShort {
+    return Intl.message('Wed', name: 'wednesdayShort', desc: '', args: []);
+  }
+
+  /// `Fri`
+  String get fridayShort {
+    return Intl.message('Fri', name: 'fridayShort', desc: '', args: []);
+  }
+
+  /// `Sun`
+  String get sundayShort {
+    return Intl.message('Sun', name: 'sundayShort', desc: '', args: []);
+  }
+
+  /// `{month} {day}: {count}`
+  String activityOnDate(Object month, Object day, Object count) {
+    return Intl.message(
+      '$month $day: $count',
+      name: 'activityOnDate',
+      desc: '',
+      args: [month, day, count],
+    );
+  }
+
+  /// `{month} {day}, {year}`
+  String peakOnDate(Object month, Object day, Object year) {
+    return Intl.message(
+      '$month $day, $year',
+      name: 'peakOnDate',
+      desc: '',
+      args: [month, day, year],
+    );
+  }
+
+  /// `Device & Port Scanning`
+  String get devicePortScanningCategory {
+    return Intl.message(
+      'Device & Port Scanning',
+      name: 'devicePortScanningCategory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Phishing Links & Text Scams`
+  String get phishingLinksTextScamsCategory {
+    return Intl.message(
+      'Phishing Links & Text Scams',
+      name: 'phishingLinksTextScamsCategory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `DoS & Password Guessing Attacks`
+  String get dosPasswordAttacksCategory {
+    return Intl.message(
+      'DoS & Password Guessing Attacks',
+      name: 'dosPasswordAttacksCategory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Availability`
+  String get availability {
+    return Intl.message(
+      'Availability',
+      name: 'availability',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Confidentiality`
+  String get confidentiality {
+    return Intl.message(
+      'Confidentiality',
+      name: 'confidentiality',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Integrity`
+  String get integrity {
+    return Intl.message('Integrity', name: 'integrity', desc: '', args: []);
+  }
+
+  /// `Never install apps at a stranger's request. Ask a trusted adult or device administrator instead.`
+  String get neverInstallAppsAtStrangersRequest {
+    return Intl.message(
+      'Never install apps at a stranger\'s request. Ask a trusted adult or device administrator instead.',
+      name: 'neverInstallAppsAtStrangersRequest',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check the offer inside Shopee's official app.`
+  String get checkShopeeOfficialAppOffer {
+    return Intl.message(
+      'Check the offer inside Shopee\'s official app.',
+      name: 'checkShopeeOfficialAppOffer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Use the tracking details in DHL's official app.`
+  String get useDhlOfficialAppTracking {
+    return Intl.message(
+      'Use the tracking details in DHL\'s official app.',
+      name: 'useDhlOfficialAppTracking',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Use your bank's official app or the number on your card to check unexpected payment alerts.`
+  String get useBankOfficialAppOrCardNumber {
+    return Intl.message(
+      'Use your bank\'s official app or the number on your card to check unexpected payment alerts.',
+      name: 'useBankOfficialAppOrCardNumber',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Follow the provider's status updates and wait.`
+  String get followProviderStatusUpdatesAndWait {
+    return Intl.message(
+      'Follow the provider\'s status updates and wait.',
+      name: 'followProviderStatusUpdatesAndWait',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Wait for the school's update before trying again.`
+  String get waitForSchoolUpdateBeforeRetry {
+    return Intl.message(
+      'Wait for the school\'s update before trying again.',
+      name: 'waitForSchoolUpdateBeforeRetry',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Repeatedly refreshing can add traffic. Wait for the service owner's update.`
+  String get repeatedRefreshingAddsTraffic {
+    return Intl.message(
+      'Repeatedly refreshing can add traffic. Wait for the service owner\'s update.',
+      name: 'repeatedRefreshingAddsTraffic',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Campus IT · Scheduled maintenance`
+  String get campusItScheduledMaintenance {
+    return Intl.message(
+      'Campus IT · Scheduled maintenance',
+      name: 'campusItScheduledMaintenance',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unknown device · Network activity`
+  String get unknownDeviceNetworkActivity {
+    return Intl.message(
+      'Unknown device · Network activity',
+      name: 'unknownDeviceNetworkActivity',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cloud Storage · Unexpected message`
+  String get cloudStorageUnexpectedMessage {
+    return Intl.message(
+      'Cloud Storage · Unexpected message',
+      name: 'cloudStorageUnexpectedMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `School portal · Expected notice`
+  String get schoolPortalExpectedNotice {
+    return Intl.message(
+      'School portal · Expected notice',
+      name: 'schoolPortalExpectedNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Network monitor · Service disruption`
+  String get networkMonitorServiceDisruption {
+    return Intl.message(
+      'Network monitor · Service disruption',
+      name: 'networkMonitorServiceDisruption',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Account security · Sign-in alert`
+  String get accountSecuritySigninAlert {
+    return Intl.message(
+      'Account security · Sign-in alert',
+      name: 'accountSecuritySigninAlert',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `“Your files will be deleted today. Sign in here immediately to keep them.”`
+  String get cloudFilesDeletedMessage {
+    return Intl.message(
+      '“Your files will be deleted today. Sign in here immediately to keep them.”',
+      name: 'cloudFilesDeletedMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The app logged an unusual network pattern that may need a quick check. It is a clue to inspect, not automatic proof of an attack—stay alert and verify what happened.`
+  String get appUnusualNetworkPattern {
+    return Intl.message(
+      'The app logged an unusual network pattern that may need a quick check. It is a clue to inspect, not automatic proof of an attack—stay alert and verify what happened.',
+      name: 'appUnusualNetworkPattern',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You won a RM500 gift card! Claim your prize in 10 minutes: [link]`
+  String get rm500GiftCardPrize {
+    return Intl.message(
+      'You won a RM500 gift card! Claim your prize in 10 minutes: [link]',
+      name: 'rm500GiftCardPrize',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `I'm picking you up at the usual gate after practice. Call me if plans change.`
+  String get mumPickupMessage {
+    return Intl.message(
+      'I\'m picking you up at the usual gate after practice. Call me if plans change.',
+      name: 'mumPickupMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Parcel delivery failed due to RM1.50 address fee. Pay here before 6 PM or item returns: [link]`
+  String get parcelDeliveryFeeMessage {
+    return Intl.message(
+      'Parcel delivery failed due to RM1.50 address fee. Pay here before 6 PM or item returns: [link]',
+      name: 'parcelDeliveryFeeMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Congrats! You are selected for a free gaming console. Log in with your account here: [link]`
+  String get gamingConsolePrizeMessage {
+    return Intl.message(
+      'Congrats! You are selected for a free gaming console. Log in with your account here: [link]',
+      name: 'gamingConsolePrizeMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Dear Customer,\n\nYour online banking access will be suspended today due to unusual login activity. Open the attached HTML form and enter your password to keep your account active.\n\nRegards,\nAccount Security Team`
+  String get bankSuspensionMessage {
+    return Intl.message(
+      'Dear Customer,\n\nYour online banking access will be suspended today due to unusual login activity. Open the attached HTML form and enter your password to keep your account active.\n\nRegards,\nAccount Security Team',
+      name: 'bankSuspensionMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hey Gamer,\n\nCongrats! You were randomly picked for 5,000 free game credits. Reply to this email with your username and password within 2 hours so we can top up your account.\n\nCheers,\nPlayer Rewards Team`
+  String get gameCreditsMessage {
+    return Intl.message(
+      'Hey Gamer,\n\nCongrats! You were randomly picked for 5,000 free game credits. Reply to this email with your username and password within 2 hours so we can top up your account.\n\nCheers,\nPlayer Rewards Team',
+      name: 'gameCreditsMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hi,\n\nJust a quick reminder that your borrowed book is due next Wednesday. You can renew it at the main library counter before the due date.\n\nBest regards,\nCampus Library Desk`
+  String get libraryReminderMessage {
+    return Intl.message(
+      'Hi,\n\nJust a quick reminder that your borrowed book is due next Wednesday. You can renew it at the main library counter before the due date.\n\nBest regards,\nCampus Library Desk',
+      name: 'libraryReminderMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hi everyone,\n\nThe science exhibition starts this Friday at 9:00 AM in the main hall. Please bring your printed poster by 8:30 AM to set up your booth.\n\nSee you there,\nMs. Lee`
+  String get scienceExhibitionMessage {
+    return Intl.message(
+      'Hi everyone,\n\nThe science exhibition starts this Friday at 9:00 AM in the main hall. Please bring your printed poster by 8:30 AM to set up your booth.\n\nSee you there,\nMs. Lee',
+      name: 'scienceExhibitionMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Warning,\n\nYour cloud storage is 100% full. Log in using the attached verification link within 1 hour or all your synced photos and files will be permanently deleted.\n\nThanks,\nCloud Storage Support`
+  String get cloudStorageWarningMessage {
+    return Intl.message(
+      'Warning,\n\nYour cloud storage is 100% full. Log in using the attached verification link within 1 hour or all your synced photos and files will be permanently deleted.\n\nThanks,\nCloud Storage Support',
+      name: 'cloudStorageWarningMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hello Student,\n\nYou qualify for a RM1,500 youth education grant! To claim your funds, reply with a clear photo of your IC and your bank card number today.\n\nSincerely,\nStudent Grant Committee`
+  String get studentGrantMessage {
+    return Intl.message(
+      'Hello Student,\n\nYou qualify for a RM1,500 youth education grant! To claim your funds, reply with a clear photo of your IC and your bank card number today.\n\nSincerely,\nStudent Grant Committee',
+      name: 'studentGrantMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hi,\n\nYour monthly streaming payment failed and your plan is on hold. Update your credit card details here to avoid a late penalty fee: [link]\n\nSupport Team,\nStreamFlix Billing`
+  String get streamingPaymentMessage {
+    return Intl.message(
+      'Hi,\n\nYour monthly streaming payment failed and your plan is on hold. Update your credit card details here to avoid a late penalty fee: [link]\n\nSupport Team,\nStreamFlix Billing',
+      name: 'streamingPaymentMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hey,\n\nI finished my part of the presentation slides for tomorrow. Let me know if the font size looks okay when you review it later.\n\nYour friend,\nThomas`
+  String get presentationSlidesMessage {
+    return Intl.message(
+      'Hey,\n\nI finished my part of the presentation slides for tomorrow. Let me know if the font size looks okay when you review it later.\n\nYour friend,\nThomas',
+      name: 'presentationSlidesMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hi there,\n\nThanks for registering for Saturday's Youth Tech Workshop. Show your student ID at the registration desk when you arrive at 10:00 AM.\n\nWarm regards,\nYouth TechFest Organizers`
+  String get workshopConfirmationMessage {
+    return Intl.message(
+      'Hi there,\n\nThanks for registering for Saturday\'s Youth Tech Workshop. Show your student ID at the registration desk when you arrive at 10:00 AM.\n\nWarm regards,\nYouth TechFest Organizers',
+      name: 'workshopConfirmationMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Urgent Notice,\n\nAll students must download and run the attached Password_Reset_Tool.exe file before midnight to keep campus Wi-Fi access.\n\nIT Department,\nCampus Helpdesk`
+  String get passwordResetToolMessage {
+    return Intl.message(
+      'Urgent Notice,\n\nAll students must download and run the attached Password_Reset_Tool.exe file before midnight to keep campus Wi-Fi access.\n\nIT Department,\nCampus Helpdesk',
+      name: 'passwordResetToolMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You are today's lucky visitor. Enter your home address to claim a new tablet.`
+  String get tabletPrizeMessage {
+    return Intl.message(
+      'You are today\'s lucky visitor. Enter your home address to claim a new tablet.',
+      name: 'tabletPrizeMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sponsored: Free coding workshop for students. See the schedule on your school's learning portal.`
+  String get codingWorkshopMessage {
+    return Intl.message(
+      'Sponsored: Free coding workshop for students. See the schedule on your school\'s learning portal.',
+      name: 'codingWorkshopMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sponsored: Save 20% on notebooks in the official school supplies store. Offer ends Sunday.`
+  String get notebookSaleMessage {
+    return Intl.message(
+      'Sponsored: Save 20% on notebooks in the official school supplies store. Offer ends Sunday.',
+      name: 'notebookSaleMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This is a normal sale notice from a recognizable store. If unsure, open the store's official site yourself.`
+  String get normalSaleExplanation {
+    return Intl.message(
+      'This is a normal sale notice from a recognizable store. If unsure, open the store\'s official site yourself.',
+      name: 'normalSaleExplanation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Critical Browser Update Required! Download Update_Patch.exe now or your browser will stop working.`
+  String get browserUpdateMessage {
+    return Intl.message(
+      'Critical Browser Update Required! Download Update_Patch.exe now or your browser will stop working.',
+      name: 'browserUpdateMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your game is complete, but daily task progress could not be saved: {error}`
+  String dailyProgressSaveFailed(Object error) {
+    return Intl.message(
+      'Your game is complete, but daily task progress could not be saved: $error',
+      name: 'dailyProgressSaveFailed',
+      desc: '',
+      args: [error],
+    );
+  }
+
+  /// `From: {sender}`
+  String emailFrom(Object sender) {
+    return Intl.message(
+      'From: $sender',
+      name: 'emailFrom',
+      desc: '',
+      args: [sender],
+    );
+  }
+
+  /// `Reply`
+  String get reply {
+    return Intl.message('Reply', name: 'reply', desc: '', args: []);
+  }
+
+  /// `Forward`
+  String get forward {
+    return Intl.message('Forward', name: 'forward', desc: '', args: []);
+  }
+
+  /// `Could not save your answer or XP: {error}`
+  String answerSaveFailed(Object error) {
+    return Intl.message(
+      'Could not save your answer or XP: $error',
+      name: 'answerSaveFailed',
+      desc: '',
+      args: [error],
+    );
+  }
+
+  /// `Saving…`
+  String get savingAnswer {
+    return Intl.message('Saving…', name: 'savingAnswer', desc: '', args: []);
+  }
+
+  /// `Replay today's set`
+  String get replayTodaysSet {
+    return Intl.message(
+      'Replay today\'s set',
+      name: 'replayTodaysSet',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Well done! You completed today's {count} scenarios.`
+  String gameCompleteSummary(Object count) {
+    return Intl.message(
+      'Well done! You completed today\'s $count scenarios.',
+      name: 'gameCompleteSummary',
+      desc: '',
+      args: [count],
+    );
   }
 }
 

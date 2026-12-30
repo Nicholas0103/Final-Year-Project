@@ -20,31 +20,98 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'ms';
 
-  static String m0(current, total) => "Kad ${current} daripada ${total}";
+  static String m0(month, day, count) => "${month} ${day}: ${count}";
 
-  static String m1(correct, total) =>
+  static String m1(error) =>
+      "Tidak dapat menyimpan jawapan atau XP anda: ${error}";
+
+  static String m2(unlocked, total) =>
+      "${unlocked} daripada ${total} lencana dibuka";
+
+  static String m3(current, total) => "Kad ${current} daripada ${total}";
+
+  static String m4(error) =>
+      "Jawapan atau XP anda tidak dapat disimpan. Sila cuba lagi. (${error})";
+
+  static String m5(error) => "Tidak dapat memuat cabaran hari ini: ${error}";
+
+  static String m6(error) =>
+      "Kemajuan cabaran tidak dapat disimpan. Sila cuba lagi. (${error})";
+
+  static String m7(error) =>
+      "Kemajuan lencana ulasan tidak dapat disimpan. Sila cuba lagi. (${error})";
+
+  static String m8(completed) =>
+      "${completed} / 2 Selesai · Selesaikan kedua-duanya untuk +500 XP";
+
+  static String m9(correct, total) =>
       "Anda mendapat ${correct} daripada ${total} dengan betul.";
 
-  static String m2(level) => "Tahap ${level} · dihadkan pada 100%";
+  static String m10(error) => "Tidak dapat memuat kemajuan harian: ${error}";
 
-  static String m3(level) => "Tahap ${level} daripada 100";
+  static String m11(error) =>
+      "Permainan anda selesai, tetapi kemajuan tugas harian tidak dapat disimpan: ${error}";
 
-  static String m4(level, percentage) =>
+  static String m12(sender) => "Daripada: ${sender}";
+
+  static String m13(level) => "Tahap ${level} · dihadkan pada 100%";
+
+  static String m14(level) => "Tahap ${level} daripada 100";
+
+  static String m15(level, percentage) =>
       "Tahap ${level} = ${percentage}% (Maks: 100%)";
 
-  static String m5(learned, total) => "${learned} daripada ${total} dipelajari";
+  static String m16(count) =>
+      "Syabas! Anda telah menyiapkan ${count} senario hari ini.";
 
-  static String m6(maxLength) =>
+  static String m17(hours, minutes) => "${hours}j ${minutes}m lagi";
+
+  static String m18(learned, total) =>
+      "${learned} daripada ${total} dipelajari";
+
+  static String m19(count) =>
+      "Pandangan langsung bagi ${count} makluman direkod dan kemahiran anda.";
+
+  static String m20(maxLength) =>
       "Mesej tidak boleh melebihi ${maxLength} aksara.";
 
-  static String m7(count) => ", ${count} sebahagian";
+  static String m21(minutes) => "${minutes}m lagi";
 
-  static String m8(current, total) => "${current} daripada ${total}";
+  static String m22(count) => ", ${count} sebahagian";
 
-  static String m9(correct, partial, total) =>
+  static String m23(count) => "Puncak: ${count}";
+
+  static String m24(month, day, year) => "${day} ${month} ${year}";
+
+  static String m25(current, total) => "${current} daripada ${total}";
+
+  static String m26(current, total) => "${current} daripada ${total}";
+
+  static String m27(share) => "${share}% daripada jawapan";
+
+  static String m28(correct, partial, total) =>
       "${correct} betul${partial} daripada ${total}";
 
-  static String m10(correct, total) => "${correct} betul daripada ${total}";
+  static String m29(correct, total) => "${correct} betul daripada ${total}";
+
+  static String m30(correct, total) => "${correct} daripada ${total} leretan";
+
+  static String m31(tier) => "Tahap ${tier}";
+
+  static String m32(count) => "${count} jumlah";
+
+  static String m33(count) => "${count} jumlah peristiwa";
+
+  static String m34(action) => "Cuba ini: ${action}";
+
+  static String m35(error) => "Tidak dapat memuat analitik: ${error}";
+
+  static String m36(error) =>
+      "Tidak dapat memuat analitik permainan leret: ${error}";
+
+  static String m37(error) => "Tidak dapat memuat semula analitik: ${error}";
+
+  static String m38(points) => "${points} XP diperoleh";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -234,11 +301,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "accountLockoutsThatYouDid": MessageLookupByLibrary.simpleMessage(
       "Penguncian akaun yang bukan disebabkan oleh anda",
     ),
+    "accountSecuritySigninAlert": MessageLookupByLibrary.simpleMessage(
+      "Keselamatan akaun · Makluman log masuk",
+    ),
     "accountSettings": MessageLookupByLibrary.simpleMessage("Tetapan Akaun"),
     "accuracy": MessageLookupByLibrary.simpleMessage("KETEPATAN"),
     "activityCalendar": MessageLookupByLibrary.simpleMessage(
       "Kalendar Aktiviti",
     ),
+    "activityOnDate": m0,
     "addOurFreeExtensionTo": MessageLookupByLibrary.simpleMessage(
       "Tambah sambungan percuma kami untuk membuka blok semua filem serta membaca dan mengubah semua data anda di setiap laman web yang anda lawati.",
     ),
@@ -380,6 +451,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "answerAShortQuestionTo": MessageLookupByLibrary.simpleMessage(
       "Jawab soalan ringkas untuk mempelajari tentang ancaman ini.",
     ),
+    "answerSaveFailed": m1,
     "answerYourFirstQuickTest": MessageLookupByLibrary.simpleMessage(
       "Jawab Ujian Pantas pertama anda.",
     ),
@@ -394,6 +466,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "apexMaster": MessageLookupByLibrary.simpleMessage("Mahaguru Apex"),
     "appLanguage": MessageLookupByLibrary.simpleMessage("Bahasa aplikasi"),
+    "appUnusualNetworkPattern": MessageLookupByLibrary.simpleMessage(
+      "Aplikasi merekod corak rangkaian yang luar biasa dan mungkin perlu disemak segera. Ini ialah petunjuk untuk diperiksa, bukan bukti automatik serangan—berwaspada dan sahkan perkara yang berlaku.",
+    ),
     "apply": MessageLookupByLibrary.simpleMessage("Gunakan"),
     "approveTheResetToFind": MessageLookupByLibrary.simpleMessage(
       "Luluskan tetapan semula untuk mengetahui siapa yang memintanya.",
@@ -401,6 +476,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "appsWillLogYouOut": MessageLookupByLibrary.simpleMessage(
       "Aplikasi akan melog keluar anda setiap sepuluh minit",
     ),
+    "april": MessageLookupByLibrary.simpleMessage("April"),
+    "aprilShort": MessageLookupByLibrary.simpleMessage("Apr"),
     "askAFamilyMemberIf": MessageLookupByLibrary.simpleMessage(
       "Tanya ahli keluarga sama ada notis tersebut kelihatan asli.",
     ),
@@ -467,9 +544,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "attackersUseAutomatedScriptsTo": MessageLookupByLibrary.simpleMessage(
       "Penyerang menggunakan skrip automatik untuk meneka kata laluan dengan pantas sehingga satu sepadan dengan akaun.",
     ),
+    "august": MessageLookupByLibrary.simpleMessage("Ogos"),
+    "augustShort": MessageLookupByLibrary.simpleMessage("Ogos"),
     "automatedChecksCanMissContext": MessageLookupByLibrary.simpleMessage(
       "Semakan automatik boleh terlepas pandang konteks, penyamaran, atau taktik baharu.",
     ),
+    "availability": MessageLookupByLibrary.simpleMessage("Ketersediaan"),
     "avoidClickingShadyLinksThat": MessageLookupByLibrary.simpleMessage(
       "Elakkan menekan pautan meragukan yang merekodkan alamat IP rumah anda",
     ),
@@ -492,6 +572,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "backUpImportantSchoolWork": MessageLookupByLibrary.simpleMessage(
       "Sandarkan kerja sekolah dan foto penting ke awan atau storan luaran",
     ),
+    "badgesUnlocked": m2,
     "bahasaMelayu": MessageLookupByLibrary.simpleMessage("Bahasa Melayu"),
     "bankAktivitiLuarBiasaDikesan": MessageLookupByLibrary.simpleMessage(
       "BANK: Aktiviti luar biasa dikesan. Sahkan akaun anda sekarang di ",
@@ -500,6 +581,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Butiran kad bank atau maklumat peribadi",
     ),
     "bankSupport": MessageLookupByLibrary.simpleMessage("Sokongan Bank"),
+    "bankSuspensionMessage": MessageLookupByLibrary.simpleMessage(
+      "Pelanggan Yang Dihormati,\n\nAkses perbankan dalam talian anda akan digantung hari ini kerana aktiviti log masuk luar biasa. Buka borang HTML yang dilampirkan dan masukkan kata laluan anda untuk mengekalkan akaun aktif.\n\nYang benar,\nPasukan Keselamatan Akaun",
+    ),
     "bankTidakSepatutnyaMemintaKod": MessageLookupByLibrary.simpleMessage(
       "Bank tidak sepatutnya meminta kod sekali guna melalui mesej",
     ),
@@ -530,6 +614,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "blockTheScanningIpOn": MessageLookupByLibrary.simpleMessage(
       "Sekat IP yang mengimbas pada tembok api anda",
     ),
+    "blocked": MessageLookupByLibrary.simpleMessage("Disekat"),
     "blockedByFirewall": MessageLookupByLibrary.simpleMessage(
       "Disekat oleh tembok api",
     ),
@@ -538,6 +623,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "blockingStatusUnavailable": MessageLookupByLibrary.simpleMessage(
       "Status sekatan tidak tersedia",
+    ),
+    "bothTasksDoneBonusReady": MessageLookupByLibrary.simpleMessage(
+      "Kedua-dua tugas selesai · bonus sedia untuk dituntut",
+    ),
+    "bothTasksDoneXpEarned": MessageLookupByLibrary.simpleMessage(
+      "Kedua-dua tugas selesai · +500 XP diperoleh",
     ),
     "botsConstantlyScanDefaultRemote": MessageLookupByLibrary.simpleMessage(
       "Bot sentiasa mengimbas port jauh lalai, jadi mematikannya apabila tidak digunakan atau menguncinya dengan MFA menghentikan pencerobohan mudah.",
@@ -548,6 +639,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "breakdown": MessageLookupByLibrary.simpleMessage("Pecahan"),
     "broAreYouStillJoining": MessageLookupByLibrary.simpleMessage(
       "Bro, masih nak sertai futsal jam 8 malam ini? Saya boleh belikan minuman untuk anda dalam perjalanan.",
+    ),
+    "browserUpdateMessage": MessageLookupByLibrary.simpleMessage(
+      "Kemas Kini Pelayar Kritikal Diperlukan! Muat turun Update_Patch.exe sekarang atau pelayar anda akan berhenti berfungsi.",
     ),
     "browserWarningsAboutUnsafeOr": MessageLookupByLibrary.simpleMessage(
       "Amaran pelayar tentang sijil yang tidak selamat atau tidak sah",
@@ -586,6 +680,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "callYourFriendOnTheir": MessageLookupByLibrary.simpleMessage(
       "Hubungi rakan anda melalui nombor telefon sebenar mereka untuk memberi amaran",
     ),
+    "campusItScheduledMaintenance": MessageLookupByLibrary.simpleMessage(
+      "IT Kampus · Penyelenggaraan berjadual",
+    ),
     "campusLibrary": MessageLookupByLibrary.simpleMessage(
       "Perpustakaan Kampus",
     ),
@@ -596,12 +693,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "cardPaymentsSentToA": MessageLookupByLibrary.simpleMessage(
       "Pembayaran kad yang dihantar ke akaun penipu",
     ),
-    "cardProgress": m0,
+    "cardProgress": m3,
     "catchThePressureTacticsIn": MessageLookupByLibrary.simpleMessage(
       "Kenal pasti taktik desakan dalam mesej teks yang mencurigakan",
     ),
+    "categoryAttack": MessageLookupByLibrary.simpleMessage("SERANGAN"),
+    "categoryScam": MessageLookupByLibrary.simpleMessage("PENIPUAN"),
+    "categoryScanning": MessageLookupByLibrary.simpleMessage("IMBASAN"),
+    "categoryThreat": MessageLookupByLibrary.simpleMessage("ANCAMAN"),
     "causeFrustratingLagAndDelays": MessageLookupByLibrary.simpleMessage(
       "Menyebabkan kelengahan dan kelewatan yang menjengkelkan semasa waktu puncak",
+    ),
+    "challengeAnswerSaveFailed": m4,
+    "challengeLoadFailed": m5,
+    "challengeProgressSaveFailed": m6,
+    "challengeReviewBadgeSaveFailed": m7,
+    "challengeReviewIdentifyFailed": MessageLookupByLibrary.simpleMessage(
+      "Ulasan ini tidak dapat dikenal pasti. Sila mulakan semula.",
     ),
     "changeLanguageToBahasaMelayu": MessageLookupByLibrary.simpleMessage(
       "Tukar bahasa kepada Bahasa Melayu",
@@ -674,6 +782,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "checkRelevantOfficialSourcesBefore": MessageLookupByLibrary.simpleMessage(
       "Semak sumber rasmi yang berkaitan sebelum berkongsi.",
+    ),
+    "checkShopeeOfficialAppOffer": MessageLookupByLibrary.simpleMessage(
+      "Semak tawaran dalam aplikasi rasmi Shopee.",
     ),
     "checkStorageWarningsInThe": MessageLookupByLibrary.simpleMessage(
       "Semak amaran storan dalam perkhidmatan yang anda buka secara langsung, bukan melalui pautan yang mendesak.",
@@ -763,6 +874,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "closeThreatDetails": MessageLookupByLibrary.simpleMessage(
       "Tutup butiran ancaman.",
     ),
+    "cloudFilesDeletedMessage": MessageLookupByLibrary.simpleMessage(
+      "“Fail anda akan dipadam hari ini. Log masuk di sini segera untuk mengekalkannya.”",
+    ),
+    "cloudStorageUnexpectedMessage": MessageLookupByLibrary.simpleMessage(
+      "Storan Awan · Mesej tidak dijangka",
+    ),
+    "cloudStorageWarningMessage": MessageLookupByLibrary.simpleMessage(
+      "Amaran,\n\nStoran awan anda sudah penuh 100%. Log masuk menggunakan pautan pengesahan yang dilampirkan dalam masa 1 jam atau semua foto dan fail segerak anda akan dipadam secara kekal.\n\nTerima kasih,\nSokongan Storan Awan",
+    ),
+    "codingWorkshopMessage": MessageLookupByLibrary.simpleMessage(
+      "Ditaja: Bengkel pengaturcaraan percuma untuk pelajar. Lihat jadual di portal pembelajaran sekolah anda.",
+    ),
     "collectDetailsThatMakeScam": MessageLookupByLibrary.simpleMessage(
       "Mengumpul butiran yang menjadikan mesej penipuan kelihatan asli",
     ),
@@ -784,7 +907,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "complete50BlockOrUnblock": MessageLookupByLibrary.simpleMessage(
       "Lengkapkan 50 tindakan sekat atau nyahsekat.",
     ),
+    "completedTasksFinishBoth": m8,
     "completedToday": MessageLookupByLibrary.simpleMessage("Selesai hari ini"),
+    "confidentiality": MessageLookupByLibrary.simpleMessage("Kerahsiaan"),
     "confirmWithYourClassmateAnother": MessageLookupByLibrary.simpleMessage(
       "Sahkan dengan rakan sekelas anda melalui cara lain.",
     ),
@@ -809,14 +934,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "copySensitiveFilesBeforeLocking": MessageLookupByLibrary.simpleMessage(
       "Menyalin fail sensitif sebelum menguncinya untuk mengugut kebocoran",
     ),
+    "correct": MessageLookupByLibrary.simpleMessage("Betul!"),
     "correctAndIncorrectResponsesAcross": MessageLookupByLibrary.simpleMessage(
       "Jawapan betul dan salah merentas semua pusingan",
     ),
     "correctAnswer": MessageLookupByLibrary.simpleMessage("Jawapan betul"),
-    "correctAnswersSummary": m1,
+    "correctAnswersSummary": m9,
     "couldNotIdentifyThisReview": MessageLookupByLibrary.simpleMessage(
       "Tidak dapat mengenal pasti ulang kaji ini. Sila mulakan semula.",
     ),
+    "couldNotLoadDailyProgress": m10,
     "couldNotLoadYourKnowledge": MessageLookupByLibrary.simpleMessage(
       "Tidak dapat memuatkan status pengetahuan anda.",
     ),
@@ -873,6 +1000,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "dailyDecisionSpotCompleted": MessageLookupByLibrary.simpleMessage(
       "Hebat sekali! Anda telah menyelesaikan Cabaran Pilihan Keputusan hari ini. Kembali esok untuk tiga soalan baharu.",
     ),
+    "dailyProgressSaveFailed": m11,
     "dailyTaskProgressCouldNot": MessageLookupByLibrary.simpleMessage(
       "Kemajuan tugas harian tidak dapat disimpan.",
     ),
@@ -881,8 +1009,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "dataIncomplete": MessageLookupByLibrary.simpleMessage(
       "DATA TIDAK LENGKAP",
     ),
+    "day": MessageLookupByLibrary.simpleMessage("Hari"),
+    "december": MessageLookupByLibrary.simpleMessage("Disember"),
+    "decemberShort": MessageLookupByLibrary.simpleMessage("Dis"),
     "decisionSpotChallenge": MessageLookupByLibrary.simpleMessage(
       "Cabaran Pilihan Keputusan",
+    ),
+    "decisionSpotCompleteMessage": MessageLookupByLibrary.simpleMessage(
+      "Hebat! Anda telah menyiapkan Cabaran Pilihan Keputusan hari ini. Kembali esok untuk tiga soalan baharu.",
     ),
     "decisionSpotExpert": MessageLookupByLibrary.simpleMessage(
       "Pakar Pilihan Keputusan",
@@ -923,6 +1057,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "destinationPort": MessageLookupByLibrary.simpleMessage("Port destinasi"),
     "detectHarmfulProgramsHidingOn": MessageLookupByLibrary.simpleMessage(
       "Kesan program berbahaya yang bersembunyi pada peranti anda",
+    ),
+    "devicePortScanningCategory": MessageLookupByLibrary.simpleMessage(
+      "Imbasan Peranti & Port",
     ),
     "deviceScanning": MessageLookupByLibrary.simpleMessage("Imbasan Peranti"),
     "deviceScanning2": MessageLookupByLibrary.simpleMessage("Imbasan peranti"),
@@ -995,6 +1132,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "dosAttack": MessageLookupByLibrary.simpleMessage("Serangan DoS"),
     "dosAttack2": MessageLookupByLibrary.simpleMessage("Serangan DoS"),
+    "dosPasswordAttacksCategory": MessageLookupByLibrary.simpleMessage(
+      "Serangan DoS & Tekaan Kata Laluan",
+    ),
     "dosTargetsAvailabilityByStopping": MessageLookupByLibrary.simpleMessage(
       "DoS menyasarkan Ketersediaan dengan menghalang pengguna yang dibenarkan daripada mengakses aplikasi, laman web, atau perkhidmatan rangkaian.",
     ),
@@ -1012,6 +1152,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "easyRemoteTaskPayingRm250": MessageLookupByLibrary.simpleMessage(
       "Tugasan jarak jauh mudah yang membayar RM250 sehari! Balas YA dan deposit RM50 untuk membuka kunci tugasan VIP.",
     ),
+    "emailFrom": m12,
     "enableMultifactorAuthenticationOnAll":
         MessageLookupByLibrary.simpleMessage(
           "Aktifkan pengesahan berbilang faktor pada semua aplikasi penting",
@@ -1039,9 +1180,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Walaupun penipu mencuri kata laluan anda, mereka tetap tidak boleh masuk tanpa kelulusan telefon atau kod pengesah anda.",
     ),
     "experienceLevel": MessageLookupByLibrary.simpleMessage("Tahap Pengalaman"),
-    "experienceLevelCapped": m2,
-    "experienceLevelOf100": m3,
-    "experienceLevelTooltip": m4,
+    "experienceLevelCapped": m13,
+    "experienceLevelOf100": m14,
+    "experienceLevelTooltip": m15,
     "experienceProgressCouldNotBe": MessageLookupByLibrary.simpleMessage(
       "Kemajuan pengalaman tidak dapat disimpan.",
     ),
@@ -1063,6 +1204,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "fakeSenderDomainsThreatsOf": MessageLookupByLibrary.simpleMessage(
       "Domain penghantar palsu, ancaman penutupan segera, dan lampiran log masuk HTML ialah tanda pancingan data yang biasa. Semak akaun anda dalam aplikasi bank rasmi.",
     ),
+    "february": MessageLookupByLibrary.simpleMessage("Februari"),
+    "februaryShort": MessageLookupByLibrary.simpleMessage("Feb"),
     "fileNamesEndWithStrange": MessageLookupByLibrary.simpleMessage(
       "Nama fail berakhir dengan sambungan baharu yang pelik dan tidak dikenali",
     ),
@@ -1107,6 +1250,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "finishTheDailyDecisionSpot6": MessageLookupByLibrary.simpleMessage(
       "Selesaikan Cabaran Pilihan Keputusan harian sebanyak 500 kali.",
     ),
+    "finishTodaysChallenge": MessageLookupByLibrary.simpleMessage(
+      "Tamatkan cabaran hari ini",
+    ),
     "firewallAlert": MessageLookupByLibrary.simpleMessage(
       "Makluman Tembok Api",
     ),
@@ -1117,6 +1263,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "firstSignals": MessageLookupByLibrary.simpleMessage("Isyarat Awal"),
     "fiveEqualPartsOfYour": MessageLookupByLibrary.simpleMessage(
       "Lima bahagian sama rata bagi pangkat anda",
+    ),
+    "followProviderStatusUpdatesAndWait": MessageLookupByLibrary.simpleMessage(
+      "Ikuti kemas kini status penyedia dan tunggu.",
     ),
     "followTheCluesBeforeYou": MessageLookupByLibrary.simpleMessage(
       "Ikuti petunjuk sebelum anda menekan pautan",
@@ -1130,6 +1279,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forgetPublicWifiNetworksAfter": MessageLookupByLibrary.simpleMessage(
       "Lupakan rangkaian Wi-Fi awam selepas keluar",
     ),
+    "forward": MessageLookupByLibrary.simpleMessage("Kirim Semula"),
     "forwardItToAGroup": MessageLookupByLibrary.simpleMessage(
       "Majukannya ke sembang kumpulan untuk melihat sama ada ia berfungsi",
     ),
@@ -1139,6 +1289,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forwardYourBankingOtpMessages": MessageLookupByLibrary.simpleMessage(
       "Memajukan mesej OTP perbankan anda terus kepada penipu",
     ),
+    "fridayShort": MessageLookupByLibrary.simpleMessage("Jum"),
     "fullAccessToYourAccount": MessageLookupByLibrary.simpleMessage(
       "Akses penuh kepada akaun dan mesej peribadi anda",
     ),
@@ -1147,6 +1298,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "gajiLuarBiasaTinggiDan": MessageLookupByLibrary.simpleMessage(
       "Gaji luar biasa tinggi dan desakan untuk bertindak segera",
+    ),
+    "gameCompleteSummary": m16,
+    "gameCreditsMessage": MessageLookupByLibrary.simpleMessage(
+      "Hai Pemain,\n\nTahniah! Anda dipilih secara rawak untuk 5,000 kredit permainan percuma. Balas e-mel ini dengan nama pengguna dan kata laluan anda dalam masa 2 jam supaya kami boleh menambah kredit anda.\n\nTerima kasih,\nPasukan Ganjaran Pemain",
+    ),
+    "gamingConsolePrizeMessage": MessageLookupByLibrary.simpleMessage(
+      "Tahniah! Anda dipilih untuk konsol permainan percuma. Log masuk dengan akaun anda di sini: [pautan]",
     ),
     "gatherPersonalCluesFromPublic": MessageLookupByLibrary.simpleMessage(
       "Mengumpul petunjuk peribadi daripada catatan sosial awam",
@@ -1207,6 +1365,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "homeWifiRouter": MessageLookupByLibrary.simpleMessage(
       "Penghala Wi-Fi Rumah",
     ),
+    "hoursMinutesLeft": m17,
     "howCanIAvoidIt": MessageLookupByLibrary.simpleMessage(
       "Bagaimana cara mengelakkannya?",
     ),
@@ -1284,6 +1443,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Dalam serangan pengisian kredensial, penggodam menguji kata laluan yang bocor daripada satu pelanggaran data pada e-mel, bank, dan akaun sosial anda.",
     ),
     "inThisApp": MessageLookupByLibrary.simpleMessage("Dalam aplikasi ini"),
+    "incorrect": MessageLookupByLibrary.simpleMessage("Tidak betul"),
     "incorrectAnswer": MessageLookupByLibrary.simpleMessage("Jawapan salah"),
     "instagramLogin": MessageLookupByLibrary.simpleMessage(
       "Log Masuk Instagram",
@@ -1297,6 +1457,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "installSilentlyInTheBackground": MessageLookupByLibrary.simpleMessage(
       "Dipasang secara senyap di latar belakang apabila anda menjalankan fail tersebut",
     ),
+    "integrity": MessageLookupByLibrary.simpleMessage("Integriti"),
     "interruptNormalAccessForRegular": MessageLookupByLibrary.simpleMessage(
       "Mengganggu akses biasa bagi pengguna tetap",
     ),
@@ -1402,6 +1563,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "janganBukaPautanAtauKongsi": MessageLookupByLibrary.simpleMessage(
       "Jangan buka pautan atau kongsi kod. Semak akaun melalui aplikasi ",
     ),
+    "january": MessageLookupByLibrary.simpleMessage("Januari"),
+    "januaryShort": MessageLookupByLibrary.simpleMessage("Jan"),
     "jawapanLatihanBukanBuktiSahkan": MessageLookupByLibrary.simpleMessage(
       "Jawapan latihan bukan bukti. Sahkan melalui saluran lain yang dipercayai.",
     ),
@@ -1411,6 +1574,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "joinAFreeOrPoorly": MessageLookupByLibrary.simpleMessage(
       "Menyertai hotspot Wi-Fi awam percuma atau kurang selamat",
     ),
+    "july": MessageLookupByLibrary.simpleMessage("Julai"),
+    "julyShort": MessageLookupByLibrary.simpleMessage("Jul"),
+    "june": MessageLookupByLibrary.simpleMessage("Jun"),
+    "juneShort": MessageLookupByLibrary.simpleMessage("Jun"),
     "justNow": MessageLookupByLibrary.simpleMessage("Baru sebentar tadi"),
     "keepAppsAndDevicesUpdated": MessageLookupByLibrary.simpleMessage(
       "Pastikan aplikasi dan peranti sentiasa dikemas kini",
@@ -1517,9 +1684,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Biarkan kata laluan lalai supaya anda tidak lupa",
     ),
     "less": MessageLookupByLibrary.simpleMessage("Kurang"),
-    "lessonCountDetail": m5,
+    "lessonCountDetail": m18,
     "letTheResponsibleAdministratorReview": MessageLookupByLibrary.simpleMessage(
       "Biarkan pentadbir yang bertanggungjawab menyemak aktiviti rangkaian yang tidak dikenali menggunakan alat yang diluluskan.",
+    ),
+    "libraryReminderMessage": MessageLookupByLibrary.simpleMessage(
+      "Hai,\n\nIni peringatan ringkas bahawa buku pinjaman anda perlu dipulangkan Rabu depan. Anda boleh memperbaharuinya di kaunter perpustakaan utama sebelum tarikh tamat.\n\nYang benar,\nMeja Perpustakaan Kampus",
     ),
     "lihatKeputusan": MessageLookupByLibrary.simpleMessage("Lihat keputusan"),
     "likelySafe": MessageLookupByLibrary.simpleMessage("Kemungkinan selamat"),
@@ -1529,6 +1699,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "listEveryActiveServiceFound": MessageLookupByLibrary.simpleMessage(
       "Senaraikan setiap perkhidmatan aktif yang ditemui pada peranti",
     ),
+    "liveAnalyticsOverview": m19,
     "localRuleAnalysis": MessageLookupByLibrary.simpleMessage(
       "Analisis Peraturan Tempatan",
     ),
@@ -1586,6 +1757,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "manyConnectionAttemptsTargetPorts": MessageLookupByLibrary.simpleMessage(
       "Banyak percubaan sambungan menyasarkan port yang tidak digunakan oleh pasukan anda.",
     ),
+    "march": MessageLookupByLibrary.simpleMessage("Mac"),
+    "marchShort": MessageLookupByLibrary.simpleMessage("Mac"),
     "markAsLearned": MessageLookupByLibrary.simpleMessage(
       "Tandakan sebagai Dipelajari",
     ),
@@ -1593,6 +1766,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Padankan perisian anda dengan senarai umum pepijat yang diketahui",
     ),
     "maxRank": MessageLookupByLibrary.simpleMessage("PANGKAT MAKSIMUM"),
+    "may": MessageLookupByLibrary.simpleMessage("Mei"),
+    "mayShort": MessageLookupByLibrary.simpleMessage("Mei"),
     "maybankAlert": MessageLookupByLibrary.simpleMessage("Makluman Maybank"),
     "mesejBiasaDalamSaluranYang": MessageLookupByLibrary.simpleMessage(
       "Mesej biasa dalam saluran yang dikenali",
@@ -1605,7 +1780,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "messageContent": MessageLookupByLibrary.simpleMessage("Kandungan Mesej"),
     "messageContent2": MessageLookupByLibrary.simpleMessage("KANDUNGAN MESEJ"),
-    "messageExceedsMaximumLength": m6,
+    "messageExceedsMaximumLength": m20,
     "messageLinkOrTextTo": MessageLookupByLibrary.simpleMessage(
       "Mesej, pautan, atau teks untuk dinilai",
     ),
@@ -1616,7 +1791,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Mesej yang dihantar daripada nombor telefon bimbit peribadi rawak",
     ),
     "microsoftAccount": MessageLookupByLibrary.simpleMessage("Akaun Microsoft"),
+    "minutesLeft": m21,
     "monFri": MessageLookupByLibrary.simpleMessage("Isn - Jum"),
+    "mondayShort": MessageLookupByLibrary.simpleMessage("Isn"),
+    "month": MessageLookupByLibrary.simpleMessage("Bulan"),
     "more": MessageLookupByLibrary.simpleMessage("Lebih"),
     "mostRecentThreat": MessageLookupByLibrary.simpleMessage(
       "Ancaman paling terkini",
@@ -1627,6 +1805,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "multipleUsersReportTheSame": MessageLookupByLibrary.simpleMessage(
       "Ramai pengguna melaporkan perkhidmatan yang sama tergendala serentak",
     ),
+    "mumPickupMessage": MessageLookupByLibrary.simpleMessage(
+      "Saya sedang menjemput anda di pintu masuk biasa selepas latihan. Hubungi saya jika rancangan berubah.",
+    ),
     "mustBeGreaterThanZero": MessageLookupByLibrary.simpleMessage(
       "Mesti lebih besar daripada sifar.",
     ),
@@ -1636,6 +1817,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "mustProvideOneCategoryFor": MessageLookupByLibrary.simpleMessage(
       "Mesti menyediakan satu kategori untuk setiap senario.",
     ),
+    "navAnalytics": MessageLookupByLibrary.simpleMessage("Analitik"),
+    "navBadge": MessageLookupByLibrary.simpleMessage("Lencana"),
+    "navHome": MessageLookupByLibrary.simpleMessage("Utama"),
+    "navLearn": MessageLookupByLibrary.simpleMessage("Belajar"),
     "navigateToPlay": MessageLookupByLibrary.simpleMessage(
       "Navigasi untuk bermain",
     ),
@@ -1651,6 +1836,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "networkMonitor": MessageLookupByLibrary.simpleMessage(
       "Pemantau Rangkaian",
     ),
+    "networkMonitorServiceDisruption": MessageLookupByLibrary.simpleMessage(
+      "Pemantau rangkaian · Gangguan perkhidmatan",
+    ),
     "networkProtector": MessageLookupByLibrary.simpleMessage(
       "Pelindung Rangkaian",
     ),
@@ -1659,6 +1847,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "neverInstallApkFilesSent": MessageLookupByLibrary.simpleMessage(
       "Jangan sekali-kali memasang fail APK yang dihantar melalui WhatsApp atau Telegram",
+    ),
+    "neverInstallAppsAtStrangersRequest": MessageLookupByLibrary.simpleMessage(
+      "Jangan pasang aplikasi atas permintaan orang yang tidak dikenali. Tanya orang dewasa yang dipercayai atau pentadbir peranti.",
     ),
     "neverOpenUnexpectedZipOr": MessageLookupByLibrary.simpleMessage(
       "Jangan sekali-kali membuka lampiran zip atau boleh laku yang tidak dijangka",
@@ -1729,6 +1920,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "noThreatsInTheLast": MessageLookupByLibrary.simpleMessage(
       "Tiada ancaman dalam 10 minit terakhir",
     ),
+    "normalSaleExplanation": MessageLookupByLibrary.simpleMessage(
+      "Ini ialah notis jualan biasa daripada kedai yang dikenali. Jika tidak pasti, buka laman rasmi kedai itu sendiri.",
+    ),
     "notBlocked": MessageLookupByLibrary.simpleMessage("TIDAK DISEKAT"),
     "notBlocked2": MessageLookupByLibrary.simpleMessage("Tidak disekat"),
     "notLearned": MessageLookupByLibrary.simpleMessage("BELUM DIPELAJARI"),
@@ -1740,6 +1934,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "noteBirthdatesPetNamesAnd": MessageLookupByLibrary.simpleMessage(
       "Mencatat tarikh lahir, nama haiwan peliharaan, serta lencana sekolah atau kerja",
+    ),
+    "notebookSaleMessage": MessageLookupByLibrary.simpleMessage(
+      "Ditaja: Jimat 20% untuk buku nota di kedai bekalan sekolah rasmi. Tawaran tamat Ahad.",
     ),
     "noticeTheLookalikeDomainName": MessageLookupByLibrary.simpleMessage(
       "Perhatikan nama domain yang seakan-akan sama dan ancaman denda palsu. Sentiasa semak pengebilan langganan terus dalam aplikasi atau laman web rasmi.",
@@ -1754,6 +1951,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "notificationsEnabled": MessageLookupByLibrary.simpleMessage(
       "Pemberitahuan diaktifkan",
     ),
+    "november": MessageLookupByLibrary.simpleMessage("November"),
+    "novemberShort": MessageLookupByLibrary.simpleMessage("Nov"),
+    "october": MessageLookupByLibrary.simpleMessage("Oktober"),
+    "octoberShort": MessageLookupByLibrary.simpleMessage("Okt"),
     "onceYouEnterYourCard": MessageLookupByLibrary.simpleMessage(
       "Sebaik sahaja anda memasukkan butiran kad untuk bayaran kecil tersebut, penipu menggunakan maklumat kad itu untuk mengeluarkan jumlah yang jauh lebih besar.",
     ),
@@ -1814,6 +2015,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "openYourOfficialEwalletApp": MessageLookupByLibrary.simpleMessage(
       "Buka aplikasi e-dompet rasmi anda untuk menyemak makluman.",
     ),
+    "other": MessageLookupByLibrary.simpleMessage("Lain-lain"),
+    "others": MessageLookupByLibrary.simpleMessage("Lain-lain"),
     "overloadTheTargetBandwidthOr": MessageLookupByLibrary.simpleMessage(
       "Membebankan lebar jalur atau baris gilir sambungan sasaran",
     ),
@@ -1824,7 +2027,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Berkongsi Berlebihan Dalam Talian",
     ),
     "pancinganData": MessageLookupByLibrary.simpleMessage("Pancingan data"),
-    "partialAnswerCount": m7,
+    "parcelDeliveryFeeMessage": MessageLookupByLibrary.simpleMessage(
+      "Penghantaran bungkusan gagal kerana yuran alamat RM1.50. Bayar di sini sebelum pukul 6 petang atau barang akan dipulangkan: [pautan]",
+    ),
+    "partialAnswerCount": m22,
     "partlyCorrect": MessageLookupByLibrary.simpleMessage(
       "Sebahagiannya betul",
     ),
@@ -1846,6 +2052,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "passwordResetEmailsYouNever": MessageLookupByLibrary.simpleMessage(
       "E-mel tetapan semula kata laluan yang tidak pernah anda minta",
+    ),
+    "passwordResetToolMessage": MessageLookupByLibrary.simpleMessage(
+      "Notis Segera,\n\nSemua pelajar mesti memuat turun dan menjalankan fail Password_Reset_Tool.exe yang dilampirkan sebelum tengah malam untuk mengekalkan akses Wi-Fi kampus.\n\nJabatan IT,\nMeja Bantuan Kampus",
     ),
     "passwordguessingActivity": MessageLookupByLibrary.simpleMessage(
       "Aktiviti Tekaan Kata Laluan",
@@ -1884,6 +2093,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "paymentInCryptocurrencyOrGift": MessageLookupByLibrary.simpleMessage(
       "Pembayaran menggunakan mata wang kripto atau kad hadiah untuk membuka fail anda",
     ),
+    "peakCount": m23,
+    "peakOnDate": m24,
     "penipuanAtauMencurigakan": MessageLookupByLibrary.simpleMessage(
       "Penipuan atau mencurigakan",
     ),
@@ -1901,6 +2112,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "phishingAttacksSentThroughSms": MessageLookupByLibrary.simpleMessage(
       "Serangan pancingan data yang dihantar melalui mesej teks SMS",
+    ),
+    "phishingLinksTextScamsCategory": MessageLookupByLibrary.simpleMessage(
+      "Pautan Pancingan Data & Penipuan Teks",
     ),
     "phishingScam": MessageLookupByLibrary.simpleMessage(
       "Penipuan Pancingan Data",
@@ -1964,6 +2178,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Berlatih dengan pancingan data, deepfake dan dakwaan palsu",
     ),
     "precisionDefender": MessageLookupByLibrary.simpleMessage("Pembela Tepat"),
+    "presentationSlidesMessage": MessageLookupByLibrary.simpleMessage(
+      "Hai,\n\nSaya sudah menyiapkan bahagian slaid pembentangan saya untuk esok. Beritahu saya jika saiz fon kelihatan sesuai semasa anda menyemaknya kemudian.\n\nRakan anda,\nThomas",
+    ),
     "pressAllowOnTheBrowser": MessageLookupByLibrary.simpleMessage(
       "Tekan Benarkan pada kotak pemberitahuan pelayar di atas untuk membuktikan anda bukan robot dan membuka kunci video.",
     ),
@@ -1999,12 +2216,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Mendesak anda menekan pautan atau menghantar kod pengesahan",
     ),
     "qrCodeScam": MessageLookupByLibrary.simpleMessage("Penipuan Kod QR"),
+    "questionProgress": m25,
     "quickLearner": MessageLookupByLibrary.simpleMessage("Pembelajar Pantas"),
     "quickMoneyTransfersSentOut": MessageLookupByLibrary.simpleMessage(
       "Pemindahan wang pantas yang dihantar atas dasar percaya",
     ),
     "quickPractice": MessageLookupByLibrary.simpleMessage("Latihan pantas"),
-    "quickSpotProgress": m8,
+    "quickSpotProgress": m26,
     "quickTest": MessageLookupByLibrary.simpleMessage("Ujian Pantas"),
     "quietlyEncryptFilesAcrossYour": MessageLookupByLibrary.simpleMessage(
       "Menyulitkan fail secara senyap merentas peranti dan pemacu bersambung anda",
@@ -2012,6 +2230,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "quizWhiz": MessageLookupByLibrary.simpleMessage("Jaguh Kuiz"),
     "rank": MessageLookupByLibrary.simpleMessage("PANGKAT"),
     "rankPath": MessageLookupByLibrary.simpleMessage("LALUAN PANGKAT"),
+    "rankStatusCompleted": MessageLookupByLibrary.simpleMessage("SELESAI"),
+    "rankStatusCurrent": MessageLookupByLibrary.simpleMessage("SEMASA"),
+    "rankStatusLocked": MessageLookupByLibrary.simpleMessage("DIKUNCI"),
     "ransomwareIsASevereType": MessageLookupByLibrary.simpleMessage(
       "Ransomware ialah sejenis perisian hasad yang teruk yang mengacak foto peribadi, tugasan sekolah, dan fail anda, serta menuntut wang untuk membukanya.",
     ),
@@ -2134,6 +2355,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "repeatedFailedSigninAlertsIn": MessageLookupByLibrary.simpleMessage(
       "Makluman log masuk gagal yang berulang dalam e-mel anda",
     ),
+    "repeatedRefreshingAddsTraffic": MessageLookupByLibrary.simpleMessage(
+      "Memuat semula berulang boleh menambah trafik. Tunggu kemas kini pemilik perkhidmatan.",
+    ),
     "replayTheDecisionSpotQuestions": MessageLookupByLibrary.simpleMessage(
       "Main semula soalan Pilihan Keputusan sekali.",
     ),
@@ -2152,6 +2376,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "replayTheDecisionSpotQuestions6": MessageLookupByLibrary.simpleMessage(
       "Main semula soalan Pilihan Keputusan sebanyak 200 kali.",
     ),
+    "replayTodaysSet": MessageLookupByLibrary.simpleMessage(
+      "Main semula set hari ini",
+    ),
+    "reply": MessageLookupByLibrary.simpleMessage("Balas"),
     "replyOnInstagramAskingIf": MessageLookupByLibrary.simpleMessage(
       "Balas di Instagram untuk bertanya sama ada mereka benar",
     ),
@@ -2214,6 +2442,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Semak siapa yang boleh melihat senarai rakan dan foto yang ditanda",
     ),
     "riskLevel": MessageLookupByLibrary.simpleMessage("Tahap Risiko"),
+    "rm500GiftCardPrize": MessageLookupByLibrary.simpleMessage(
+      "Anda memenangi kad hadiah RM500! Tuntut hadiah anda dalam 10 minit: [pautan]",
+    ),
     "rm80RegistrationFeeByEwallet": MessageLookupByLibrary.simpleMessage(
       "yuran pendaftaran RM80 melalui e-dompet hari ini untuk menempah tempat anda.",
     ),
@@ -2274,6 +2505,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "savedToLibrary": MessageLookupByLibrary.simpleMessage(
       "Disimpan ke pustaka!",
     ),
+    "savingAnswer": MessageLookupByLibrary.simpleMessage("Menyimpan…"),
     "savingProgress": MessageLookupByLibrary.simpleMessage(
       "Sedang menyimpan kemajuan...",
     ),
@@ -2315,8 +2547,14 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "schoolIt": MessageLookupByLibrary.simpleMessage("IT Sekolah"),
     "schoolItNotice": MessageLookupByLibrary.simpleMessage("Notis IT Sekolah"),
+    "schoolPortalExpectedNotice": MessageLookupByLibrary.simpleMessage(
+      "Portal sekolah · Notis dijangka",
+    ),
     "schoolRoboticsClub": MessageLookupByLibrary.simpleMessage(
       "Kelab Robotik Sekolah",
+    ),
+    "scienceExhibitionMessage": MessageLookupByLibrary.simpleMessage(
+      "Hai semua,\n\nPameran sains bermula hari Jumaat ini pada pukul 9:00 pagi di dewan utama. Sila bawa poster bercetak sebelum 8:30 pagi untuk menyediakan gerai anda.\n\nJumpa anda di sana,\nCik Lee",
     ),
     "scoreCalculation": MessageLookupByLibrary.simpleMessage("Pengiraan Skor"),
     "searchForThePrizeOffer": MessageLookupByLibrary.simpleMessage(
@@ -2382,6 +2620,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "sendingAFakeParcelDelivery": MessageLookupByLibrary.simpleMessage(
       "Menghantar pautan penghantaran bungkusan palsu melalui SMS",
     ),
+    "september": MessageLookupByLibrary.simpleMessage("September"),
+    "septemberShort": MessageLookupByLibrary.simpleMessage("Sep"),
     "serviceFingerprinting": MessageLookupByLibrary.simpleMessage(
       "Cap Jari Perkhidmatan",
     ),
@@ -2400,6 +2640,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "shareOfAlertsAcrossSix": MessageLookupByLibrary.simpleMessage(
       "Peratusan makluman merentas enam ancaman dan lain-lain",
     ),
+    "shareOfAnswers": m27,
     "shareTheCodeToKeep": MessageLookupByLibrary.simpleMessage(
       "Kongsi kod tersebut untuk memastikan akaun anda kekal aktif.",
     ),
@@ -2497,9 +2738,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "startWithYourMainEmail": MessageLookupByLibrary.simpleMessage(
       "Mulakan dengan e-mel utama dan akaun perbankan anda terlebih dahulu",
     ),
-    "statsDetailWithPartial": m9,
-    "statsDetailWithoutPartial": m10,
-    "status": MessageLookupByLibrary.simpleMessage("Status"),
+    "statsDetailWithPartial": m28,
+    "statsDetailWithoutPartial": m29,
+    "status": MessageLookupByLibrary.simpleMessage("Keadaan"),
     "status2": MessageLookupByLibrary.simpleMessage("STATUS"),
     "stayAlert": MessageLookupByLibrary.simpleMessage("Sentiasa berwaspada"),
     "steadyGuardian": MessageLookupByLibrary.simpleMessage("Penjaga Mantap"),
@@ -2533,8 +2774,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "strangePopupAdsOrBrowser": MessageLookupByLibrary.simpleMessage(
       "Iklan tetingkap timbul yang pelik atau perubahan halaman utama pelayar",
     ),
+    "streamingPaymentMessage": MessageLookupByLibrary.simpleMessage(
+      "Hai,\n\nBayaran penstriman bulanan anda gagal dan pelan anda ditahan. Kemas kini butiran kad kredit anda di sini untuk mengelakkan yuran lewat: [pautan]\n\nPasukan Sokongan,\nPengebilan StreamFlix",
+    ),
     "strongProtection": MessageLookupByLibrary.simpleMessage(
       "Perlindungan kukuh",
+    ),
+    "studentGrantMessage": MessageLookupByLibrary.simpleMessage(
+      "Hai Pelajar,\n\nAnda layak menerima geran pendidikan belia RM1,500! Untuk menuntut dana anda, balas dengan foto jelas IC dan nombor kad bank anda hari ini.\n\nYang benar,\nJawatankuasa Geran Pelajar",
     ),
     "suaraYangDikenaliBolehDitiru": MessageLookupByLibrary.simpleMessage(
       "Suara yang dikenali boleh ditiru; suara sahaja bukan bukti identiti",
@@ -2546,6 +2793,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "suddenExtremeLagOrTotal": MessageLookupByLibrary.simpleMessage(
       "Kelengahan melampau secara tiba-tiba atau gangguan perkhidmatan sepenuhnya",
     ),
+    "sundayShort": MessageLookupByLibrary.simpleMessage("Ahd"),
     "suspicious": MessageLookupByLibrary.simpleMessage("MENCURIGAKAN"),
     "suspicious2": MessageLookupByLibrary.simpleMessage("Mencurigakan"),
     "suspiciousActivityThatDeservesCareful":
@@ -2589,6 +2837,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "PERMAINAN KAD LERET",
     ),
     "swipeChampion": MessageLookupByLibrary.simpleMessage("Juara Leretan"),
+    "swipeCount": m30,
     "swipeLeftForSafeOr": MessageLookupByLibrary.simpleMessage(
       "Leret ke kiri untuk SELAMAT atau ke kanan untuk MENCURIGAKAN",
     ),
@@ -2603,6 +2852,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "switchYourSocialMediaAccounts": MessageLookupByLibrary.simpleMessage(
       "Tukar akaun media sosial anda kepada mod peribadi",
+    ),
+    "tabletPrizeMessage": MessageLookupByLibrary.simpleMessage(
+      "Anda ialah pelawat bertuah hari ini. Masukkan alamat rumah anda untuk menuntut tablet baharu.",
     ),
     "takeAPhotoOfThe": MessageLookupByLibrary.simpleMessage(
       "Ambil foto skrin tebusan dan laporkan kepada orang dewasa yang dipercayai atau sokongan IT",
@@ -2798,6 +3050,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "thisRoutineReminderGivesClear": MessageLookupByLibrary.simpleMessage(
       "Peringatan rutin ini memberikan butiran yang jelas dan tidak meminta anda menekan pautan, membayar, atau berkongsi maklumat peribadi.",
     ),
+    "thisScenarioIsSafe": MessageLookupByLibrary.simpleMessage(
+      "Senario ini selamat.",
+    ),
+    "thisScenarioIsSuspicious": MessageLookupByLibrary.simpleMessage(
+      "Senario ini mencurigakan.",
+    ),
     "thisThreatWasDetectedAnd": MessageLookupByLibrary.simpleMessage(
       "Ancaman ini telah dikesan dan direkodkan.",
     ),
@@ -2848,6 +3106,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tierAssignmentIsAProject": MessageLookupByLibrary.simpleMessage(
       "Penetapan tahap ialah panduan pembelajaran projek; ikuti tahap yang ditunjukkan oleh makluman sebenar.",
     ),
+    "tierLabel": m31,
     "toBlockYourKeyboardFrom": MessageLookupByLibrary.simpleMessage(
       "Untuk menyekat papan kekunci anda daripada menaip",
     ),
@@ -2889,6 +3148,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "toYou": MessageLookupByLibrary.simpleMessage("Kepada: Anda"),
     "top": MessageLookupByLibrary.simpleMessage("TERATAS"),
+    "totalAlerts": m32,
+    "totalEvents": m33,
     "totalHitCount": MessageLookupByLibrary.simpleMessage("JUMLAH BACAAN"),
     "totalScore": MessageLookupByLibrary.simpleMessage("Jumlah Skor:"),
     "trafficFromThisSourceIp": MessageLookupByLibrary.simpleMessage(
@@ -2916,6 +3177,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tryAgainLaterWhenThe": MessageLookupByLibrary.simpleMessage(
       "Cuba lagi kemudian apabila perkhidmatan tersedia.",
     ),
+    "tryThis": m34,
     "tryToBlockOrDisrupt": MessageLookupByLibrary.simpleMessage(
       "Cuba menyekat atau mengganggu imbasan rangkaian sekolah.",
     ),
@@ -3002,21 +3264,25 @@ class MessageLookup extends MessageLookupByLibrary {
     "unableToLoadAlertCount": MessageLookupByLibrary.simpleMessage(
       "Tidak dapat memuatkan kiraan makluman",
     ),
+    "unableToLoadAnalytics": m35,
     "unableToLoadBadgeProgress": MessageLookupByLibrary.simpleMessage(
       "Tidak dapat memuatkan kemajuan lencana",
     ),
+    "unableToLoadSwipeAnalytics": m36,
     "unableToLoadSwipeSafety": MessageLookupByLibrary.simpleMessage(
       "Tidak dapat memuatkan kemajuan Keselamatan Leret",
     ),
     "unableToReadTextFromClipboard": MessageLookupByLibrary.simpleMessage(
       "Tidak dapat membaca teks daripada papan keratan.",
     ),
+    "unableToRefreshAnalytics": m37,
     "unblockAnIpAddressFor": MessageLookupByLibrary.simpleMessage(
       "Nyahsekat alamat IP buat kali pertama.",
     ),
     "unblockSourceIp": MessageLookupByLibrary.simpleMessage(
       "NYAHSEKAT IP SUMBER",
     ),
+    "unblocked": MessageLookupByLibrary.simpleMessage("Tidak disekat"),
     "understandSnortAlerts": MessageLookupByLibrary.simpleMessage(
       "Fahami makluman Snort",
     ),
@@ -3062,6 +3328,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "unknownAppsOrBackgroundProcesses": MessageLookupByLibrary.simpleMessage(
       "Aplikasi tidak dikenali atau proses latar belakang yang tidak pernah anda pasang",
+    ),
+    "unknownDeviceNetworkActivity": MessageLookupByLibrary.simpleMessage(
+      "Peranti tidak dikenali · Aktiviti rangkaian",
     ),
     "unknownNumber": MessageLookupByLibrary.simpleMessage(
       "Nombor tidak diketahui",
@@ -3157,8 +3426,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "useAnApprovedAlternativeAnd": MessageLookupByLibrary.simpleMessage(
       "Gunakan alternatif yang diluluskan dan semak kemas kini.",
     ),
+    "useBankOfficialAppOrCardNumber": MessageLookupByLibrary.simpleMessage(
+      "Gunakan aplikasi rasmi bank anda atau nombor pada kad untuk menyemak makluman pembayaran yang tidak dijangka.",
+    ),
     "useBotsToTestThose": MessageLookupByLibrary.simpleMessage(
       "Menggunakan bot untuk menguji pasangan e-mel dan kata laluan yang sama di mana-mana",
+    ),
+    "useDhlOfficialAppTracking": MessageLookupByLibrary.simpleMessage(
+      "Gunakan butiran penjejakan dalam aplikasi rasmi DHL.",
     ),
     "useLongPassphrasesInsteadOf": MessageLookupByLibrary.simpleMessage(
       "Gunakan frasa laluan yang panjang berbanding perkataan pendek yang biasa",
@@ -3246,6 +3521,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "waitForProviderUpdatesInstead": MessageLookupByLibrary.simpleMessage(
       "Tunggu kemas kini daripada penyedia daripada terus menekan muat semula",
     ),
+    "waitForSchoolUpdateBeforeRetry": MessageLookupByLibrary.simpleMessage(
+      "Tunggu kemas kini sekolah sebelum mencuba lagi.",
+    ),
     "waitUntilTomorrowToCheck": MessageLookupByLibrary.simpleMessage(
       "Tunggu sehingga esok untuk menyemak baki anda",
     ),
@@ -3262,6 +3540,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "websitesLoadingOverHttpInstead": MessageLookupByLibrary.simpleMessage(
       "Laman web memuatkan melalui HTTP dan bukannya HTTPS",
     ),
+    "wednesdayShort": MessageLookupByLibrary.simpleMessage("Rab"),
     "weekdayVsWeekend": MessageLookupByLibrary.simpleMessage(
       "Hari Biasa vs Hujung Minggu",
     ),
@@ -3455,9 +3734,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "wipeTheInfectedDeviceAnd": MessageLookupByLibrary.simpleMessage(
       "Padam bersih peranti yang dijangkiti dan pulihkan fail daripada sandaran luar talian yang bersih",
     ),
+    "workshopConfirmationMessage": MessageLookupByLibrary.simpleMessage(
+      "Hai,\n\nTerima kasih kerana mendaftar Bengkel Teknologi Belia pada hari Sabtu. Tunjukkan kad pelajar anda di kaunter pendaftaran apabila tiba pada pukul 10:00 pagi.\n\nYang benar,\nPenganjur Youth TechFest",
+    ),
     "writingYourPasswordInsideYour": MessageLookupByLibrary.simpleMessage(
       "Menulis kata laluan anda di dalam bio sosial anda",
     ),
+    "xpEarned": m38,
+    "year": MessageLookupByLibrary.simpleMessage("Tahun"),
     "yesBrowsersBlockAllScams": MessageLookupByLibrary.simpleMessage(
       "Ya, pelayar menyekat semua penipuan di laman HTTPS",
     ),

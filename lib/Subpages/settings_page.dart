@@ -1,9 +1,9 @@
-import 'package:fyp_testing/generated/l10n.dart';
+import 'package:net_aware/generated/l10n.dart';
 import 'package:flutter/material.dart';
 import '../System/app_colors.dart';
 
 import '../System/app_locale.dart';
-import '../System/notification_preferences.dart';
+import '../Services/notification_preferences.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -173,14 +173,15 @@ class _SettingsPageState extends State<SettingsPage> {
         padding: const EdgeInsets.all(16),
         children: [
           Container(
-            padding: const EdgeInsets.all(16),
+            width: double.infinity,
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
                   Color.lerp(
                     AppColors.colorFF242338,
-                    AppColors.colorFF64B5F6,
-                    0.18,
+                    AppColors.colorFFB8B8C2,
+                    0.16,
                   )!,
                   AppColors.colorFF242338,
                 ],
@@ -189,51 +190,136 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               borderRadius: BorderRadius.circular(25),
               border: Border.all(
-                color: AppColors.colorFF64B5F6.withValues(alpha: 0.6),
+                color: AppColors.colorFFB8B8C2.withValues(alpha: 0.6),
+                width: 1.2,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.colorFFB8B8C2.withValues(alpha: 0.1),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  S.of(context).appLanguage,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
+                // Header row with glowing icon badge
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.colorFFB8B8C2.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        Icons.translate_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            S.of(context).appLanguage,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            S.of(context).chooseAppLanguage,
+                            style: const TextStyle(
+                              color: Colors.white60,
+                              fontSize: 12,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  S.of(context).chooseAppLanguage,
-                  style: const TextStyle(
-                    color: Colors.white60,
-                    fontSize: 12,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
+                // Sleek custom-styled dropdown
                 DropdownButtonFormField<String>(
                   value: AppLocaleController.locale.value.languageCode,
-                  decoration: InputDecoration(
-                    filled: true,
-                    fillColor: AppColors.colorFF1F1E31,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+                  icon: Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: AppColors.colorFFB8B8C2,
+                    size: 20,
                   ),
                   dropdownColor: AppColors.colorFF1F1E31,
+                  borderRadius: BorderRadius.circular(16),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: AppColors.colorFF1F1E31.withValues(alpha: 0.85),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: AppColors.colorFFB8B8C2.withValues(alpha: 0.4),
+                        width: 1,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: AppColors.colorFFB8B8C2.withValues(alpha: 0.4),
+                        width: 0.8,
+                      ),
+                    ),
+                  ),
                   items: [
                     DropdownMenuItem(
                       value: 'en',
-                      child: Text(S.of(context).english),
+                      child: Text(
+                        S.of(context).english,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white70,
+                          fontSize: 14,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
                     ),
                     DropdownMenuItem(
                       value: 'ms',
-                      child: Text(S.of(context).bahasaMelayu),
+                      child: Text(
+                        S.of(context).bahasaMelayu,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white70,
+                          fontSize: 14,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
                     ),
                     DropdownMenuItem(
                       value: 'zh',
-                      child: Text(S.of(context).chinese),
+                      child: Text(
+                        S.of(context).chinese,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white70,
+                          fontSize: 14,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
                     ),
                   ],
                   onChanged: _setLanguage,
@@ -241,6 +327,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
           ),
+
           const SizedBox(height: 16),
           Container(
             width: double.infinity,
@@ -262,37 +349,67 @@ class _SettingsPageState extends State<SettingsPage> {
               border: Border.all(
                 color: AppColors.colorFFB8B8C2.withValues(alpha: 0.7),
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.colorFFB8B8C2.withValues(alpha: 0.1),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: EdgeInsets.only(left: 5, right: 5),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        S.of(context).notifications,
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                        ),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.colorFFB8B8C2.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        S.of(context).chooseWhetherNetawareCanSend,
-                        textAlign: TextAlign.justify,
-                        style: TextStyle(
-                          color: Colors.white60,
-                          fontSize: 12,
-                          height: 1.4,
-                        ),
+                      child: Icon(
+                        notificationsEnabled == true
+                            ? Icons.notifications_active_rounded
+                            : Icons.notifications_off_rounded,
+                        color: Colors.white,
+                        size: 20,
                       ),
-                    ],
-                  ),
+                    ),
+
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            S.of(context).notifications,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 10),
+                            child: Text(
+                              S.of(context).chooseWhetherNetawareCanSend,
+                              style: const TextStyle(
+                                color: Colors.white60,
+                                fontSize: 12,
+                                height: 1.5,
+                              ),
+                              textAlign: TextAlign.justify,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
 
-                const SizedBox(height: 10),
+                const SizedBox(height: 16),
                 if (notificationsEnabled == null && _loadError == null)
                   const Center(
                     child: Padding(
@@ -337,44 +454,29 @@ class _SettingsPageState extends State<SettingsPage> {
                     padding: const EdgeInsets.only(
                       left: 16,
                       right: 16,
-                      top: 5,
-                      bottom: 7,
+                      top: 0,
+                      bottom: 2,
                     ),
                     decoration: BoxDecoration(
-                      //color: AppColors.colorFF171624.withValues(alpha: 0.5),
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.colorFF1F1E31.withValues(alpha: 0.6),
-                          AppColors.colorFF1F1E31.withValues(alpha: 0.9),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(20),
+                      color: AppColors.colorFF1F1E31.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: AppColors.colorFFB8B8C2.withValues(alpha: 0.4),
+                        color: AppColors.colorFFB8B8C2.withValues(alpha: 0.25),
+                        width: 1,
                       ),
                     ),
                     child: SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      secondary: Icon(
-                        notificationsEnabled == true
-                            ? Icons.notifications_active_rounded
-                            : Icons.notifications_off_rounded,
-                        color: notificationsEnabled == true
-                            ? AppColors.colorFF78D9A8
-                            : AppColors.colorFF9AA7FF,
-                      ),
                       title: Text(
                         S.of(context).alertNotifications,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           color: Colors.white70,
                           fontSize: 14,
                         ),
                       ),
                       subtitle: Padding(
-                        padding: EdgeInsets.only(right: 10),
+                        padding: const EdgeInsets.only(right: 10),
                         child: Text(
                           _isSaving
                               ? 'Updating…'
@@ -391,16 +493,23 @@ class _SettingsPageState extends State<SettingsPage> {
                       value: notificationsEnabled == true,
                       activeColor: AppColors.tierColors[0],
                       activeTrackColor: AppColors.tierColors[0].withValues(
-                        alpha: 0.4,
+                        alpha: 0.35,
                       ),
-                      inactiveThumbColor: AppColors.colorFF9AA7FF,
-                      inactiveTrackColor: AppColors.colorFF9AA7FF.withValues(
+                      inactiveThumbColor: AppColors.colorFFB8B8C2,
+                      inactiveTrackColor: AppColors.colorFFB8B8C2.withValues(
                         alpha: 0.2,
+                      ),
+                      // 1. Removes the extra outline border when turned off
+                      trackOutlineColor: const WidgetStatePropertyAll(
+                        Colors.transparent,
+                      ),
+                      // 2. Keeps the thumb circle the exact same full size when turned off
+                      thumbIcon: const WidgetStatePropertyAll(
+                        Icon(Icons.circle, color: Colors.transparent),
                       ),
                       onChanged: _isSaving ? null : _setNotificationsEnabled,
                     ),
                   ),
-                  
               ],
             ),
           ),

@@ -1,4 +1,4 @@
-import 'package:fyp_testing/generated/l10n.dart';
+import 'package:net_aware/generated/l10n.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -410,7 +410,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               Expanded(
                                 child: CustomNavButton(
                                   icon: Icons.home_rounded,
-                                  label: 'Home',
+                                  label: S.of(context).navHome,
                                   index: 0,
                                   isSelected: _selectedIndex == 0,
                                   onTap: () => _onBottomNavTapped(0),
@@ -419,7 +419,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               Expanded(
                                 child: CustomNavButton(
                                   icon: Icons.list_alt_rounded,
-                                  label: 'Logs',
+                                  label: S.of(context).logs,
                                   index: 1,
                                   isSelected: _selectedIndex == 1,
                                   onTap: () => _onBottomNavTapped(1),
@@ -428,7 +428,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               Expanded(
                                 child: CustomNavButton(
                                   icon: Icons.insert_chart_rounded,
-                                  label: 'Analytics',
+                                  label: S.of(context).navAnalytics,
                                   index: 2,
                                   isSelected: _selectedIndex == 2,
                                   onTap: () => _onBottomNavTapped(2),
@@ -437,7 +437,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               Expanded(
                                 child: CustomNavButton(
                                   icon: Icons.category_rounded,
-                                  label: 'Learn',
+                                  label: S.of(context).navLearn,
                                   index: 3,
                                   isSelected: _selectedIndex == 3,
                                   onTap: () => _onBottomNavTapped(3),
@@ -446,7 +446,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               Expanded(
                                 child: CustomNavButton(
                                   icon: Icons.workspace_premium_rounded,
-                                  label: 'Badge',
+                                  label: S.of(context).navBadge,
                                   index: 4,
                                   isSelected: _selectedIndex == 4,
                                   onTap: () => _onBottomNavTapped(4),
@@ -687,13 +687,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
               now.day + 1,
             ).difference(now);
             final timeLabel = timeLeft.inHours == 0
-                ? '${timeLeft.inMinutes}m left'
-                : '${timeLeft.inHours}h ${timeLeft.inMinutes.remainder(60)}m left';
+                ? S.of(context).minutesLeft(timeLeft.inMinutes)
+                : S
+                      .of(context)
+                      .hoursMinutesLeft(
+                        timeLeft.inHours,
+                        timeLeft.inMinutes.remainder(60),
+                      );
             final summary = status.bonusAwarded
-                ? 'Both tasks done · +500 XP earned'
+                ? S.of(context).bothTasksDoneXpEarned
                 : status.allTasksCompleted
-                ? 'Both tasks done · bonus ready to claim'
-                : '${status.completedTaskCount} / 2 Completed · Finish both for +500 XP';
+                ? S.of(context).bothTasksDoneBonusReady
+                : S
+                      .of(context)
+                      .completedTasksFinishBoth(status.completedTaskCount);
             final progress = status.completedTaskCount / 2;
 
             return Container(
@@ -882,7 +889,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   if (snapshot.hasError) ...[
                     const SizedBox(height: 5),
                     Text(
-                      'Could not load daily progress: ${snapshot.error}',
+                      S
+                          .of(context)
+                          .couldNotLoadDailyProgress(snapshot.error.toString()),
                       style: const TextStyle(
                         color: Colors.orangeAccent,
                         fontSize: 10,

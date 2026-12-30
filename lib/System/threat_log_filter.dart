@@ -1,4 +1,5 @@
-import 'package:fyp_testing/generated/l10n.dart';
+import 'package:net_aware/generated/l10n.dart';
+
 String classifyThreatLogType(Map<String, dynamic> alert) {
   for (final key in [
     'threat_name',

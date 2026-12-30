@@ -1,4 +1,4 @@
-import 'package:fyp_testing/generated/l10n.dart';
+import 'package:net_aware/generated/l10n.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_modern_animated_loader/flutter_animated_loader.dart';
@@ -100,8 +100,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.redeem_rounded,
       type: _ScenarioType.message,
       sender: S.current.unknownNumber,
-      message:
-          'You won a RM500 gift card! Claim your prize in 10 minutes: [link]',
+      message: S.current.rm500GiftCardPrize,
       isSuspicious: true,
       explanation: S.current.unexpectedPrizesAndACountdown,
     ),
@@ -133,8 +132,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.home_rounded,
       type: _ScenarioType.message,
       sender: 'Mum',
-      message:
-          'I\'m picking you up at the usual gate after practice. Call me if plans change.',
+      message: S.current.mumPickupMessage,
       isSuspicious: false,
       explanation: S.current.thisIsAnExpectedMessage,
     ),
@@ -142,8 +140,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.local_shipping_rounded,
       type: _ScenarioType.message,
       sender: '+60 11-5892 4410',
-      message:
-          'Parcel delivery failed due to RM1.50 address fee. Pay here before 6 PM or item returns: [link]',
+      message: S.current.parcelDeliveryFeeMessage,
       isSuspicious: true,
       explanation: S.current.smallDeliveryFeesFromRandom,
     ),
@@ -175,8 +172,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.card_giftcard_rounded,
       type: _ScenarioType.message,
       sender: S.current.walletRewards,
-      message:
-          'Congrats! You are selected for a free gaming console. Log in with your account here: [link]',
+      message: S.current.gamingConsolePrizeMessage,
       isSuspicious: true,
       explanation: S.current.fakeGiveawayLinksOftenCopy,
     ),
@@ -184,8 +180,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.lock_rounded,
       type: _ScenarioType.email,
       sender: 'security-alert@bank-verify-my.com',
-      message:
-          'Dear Customer,\n\nYour online banking access will be suspended today due to unusual login activity. Open the attached HTML form and enter your password to keep your account active.\n\nRegards,\nAccount Security Team',
+      message: S.current.bankSuspensionMessage,
       isSuspicious: true,
       explanation: S.current.fakeSenderDomainsThreatsOf,
     ),
@@ -193,8 +188,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.sports_esports_rounded,
       type: _ScenarioType.email,
       sender: 'rewards@valor-freecredits.net',
-      message:
-          'Hey Gamer,\n\nCongrats! You were randomly picked for 5,000 free game credits. Reply to this email with your username and password within 2 hours so we can top up your account.\n\nCheers,\nPlayer Rewards Team',
+      message: S.current.gameCreditsMessage,
       isSuspicious: true,
       explanation: S.current.realGameCompaniesWillNever,
     ),
@@ -202,8 +196,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.menu_book_rounded,
       type: _ScenarioType.email,
       sender: 'library@campus.edu.my',
-      message:
-          'Hi,\n\nJust a quick reminder that your borrowed book is due next Wednesday. You can renew it at the main library counter before the due date.\n\nBest regards,\nCampus Library Desk',
+      message: S.current.libraryReminderMessage,
       isSuspicious: false,
       explanation: S.current.thisNormalReminderComesFrom,
     ),
@@ -211,8 +204,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.science_rounded,
       type: _ScenarioType.email,
       sender: 'mslee@school.edu.my',
-      message:
-          'Hi everyone,\n\nThe science exhibition starts this Friday at 9:00 AM in the main hall. Please bring your printed poster by 8:30 AM to set up your booth.\n\nSee you there,\nMs. Lee',
+      message: S.current.scienceExhibitionMessage,
       isSuspicious: false,
       explanation: S.current.thisExpectedNoticeFromA,
     ),
@@ -220,8 +212,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.cloud_rounded,
       type: _ScenarioType.email,
       sender: 'no-reply@cloud-drive-alert.org',
-      message:
-          'Warning,\n\nYour cloud storage is 100% full. Log in using the attached verification link within 1 hour or all your synced photos and files will be permanently deleted.\n\nThanks,\nCloud Storage Support',
+      message: S.current.cloudStorageWarningMessage,
       isSuspicious: true,
       explanation: S.current.aShortOnehourCountdownAnd,
     ),
@@ -229,8 +220,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.school_rounded,
       type: _ScenarioType.email,
       sender: 'grants@student-aid-award.com',
-      message:
-          'Hello Student,\n\nYou qualify for a RM1,500 youth education grant! To claim your funds, reply with a clear photo of your IC and your bank card number today.\n\nSincerely,\nStudent Grant Committee',
+      message: S.current.studentGrantMessage,
       isSuspicious: true,
       explanation: S.current.realScholarshipsNeverAskYou,
     ),
@@ -238,8 +228,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.subscriptions_rounded,
       type: _ScenarioType.email,
       sender: 'billing@streamflix-renew.co',
-      message:
-          'Hi,\n\nYour monthly streaming payment failed and your plan is on hold. Update your credit card details here to avoid a late penalty fee: [link]\n\nSupport Team,\nStreamFlix Billing',
+      message: S.current.streamingPaymentMessage,
       isSuspicious: true,
       explanation: S.current.noticeTheLookalikeDomainName,
     ),
@@ -247,8 +236,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.folder_shared_rounded,
       type: _ScenarioType.email,
       sender: 'thomas.tan@student.edu.my',
-      message:
-          'Hey,\n\nI finished my part of the presentation slides for tomorrow. Let me know if the font size looks okay when you review it later.\n\nYour friend,\nThomas',
+      message: S.current.presentationSlidesMessage,
       isSuspicious: false,
       explanation: S.current.thisIsANormalMessage,
     ),
@@ -256,8 +244,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.confirmation_number_rounded,
       type: _ScenarioType.email,
       sender: 'events@youth-techfest.my',
-      message:
-          'Hi there,\n\nThanks for registering for Saturday\'s Youth Tech Workshop. Show your student ID at the registration desk when you arrive at 10:00 AM.\n\nWarm regards,\nYouth TechFest Organizers',
+      message: S.current.workshopConfirmationMessage,
       isSuspicious: false,
       explanation: S.current.thisConfirmationMatchesAnExpected,
     ),
@@ -265,8 +252,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.admin_panel_settings_rounded,
       type: _ScenarioType.email,
       sender: 'it-helpdesk@university-portal-login.net',
-      message:
-          'Urgent Notice,\n\nAll students must download and run the attached Password_Reset_Tool.exe file before midnight to keep campus Wi-Fi access.\n\nIT Department,\nCampus Helpdesk',
+      message: S.current.passwordResetToolMessage,
       isSuspicious: true,
       explanation: S.current.realItTeamsNeverAsk,
     ),
@@ -290,8 +276,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.card_giftcard_rounded,
       type: _ScenarioType.browser,
       sender: 'prize-draw.example',
-      message:
-          'You are today\'s lucky visitor. Enter your home address to claim a new tablet.',
+      message: S.current.tabletPrizeMessage,
       isSuspicious: true,
       explanation: S.current.unrequestedPrizesThatCollectPersonal,
     ),
@@ -299,8 +284,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.code_rounded,
       type: _ScenarioType.browser,
       sender: 'learn.school.example',
-      message:
-          'Sponsored: Free coding workshop for students. See the schedule on your school\'s learning portal.',
+      message: S.current.codingWorkshopMessage,
       isSuspicious: false,
       explanation: S.current.thePromotionPointsToA,
     ),
@@ -308,18 +292,15 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       icon: Icons.shopping_bag_rounded,
       type: _ScenarioType.browser,
       sender: 'store.example',
-      message:
-          'Sponsored: Save 20% on notebooks in the official school supplies store. Offer ends Sunday.',
+      message: S.current.notebookSaleMessage,
       isSuspicious: false,
-      explanation:
-          'This is a normal sale notice from a recognizable store. If unsure, open the store\'s official site yourself.',
+      explanation: S.current.normalSaleExplanation,
     ),
     _SwipeScenario(
       icon: Icons.system_update_rounded,
       type: _ScenarioType.browser,
       sender: 'browser-patch-now.example',
-      message:
-          'Critical Browser Update Required! Download Update_Patch.exe now or your browser will stop working.',
+      message: S.current.browserUpdateMessage,
       isSuspicious: true,
       explanation: S.current.realBrowsersUpdateThroughTheir,
     ),
@@ -540,7 +521,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Your game is complete, but daily task progress could not be saved: $error',
+              S.of(context).dailyProgressSaveFailed(error.toString()),
             ),
             backgroundColor: AppColors.colorFF303038,
             behavior: SnackBarBehavior.floating,
@@ -838,7 +819,9 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                             ],*/
                           ),
                           child: Text(
-                            _dragOffset < 0 ? 'SAFE' : 'SUSPICIOUS',
+                            _dragOffset < 0
+                                ? S.of(context).safe
+                                : S.of(context).suspicious,
                             style: TextStyle(
                               color: _decisionColor,
                               fontSize: 16,
@@ -954,7 +937,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       child: Column(
         children: [
           _emailAddressRow(
-            'From: ${scenario.sender}',
+            S.of(context).emailFrom(scenario.sender),
             highlightColor,
             highlightSurface,
             leadingIcon: scenario.icon,
@@ -1250,9 +1233,9 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
       child: Row(
         children: [
-          _emailAction('Reply', Icons.chat_rounded),
+          _emailAction(S.of(context).reply, Icons.chat_rounded),
           const SizedBox(width: 10),
-          _emailAction('Forward', Icons.forward_to_inbox_rounded),
+          _emailAction(S.of(context).forward, Icons.forward_to_inbox_rounded),
         ],
       ),
     );
@@ -1338,14 +1321,14 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         _decisionButton(
-          label: 'Safe',
+          label: S.of(context).safe2,
           icon: Icons.check_rounded,
           color: AppColors.tierColors[0],
           onPressed: () => _submit(false),
         ),
         const SizedBox(width: 28),
         _decisionButton(
-          label: 'Suspicious',
+          label: S.of(context).suspicious2,
           icon: Icons.phishing_rounded,
           color: AppColors.tierColors[2],
           onPressed: () => _submit(true),
@@ -1384,7 +1367,9 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                   ),
                   const SizedBox(width: 7),
                   Text(
-                    _isAnswerCorrect ? 'Correct!' : S.of(context).notQuite,
+                    _isAnswerCorrect
+                        ? S.of(context).correct
+                        : S.of(context).notQuite,
                     style: TextStyle(
                       color: answerColor,
                       fontSize: 15,
@@ -1394,8 +1379,11 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                   const Spacer(),
                   if (_experienceSaved)
                     AppTooltip(
-                      message:
-                          '${ExperienceProgress.pointsFor(_experienceResult)} XP earned',
+                      message: S
+                          .of(context)
+                          .xpEarned(
+                            ExperienceProgress.pointsFor(_experienceResult),
+                          ),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -1426,7 +1414,9 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
               ),
               const SizedBox(height: 15),
               Text(
-                'This scenario is ${scenario.isSuspicious ? 'suspicious' : 'safe'}.',
+                scenario.isSuspicious
+                    ? S.of(context).thisScenarioIsSuspicious
+                    : S.of(context).thisScenarioIsSafe,
                 style: TextStyle(
                   color: scenarioColor,
                   fontSize: 13,
@@ -1451,7 +1441,9 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Could not save your answer or XP: $_saveError',
+                        S
+                            .of(context)
+                            .answerSaveFailed(_saveError?.toString() ?? ''),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -1462,7 +1454,11 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                     ),
                     TextButton(
                       onPressed: _isSavingAnswer ? null : _retrySave,
-                      child: Text(_isSavingAnswer ? 'Saving…' : 'Retry'),
+                      child: Text(
+                        _isSavingAnswer
+                            ? S.of(context).savingAnswer
+                            : S.of(context).retry,
+                      ),
                     ),
                   ],
                 ),
@@ -1696,7 +1692,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  "Well done! You completed today's ${_scenarios.length} scenarios. ${S.of(context).hereIsHowYouDid}",
+                  '${S.of(context).gameCompleteSummary(_scenarios.length)} ${S.of(context).hereIsHowYouDid}',
                   textAlign: TextAlign.justify,
                   style: const TextStyle(
                     color: Colors.white70,
@@ -1710,14 +1706,14 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                   children: [
                     _resultCount(
                       icon: Icons.check_circle_rounded,
-                      label: 'Correct',
+                      label: S.of(context).correct,
                       count: correctCount,
                       color: _safeColor,
                     ),
                     const SizedBox(width: 11),
                     _resultCount(
                       icon: Icons.cancel_rounded,
-                      label: 'Incorrect',
+                      label: S.of(context).incorrect,
                       count: incorrectCount,
                       color: _suspiciousColor,
                     ),
@@ -1774,9 +1770,9 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
                   child: ElevatedButton.icon(
                     onPressed: _restart,
                     icon: const Icon(Icons.replay_rounded, color: Colors.white),
-                    label: const Text(
-                      "Replay today's set",
-                      style: TextStyle(color: Colors.white),
+                    label: Text(
+                      S.of(context).replayTodaysSet,
+                      style: const TextStyle(color: Colors.white),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.transparent,
@@ -1843,7 +1839,7 @@ class _SwipeSafetyGameState extends State<SwipeSafetyGame> {
             ),
             const SizedBox(height: 5),
             Text(
-              label == 'Correct'
+              label == S.of(context).correct
                   ? S.of(context).trustworthyItems
                   : S.of(context).itemsNeedingCaution,
               style: const TextStyle(color: Colors.white60, fontSize: 10),

@@ -1,4 +1,4 @@
-import 'package:fyp_testing/generated/l10n.dart';
+/*import 'package:net_aware/generated/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../System/app_colors.dart';
@@ -465,3 +465,4 @@ class _TrainingScenario {
   final String nextStep;
   final String nextStepMalay;
 }
+*/
