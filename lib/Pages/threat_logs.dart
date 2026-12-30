@@ -1,7 +1,9 @@
 import 'package:net_aware/generated/l10n.dart';
+import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import '../System/app_colors.dart';
+import '../System/offline_banner.dart';
 import '../Subpages/threat_details.dart';
 import '../System/threat_log_filter.dart';
 import '../System/app_tooltip.dart';
@@ -51,6 +53,9 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
   final GlobalKey _filterButtonKey = GlobalKey();
   final GlobalKey _dateButtonKey = GlobalKey();
   late Stream<DatabaseEvent> _alertsStream;
+  Timer? _loadTimeout;
+  bool _loadTimedOut = false;
+  int _lastConnectionRevision = -1;
 
   static dynamic get _surfaceColor => AppColors.colorFF1F1E31;
   static dynamic get _accentColor => AppColors.refreshIndicatorColor;
@@ -72,10 +77,42 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
         .ref('alerts')
         .onValue
         .asBroadcastStream();
+    _loadTimeout = Timer(const Duration(seconds: 12), () {
+      if (mounted) setState(() => _loadTimedOut = true);
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final connectionRevision =
+        OfflineStatusScope.connectionRevisionOf(context);
+    if (_lastConnectionRevision != connectionRevision) {
+      _lastConnectionRevision = connectionRevision;
+      if (connectionRevision > 0 &&
+          !OfflineStatusScope.isOfflineOf(context) &&
+          !OfflineStatusScope.isCheckingOf(context)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          setState(() {
+            _loadTimedOut = false;
+            _alertsStream = FirebaseDatabase.instance
+                .ref('alerts')
+                .onValue
+                .asBroadcastStream();
+          });
+          _loadTimeout?.cancel();
+          _loadTimeout = Timer(const Duration(seconds: 12), () {
+            if (mounted) setState(() => _loadTimedOut = true);
+          });
+        });
+      }
+    }
   }
 
   @override
   void dispose() {
+    _loadTimeout?.cancel();
     _selectionRevision.dispose();
     super.dispose();
   }
@@ -1242,6 +1279,11 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (OfflineStatusScope.isOfflineOf(context) ||
+        OfflineStatusScope.isCheckingOf(context)) {
+      return const OfflinePageMessage();
+    }
+
     final alertsRef = FirebaseDatabase.instance.ref('alerts');
     return StreamBuilder<DatabaseEvent>(
       stream: _alertsStream,
@@ -1259,9 +1301,56 @@ class _ThreatLogsPageState extends State<ThreatLogsPage> {
           );
         }
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          if (_loadTimedOut) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 110),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const OfflineStaggerLoader(size: 42),
+                    const SizedBox(height: 12),
+                    Text(
+                      S.of(context).stillWaitingForThreatLogs,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      S.of(context).checkConnectionAndTryAgain,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white60, fontSize: 13),
+                    ),
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _loadTimedOut = false;
+                          _alertsStream = FirebaseDatabase.instance
+                              .ref('alerts')
+                              .onValue
+                              .asBroadcastStream();
+                        });
+                        _loadTimeout?.cancel();
+                        _loadTimeout = Timer(const Duration(seconds: 12), () {
+                          if (mounted) setState(() => _loadTimedOut = true);
+                        });
+                      },
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: Text(S.of(context).tryAgain),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+          return const SizedBox.expand(child: OfflineStaggerLoader());
         }
 
+        _loadTimeout?.cancel();
         final allAlerts = _readAlerts(snapshot.data?.snapshot.value)
           ..sort(_compareAlertsNewestFirst);
         bool isManualLoading = false;

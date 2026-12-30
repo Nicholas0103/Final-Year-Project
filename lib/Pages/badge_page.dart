@@ -2,6 +2,7 @@ import 'package:net_aware/generated/l10n.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import '../System/app_colors.dart';
+import '../System/offline_banner.dart';
 
 class BadgePage extends StatelessWidget {
   const BadgePage({super.key});
@@ -362,6 +363,11 @@ class BadgePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (OfflineStatusScope.isOfflineOf(context) ||
+        OfflineStatusScope.isCheckingOf(context)) {
+      return const OfflinePageMessage();
+    }
+
     return StreamBuilder<DatabaseEvent>(
       stream: _swipeProgressRef.onValue,
       builder: (context, swipeSnapshot) {
@@ -369,7 +375,7 @@ class BadgePage extends StatelessWidget {
           return _loadError(S.of(context).unableToLoadSwipeSafety);
         }
         if (swipeSnapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const OfflineStaggerLoader();
         }
 
         final swipeProgress = _readProgress(swipeSnapshot.data?.snapshot.value);
@@ -384,7 +390,7 @@ class BadgePage extends StatelessWidget {
               return _loadError(S.of(context).unableToLoadBadgeProgress);
             }
             if (progressSnapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const OfflineStaggerLoader();
             }
 
             final progress = _readProgress(
@@ -401,7 +407,7 @@ class BadgePage extends StatelessWidget {
                   return _loadError(S.of(context).unableToLoadAlertCount);
                 }
                 if (alertsSnapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const OfflineStaggerLoader();
                 }
 
                 final alertCount = _countAlerts(

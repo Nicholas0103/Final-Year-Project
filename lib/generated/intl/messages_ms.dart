@@ -771,6 +771,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "checkBreachNotificationAlertsWhen": MessageLookupByLibrary.simpleMessage(
       "Semak makluman pemberitahuan kebocoran apabila laman yang anda gunakan digodam",
     ),
+    "checkConnectionAndTryAgain": MessageLookupByLibrary.simpleMessage(
+      "Semak sambungan anda dan cuba lagi.",
+    ),
     "checkDeliveryOrBankUpdates": MessageLookupByLibrary.simpleMessage(
       "Semak kemas kini penghantaran atau bank dalam aplikasi rasmi mereka",
     ),
@@ -831,6 +834,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "checkYourRouterAndAsk": MessageLookupByLibrary.simpleMessage(
       "Semak penghala anda dan tanya orang yang menggunakan rangkaian. Jangan cuba mengakses peranti yang tidak dikenali.",
     ),
+    "checking": MessageLookupByLibrary.simpleMessage("Memeriksa..."),
     "checkingFirewallStatus": MessageLookupByLibrary.simpleMessage(
       "Sedang menyemak status tembok api…",
     ),
@@ -1895,6 +1899,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "noCommonScamKeywordsOr": MessageLookupByLibrary.simpleMessage(
       "Tiada kata kunci penipuan biasa atau pautan dipendekkan dikesan.",
     ),
+    "noInternetConnection": MessageLookupByLibrary.simpleMessage(
+      "Tiada sambungan internet",
+    ),
     "noItOnlyMeansThe": MessageLookupByLibrary.simpleMessage(
       "Tidak, ia hanya bermaksud sambungan tersebut disulitkan",
     ),
@@ -1955,6 +1962,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "novemberShort": MessageLookupByLibrary.simpleMessage("Nov"),
     "october": MessageLookupByLibrary.simpleMessage("Oktober"),
     "octoberShort": MessageLookupByLibrary.simpleMessage("Okt"),
+    "offlineContentAvailable": MessageLookupByLibrary.simpleMessage(
+      "Kandungan aplikasi yang disimpan masih tersedia.",
+    ),
     "onceYouEnterYourCard": MessageLookupByLibrary.simpleMessage(
       "Sebaik sahaja anda memasukkan butiran kad untuk bayaran kecil tersebut, penipu menggunakan maklumat kad itu untuk mengeluarkan jumlah yang jauh lebih besar.",
     ),
@@ -2758,6 +2768,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "stillWaitingForAlertData": MessageLookupByLibrary.simpleMessage(
       "Masih menunggu data makluman",
+    ),
+    "stillWaitingForThreatLogs": MessageLookupByLibrary.simpleMessage(
+      "Masih menunggu log ancaman",
     ),
     "stopBotsReusingLeakedPasswords": MessageLookupByLibrary.simpleMessage(
       "Halang bot daripada menggunakan semula kata laluan yang bocor pada akaun anda",

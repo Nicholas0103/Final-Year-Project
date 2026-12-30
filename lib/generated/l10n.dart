@@ -724,11 +724,61 @@ class S {
     return Intl.message('Retry', name: 'retry', desc: '', args: []);
   }
 
+  /// `No internet connection`
+  String get noInternetConnection {
+    return Intl.message(
+      'No internet connection',
+      name: 'noInternetConnection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your saved app content is still available.`
+  String get offlineContentAvailable {
+    return Intl.message(
+      'Your saved app content is still available.',
+      name: 'offlineContentAvailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Try again`
+  String get tryAgain {
+    return Intl.message('Try again', name: 'tryAgain', desc: '', args: []);
+  }
+
+  /// `Checking...`
+  String get checking {
+    return Intl.message('Checking...', name: 'checking', desc: '', args: []);
+  }
+
   /// `Still waiting for alert data`
   String get stillWaitingForAlertData {
     return Intl.message(
       'Still waiting for alert data',
       name: 'stillWaitingForAlertData',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Still waiting for threat logs`
+  String get stillWaitingForThreatLogs {
+    return Intl.message(
+      'Still waiting for threat logs',
+      name: 'stillWaitingForThreatLogs',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check your connection and try again.`
+  String get checkConnectionAndTryAgain {
+    return Intl.message(
+      'Check your connection and try again.',
+      name: 'checkConnectionAndTryAgain',
       desc: '',
       args: [],
     );
@@ -1007,11 +1057,6 @@ class S {
       desc: '',
       args: [],
     );
-  }
-
-  /// `Try again`
-  String get tryAgain {
-    return Intl.message('Try again', name: 'tryAgain', desc: '', args: []);
   }
 
   /// `YOUR RANK`

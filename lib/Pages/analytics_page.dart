@@ -4,6 +4,7 @@ import '../System/app_colors.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import '../System/alert_date_utils.dart';
+import '../System/offline_banner.dart';
 //import '../System/app_tooltip.dart';
 
 String _localizedMonthShort(BuildContext context, int month) => switch (month) {
@@ -32,6 +33,11 @@ class AnalyticsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (OfflineStatusScope.isOfflineOf(context) ||
+        OfflineStatusScope.isCheckingOf(context)) {
+      return const OfflinePageMessage();
+    }
+
     return StreamBuilder<DatabaseEvent>(
       stream: _alertsRef.onValue,
       builder: (context, snapshot) {
@@ -48,7 +54,7 @@ class AnalyticsPage extends StatelessWidget {
           );
         }
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const OfflineStaggerLoader();
         }
 
         final alerts = _readAlerts(snapshot.data?.snapshot.value);
@@ -72,7 +78,7 @@ class AnalyticsPage extends StatelessWidget {
               );
             }
             if (progressSnapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const OfflineStaggerLoader();
             }
 
             final progress = progressSnapshot.data?.snapshot.value;

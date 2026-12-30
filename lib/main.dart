@@ -11,16 +11,15 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (error, stackTrace) {
+    debugPrint('Firebase initialization failed: $error\n$stackTrace');
+  }
 
-  //* DON'T REMOVE THIS
-  await FirebaseAppCheck.instance.activate(
-    providerAndroid: kDebugMode
-        ? const AndroidDebugProvider(
-            debugToken: 'B6B6AF21-B1EF-4AE4-B5AC-56CA1AE08063',
-          )
-        : const AndroidPlayIntegrityProvider(),
-  );
+  unawaited(_activateAppCheck());
 
   try {
     await AppLocaleController.load();
@@ -29,6 +28,20 @@ void main() async {
   }
   runApp(const SecurityDashboardApp());
   unawaited(_configureNotifications());
+}
+
+Future<void> _activateAppCheck() async {
+  try {
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: kDebugMode
+          ? const AndroidDebugProvider(
+              debugToken: 'B6B6AF21-B1EF-4AE4-B5AC-56CA1AE08063',
+            )
+          : const AndroidPlayIntegrityProvider(),
+    );
+  } catch (error, stackTrace) {
+    debugPrint('App Check activation failed: $error\n$stackTrace');
+  }
 }
 
 Future<void> _configureNotifications() async {

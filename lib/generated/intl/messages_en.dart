@@ -762,6 +762,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "checkBreachNotificationAlertsWhen": MessageLookupByLibrary.simpleMessage(
       "Check breach notification alerts when a site you use gets hacked",
     ),
+    "checkConnectionAndTryAgain": MessageLookupByLibrary.simpleMessage(
+      "Check your connection and try again.",
+    ),
     "checkDeliveryOrBankUpdates": MessageLookupByLibrary.simpleMessage(
       "Check delivery or bank updates inside their official apps",
     ),
@@ -822,6 +825,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "checkYourRouterAndAsk": MessageLookupByLibrary.simpleMessage(
       "Check your router and ask people who use the network. Do not try to access an unknown device.",
     ),
+    "checking": MessageLookupByLibrary.simpleMessage("Checking..."),
     "checkingFirewallStatus": MessageLookupByLibrary.simpleMessage(
       "Checking firewall status…",
     ),
@@ -1866,6 +1870,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "noCommonScamKeywordsOr": MessageLookupByLibrary.simpleMessage(
       "No common scam keywords or shortened links were detected.",
     ),
+    "noInternetConnection": MessageLookupByLibrary.simpleMessage(
+      "No internet connection",
+    ),
     "noItOnlyMeansThe": MessageLookupByLibrary.simpleMessage(
       "No, it only means the connection is encrypted",
     ),
@@ -1926,6 +1933,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "novemberShort": MessageLookupByLibrary.simpleMessage("Nov"),
     "october": MessageLookupByLibrary.simpleMessage("October"),
     "octoberShort": MessageLookupByLibrary.simpleMessage("Oct"),
+    "offlineContentAvailable": MessageLookupByLibrary.simpleMessage(
+      "Your saved app content is still available.",
+    ),
     "onceYouEnterYourCard": MessageLookupByLibrary.simpleMessage(
       "Once you enter your card details for the small fee, scammers use that card info to drain much larger amounts.",
     ),
@@ -2718,6 +2728,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "stillWaitingForAlertData": MessageLookupByLibrary.simpleMessage(
       "Still waiting for alert data",
+    ),
+    "stillWaitingForThreatLogs": MessageLookupByLibrary.simpleMessage(
+      "Still waiting for threat logs",
     ),
     "stopBotsReusingLeakedPasswords": MessageLookupByLibrary.simpleMessage(
       "Stop bots reusing leaked passwords on your accounts",

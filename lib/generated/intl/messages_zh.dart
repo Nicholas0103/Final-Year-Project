@@ -714,6 +714,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "checkBreachNotificationAlertsWhen": MessageLookupByLibrary.simpleMessage(
       "当你使用的网站遭入侵时，留意泄露通知警报",
     ),
+    "checkConnectionAndTryAgain": MessageLookupByLibrary.simpleMessage(
+      "请检查网络连接后重试。",
+    ),
     "checkDeliveryOrBankUpdates": MessageLookupByLibrary.simpleMessage(
       "在官方应用内查看物流或银行通知",
     ),
@@ -770,6 +773,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "checkYourRouterAndAsk": MessageLookupByLibrary.simpleMessage(
       "查看路由器并询问使用该网络的人，切勿尝试访问未知设备。",
     ),
+    "checking": MessageLookupByLibrary.simpleMessage("正在检查..."),
     "checkingFirewallStatus": MessageLookupByLibrary.simpleMessage(
       "正在检查防火墙状态…",
     ),
@@ -1696,6 +1700,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "noCommonScamKeywordsOr": MessageLookupByLibrary.simpleMessage(
       "未检测到常见诈骗关键词或短链接。",
     ),
+    "noInternetConnection": MessageLookupByLibrary.simpleMessage("没有网络连接"),
     "noItOnlyMeansThe": MessageLookupByLibrary.simpleMessage("不是，它只表示连接已加密"),
     "noLessonsAvailableContributesZero": MessageLookupByLibrary.simpleMessage(
       "暂无可用课程，因此此部分计为 0%。",
@@ -1743,6 +1748,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "novemberShort": MessageLookupByLibrary.simpleMessage("11月"),
     "october": MessageLookupByLibrary.simpleMessage("十月"),
     "octoberShort": MessageLookupByLibrary.simpleMessage("10月"),
+    "offlineContentAvailable": MessageLookupByLibrary.simpleMessage(
+      "您已保存的应用内容仍然可用。",
+    ),
     "onceYouEnterYourCard": MessageLookupByLibrary.simpleMessage(
       "一旦你为这笔小额费用输入银行卡信息，骗子就会利用这些信息刷走大得多的金额。",
     ),
@@ -2451,6 +2459,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "stillWaitingForAlertData": MessageLookupByLibrary.simpleMessage(
       "仍在等待警报数据",
+    ),
+    "stillWaitingForThreatLogs": MessageLookupByLibrary.simpleMessage(
+      "仍在等待威胁日志",
     ),
     "stopBotsReusingLeakedPasswords": MessageLookupByLibrary.simpleMessage(
       "阻止机器人将泄露密码套用到你的账号上",

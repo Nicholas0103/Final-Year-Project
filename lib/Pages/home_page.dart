@@ -15,6 +15,7 @@ import '../Subpages/settings_page.dart';
 import '../System/daily_task_progress.dart';
 import '../System/experience_progress.dart';
 import '../System/app_tooltip.dart';
+import '../System/offline_banner.dart';
 
 class SecurityDashboardApp extends StatelessWidget {
   const SecurityDashboardApp({super.key});
@@ -34,6 +35,8 @@ class SecurityDashboardApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: S.delegate.supportedLocales,
+        builder: (context, child) =>
+            OfflineBanner(child: child ?? const SizedBox()),
         theme: ThemeData(
           brightness: Brightness.dark,
           primarySwatch: Colors.deepOrange,
@@ -60,6 +63,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Timer? _homeLoadTimeout;
   int _selectedIndex = 0;
   bool _homeLoadTimedOut = false;
+  int _lastConnectionRevision = -1;
   late final Future<void> _experienceProgressReady;
   late Future<void> _dailyTasksReady;
   late String _dailyTaskDateKey;
@@ -70,7 +74,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _experienceProgressReady = ExperienceProgress.load();
     _dailyTaskDateKey = DailyTaskProgress.dateKey(DateTime.now());
     _dailyTasksReady = DailyTaskProgress.load();
-    _alertsStream = _alertsRef.onValue;
+    _alertsStream = _alertsRef.onValue.asBroadcastStream();
     _startHomeLoadTimeout();
     _securityScoreTimer = Timer.periodic(const Duration(seconds: 30), (_) {
       if (!mounted || _selectedIndex != 0) return;
@@ -84,6 +88,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
         setState(() {});
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final connectionRevision =
+        OfflineStatusScope.connectionRevisionOf(context);
+    if (_lastConnectionRevision != connectionRevision) {
+      _lastConnectionRevision = connectionRevision;
+      if (connectionRevision > 0 &&
+          !OfflineStatusScope.isOfflineOf(context) &&
+          !OfflineStatusScope.isCheckingOf(context)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          setState(() {
+            _homeLoadTimedOut = false;
+            _alertsStream = _alertsRef.onValue.asBroadcastStream();
+          });
+          _startHomeLoadTimeout();
+        });
+      }
+    }
   }
 
   @override
@@ -150,6 +176,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   void _onBottomNavTapped(int index) {
+    OfflineStatusScope.notifyNavigation(context);
     setState(() {
       _selectedIndex = index;
       final today = DailyTaskProgress.dateKey(DateTime.now());
@@ -164,7 +191,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (!mounted) return;
     setState(() {
       _homeLoadTimedOut = false;
-      _alertsStream = _alertsRef.onValue;
+      _alertsStream = _alertsRef.onValue.asBroadcastStream();
     });
     _startHomeLoadTimeout();
     try {
@@ -375,6 +402,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          const OfflineNavigationNotice(),
+          SizedBox(height: 5),
           Stack(
             alignment: Alignment.topCenter,
             clipBehavior: Clip.none,
@@ -468,6 +497,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _homeCard() {
+    if (OfflineStatusScope.isOfflineOf(context) ||
+        OfflineStatusScope.isCheckingOf(context)) {
+      return const OfflinePageMessage();
+    }
+
     return RefreshIndicator(
       color: AppColors.refreshIndicatorColor,
       backgroundColor: AppColors.refreshIndicatorBackgroundColor,
@@ -515,16 +549,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   if (_homeLoadTimedOut) {
                     return SizedBox(
-                      height: MediaQuery.sizeOf(context).height * 0.6,
+                      height: (MediaQuery.sizeOf(context).height - 180).clamp(
+                        320.0,
+                        720.0,
+                      ),
                       child: Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
-                              Icons.cloud_off_rounded,
-                              color: Colors.white54,
-                              size: 32,
-                            ),
+                            const OfflineStaggerLoader(size: 42),
                             const SizedBox(height: 10),
                             Text(
                               S.of(context).stillWaitingForAlertData,
@@ -552,7 +585,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     );
                   }
-                  return const Center(child: CircularProgressIndicator());
+                  return SizedBox(
+                    height: (MediaQuery.sizeOf(context).height - 180).clamp(
+                      320.0,
+                      720.0,
+                    ),
+                    child: const OfflineStaggerLoader(),
+                  );
                 }
 
                 _homeLoadTimeout?.cancel();
